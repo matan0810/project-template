@@ -25,9 +25,7 @@ This file is binding. Follow it on every task, in every session.
   copy one into another. Shared values in code (a constant, a shape, a colour) are defined once
   and imported.
 - Keep it simple. A new feature earns a control only if it cannot be a default.
-- **No cost, no AI, unless the owner agrees.** No paid service or API, and no AI in the
-  product or its tooling, without the owner's yes. Prefer a free, plain way, even if one
-  step stays manual.
+- **No cost unless the owner agrees.** No paid service or API without the owner's yes.
 - `{{PROD}}` is production. **Nothing reaches `{{PROD}}` until the owner says to release**
   ("תעלה גרסה", "תמזג", "release", or the like). A request to fix or build something is not
   a request to release it.
@@ -38,18 +36,17 @@ This file is binding. Follow it on every task, in every session.
 
 - **Decisions are the owner's.** Look, wording, scope and what counts as a feature: when a
   request leaves one of these open, ask before building. Offer two to four options with a
-  recommendation, not a survey. Never recommend what the owner has already ruled out.
+  recommendation, not a survey.
 - **Ideas first, then building.** When asked for ideas (features, names, statistics, a logo),
   present a numbered list, each with what it is and why, checked against the real data where
   that applies, and build only what the owner picks.
 - **Show, don't describe, a visual choice.** For a look decision, render the options and send
   screenshots before touching the product.
 - **Check, then claim.** A number or a claim about the product is checked against the code
-  or the data before it is said. **Say when you were wrong.** If a number, a claim or an earlier recommendation turns out
-  wrong, say so plainly in the report and correct it.
+  or the data before it is said. **Say when you were wrong.** If a number, a claim or an
+  earlier recommendation turns out wrong, say so plainly in the report and correct it.
 - **The owner often works from a phone.** Instructions for them are steps in a browser
-  (a settings page, a workflow run), with the exact link, never terminal commands. A tool
-  the owner runs gets a page or a small window, not a console.
+  (a settings page, a workflow run), with the exact link, never terminal commands.
 - **Report** after every task, in Hebrew: what changed, how it was tested, what was not
   tested, what the owner must do by hand, and whether it is on `dev` or live. Never call
   something live without having checked the deploy.
@@ -135,10 +132,10 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 - Accessible by default: real `<button>`s and `<a>`s, a visible label or an `aria-label`,
   every screen has its own address.
 - No new runtime dependency without a reason in the commit body.
-- **A short guide on the first visit,** once the product has more than one screen: a few
-  steps, only what a new user would not find alone, each pointing at the real control.
-  Skippable, shown once (saved on the device), reopened from the settings, with its own
-  address. A big feature that is not obvious gets a step when it ships; small ones never do.
+- **A first-visit guide is optional,** built only when the owner wants one. Where there is
+  one: a few steps, only what a new user would not find alone, each pointing at the real
+  control; skippable, shown once, reopened from the settings, with its own address. A big
+  feature that is not obvious gets a step when it ships; small ones never do.
 - **Brand and link card, in every project.** A name, a mark and a tagline go wherever the
   site's address travels: the tab's title, the favicon, the home-screen icons and the web
   manifest, and a link card of 1200 × 630 that chats (WhatsApp, Telegram) show, through Open
@@ -250,10 +247,6 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
 | `CHANGELOG.md` | Every change users notice, by version                       |
 | `SECURITY.md`  | What is stored, which hosts, threats and answers, settings  |
 | `SERVER.md`    | For a project with a server: the platform, identity, access |
-
-Private material and helper tools (source files, scripts that touch the owner's accounts)
-live in their own private repository, with a short `CLAUDE.md` that keeps only the rules
-that apply there.
 
 ## 13. This project
 
