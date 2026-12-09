@@ -21,7 +21,8 @@ mark looks as it does, and when the owner chose them.
 ## 3. Behaviour
 
 One section per screen or feature: what it shows, the rules behind it, and every number
-(limits, sizes, timings) with its reason.
+(limits, sizes, timings) with its reason. The first-visit guide (CLAUDE.md, section 5) has
+its own: each step and why it earned a place.
 
 ## 4. Addresses
 
