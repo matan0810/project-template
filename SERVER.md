@@ -230,12 +230,23 @@ every admin route before anything else.
 2. **One OAuth client per site** in it (Clients → Create client → Web application), named after
    the site, with one redirect address: `https://<site>-api.mey-apps.workers.dev/auth/google/callback`.
    A client per site keeps each secret separate: revoking one touches no other site.
-3. **In each site's repository** (Settings → Secrets and variables → Actions): the secrets
-   `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GOOGLE_CLIENT_ID` and
+3. **One Cloudflare account API token per site** (Manage account → Account API tokens →
+   Create token: the "Edit Cloudflare Workers" card plus D1 → Edit, named after the site). An
+   account token belongs to the account, not to a login, is limited to it, and starts with
+   `cfat_`, which leak scanners recognise.
+4. **In each site's repository** (Settings → Secrets and variables → Actions): the secrets
+   `CLOUDFLARE_API_TOKEN` (that token), `CLOUDFLARE_ACCOUNT_ID`, `GOOGLE_CLIENT_ID` and
    `GOOGLE_CLIENT_SECRET`. Each deploy hands the Google pair to the Worker as its secrets and
    makes `ACCOUNT_PEPPER` if the Worker has none; if it cannot read the Worker's list of
    secrets, it fails instead. Without the Google pair, sign-in answers that it is unavailable
    and the rest of the site works.
+
+**Branding, later and once:** the consent screen goes live without a logo on purpose: a logo
+starts Google's brand verification (days to weeks; sign-in keeps working meanwhile). Done once
+for the shared project: a privacy page on each site (above), the owner's domains proven in
+Google Search Console (`matan0810.github.io` by a file the site serves; whether Google accepts
+`mey-apps.workers.dev` is to be checked, else a domain of the owner's own), then the logo and
+the verification request.
 
 **The known limit, the same on every site:** all the owner's sites on GitHub Pages share the
 origin `matan0810.github.io`, and with it `localStorage`. A script that got into one could read
