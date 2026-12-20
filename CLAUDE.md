@@ -106,6 +106,10 @@ Postponed work and ideas are GitHub issues, not TODO comments or lists in docs: 
 per topic, with what was found and the options. Close it when the work ships, with the
 version.
 
+**Before opening an issue, read the open ones.** A topic that touches an existing issue goes
+there, as a section or a comment, never as a new one (the owner, 2026-12-18); a new issue is
+only for a topic no open issue covers.
+
 ### Definition of done
 
 Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to `dev`, CI on
@@ -156,6 +160,11 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 - Files a user downloads are safe: CSV cells that start like a formula are escaped; file
   names cannot climb folders or hide their type.
 - Secrets live in the hosting platform's secret store, never in the repository.
+- **Sign-in is one method on every site** (the owner, 2026-12-20): Google through the site's
+  own Worker, as `SERVER.md`, part 2, "Sign-in" sets out: the code flow with PKCE, a one-time
+  code home (never a token in an address), every hash keyed by the Worker's pepper, no name or
+  email kept, deletion on time and on request, a privacy page. A site with no accounts has no
+  sign-in; none invents another.
 - Supply chain: `ignore-scripts=true` in `.npmrc`, `npm ci` from the lockfile, `npm audit`
   blocks high advisories in runtime dependencies.
 - CI: read-only permissions by default, more only for the job that needs it; checkouts do

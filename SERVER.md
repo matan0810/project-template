@@ -6,15 +6,15 @@ this file. A project with one follows it, and records its own choices in `CLAUDE
 (section 13) and `SECURITY.md`.
 
 Status: decided by the owner on 2026-11-27. Every server goes to **Cloudflare** (part 1).
-People and access start at **level 2 without Google**, then add Google sign-in for managers,
-then for everyone (part 2).
+Sign-in is one method on every site, Google through the site's own Worker (part 2, "Sign-in",
+the owner, 2026-12-20); a site with no accounts has none.
 
 **Generic and flexible.** The standard fixes the shape, not the numbers:
 
 - The limits, the roles' capabilities, the phases and the usage warnings are configuration
   in each project's `shared/`, with the defaults below.
-- The way people prove who they are is a pluggable provider: a device token today, Google
-  later, both side by side.
+- Who someone is comes from one sign-in, the same on every site; what they may do is the
+  site's own.
 - Storage sits behind a thin interface of our own.
 
 A project adds what it needs without forking the rest.
@@ -135,18 +135,18 @@ limit, move to the paid plan).
 5. **Secrets never stored or logged in clear** (ASVS: session management, cryptography). Only
    their hashes are kept. They never go in an address's path or query, or in an error message.
 6. **Every limit written down,** in `shared/` and tested.
-7. **Proportionate.** Each control below is marked with the level that needs it, so a game
-   among friends does not carry a bank's machinery.
+7. **Proportionate.** A game among friends does not carry a bank's machinery: a site takes
+   what it needs of what follows, and sign-in only if it has accounts.
 8. **Generic.** The capability table, the phases and the limits are each project's
-   configuration. The identity provider is a plug: device tokens and Google sign-in answer the
-   same question, "who is this?", so adding Google changes no rule.
+   configuration. Who someone is comes from one place, the sign-in below, the same on every
+   site.
 
 ### Roles
 
 | Role       | Who                                    | May                                                                                                       |
 | ---------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | **Owner**  | Whoever created the group; exactly one | Everything an admin may; name and remove admins; hand the group over; rotate the invite; delete the group |
-| **Admin**  | Named by the owner                     | The game's settings and results; drive live moments; release a member's name                              |
+| **Admin**  | Named by the owner                     | The game's settings and results; drive live moments; free a member's name                                 |
 | **Member** | Joined with the invite                 | Their own entries; read what the phase allows                                                             |
 
 Rules:
@@ -154,78 +154,93 @@ Rules:
 - The owner can never be removed or demoted by anyone else.
 - Handing the group over is two steps: the owner offers it, and the new owner accepts.
 
-### Three levels of who is who
+### Sign-in: one method for every site (the owner, 2026-12-20)
 
-| Level | Who signs in                                             | Fits                                                           |
-| ----- | -------------------------------------------------------- | -------------------------------------------------------------- |
-| **1** | Nobody: an invite link, a name, the phone remembers      | One small trusted group, nothing to lose (family-bingo today)  |
-| **2** | **Owners and admins with Google; players with the link** | Anyone may open groups; players join in a tap                  |
-| **3** | Everyone with Google                                     | Personal history across years and devices; groups of strangers |
+Every site of the owner that knows who someone is signs them in the same way, and only this
+way: **Google, through the site's own Worker.** A site that needs no accounts (one small
+trusted group, nothing to lose) has none: an invite link and a name, nothing more. There is no
+middle level and no per-device token. Pastpaper (`question-index`) and Douze (`euro-rank`)
+follow it; a new site copies it. Each site has its own Worker, database and sign-in; none
+depends on another's.
 
-**The path (the owner, 2026-11-27):**
+**The flow** (OpenID Connect's authorization-code flow with PKCE, RFC 7636 and RFC 9700; no
+script of Google's ever runs on a site, so the Content Security Policy stays closed):
 
-1. **Level 2 without Google, now.** The roles, the invite, the capability table, the audit log
-   and the limits of level 2 are built as they are. Managers, like players, are known by their
-   device token. There are no users yet, so the known risk is accepted: a lost owner phone
-   loses the management of a group. The owner can name a second admin as a spare. Recovery
-   codes and move links are not built: Google replaces them next.
-2. **Google sign-in for managers, soon.** Level 2 as designed.
-3. **Google sign-in for everyone who wants it.** Level 3, per person.
+1. The site sends the browser to `GET <worker>/auth/google?back=<a hash path of the site>`.
+   `back` must be a path of the site's own hash addresses (no host, no `//`); the Worker sends
+   people only to its `SITE_URL`.
+2. The Worker keeps a one-time `state` (as its keyed hash), the PKCE verifier and `back` for
+   ten minutes, and sends the browser to Google with `state`, `nonce`, the S256 challenge,
+   `prompt=select_account` and the scopes `openid profile`. A site asks for `email` only when
+   a feature needs to recognise a named person (the owner of a seeded group), and then never
+   stores it on the account.
+3. Google returns to `GET <worker>/auth/google/callback`. The Worker takes the state once,
+   exchanges the code (with the client secret and the verifier) at Google's token endpoint,
+   and checks the ID token: issuer, audience, expiry, `nonce`, and `email_verified` when it
+   asked for the email. Received straight from Google over TLS, its signature need not be
+   checked (OpenID Connect Core 3.1.3.7).
+4. The Worker makes or finds the account and sends the browser to
+   `<SITE_URL>#/signed-in/<code>`: a one-time code, valid two minutes. **The session token
+   never travels in an address.**
+5. The site posts the code to `POST /auth/session` and gets the session: a 256-bit token, the
+   first name Google gave (for the device's greeting only) and `back`. It keeps them in
+   `localStorage` under `<site>:account`, and sends the token as `Authorization: Bearer` (never
+   a cookie, so no CSRF).
+6. `DELETE /auth/session` signs out (the session goes, the account stays). `GET /me` says who
+   the account is (its code, below). `DELETE /me` deletes the account and everything it has,
+   in one batch.
 
-**Why level 2.** Most of the hard parts of level 1 exist only to protect the people who
-manage a group when nobody signs in:
+**What is kept about a person, and how** (GDPR article 5: least knowledge):
 
-- **The recovery code:** a lost owner phone means a lost group.
-- **Move links:** the only way to bring a protected name to a new phone.
-- **Protected names:** so nobody can take over a manager's name.
-- **Limits per internet address:** the only way to stop one person from opening many groups.
+- **The account** is `HMAC-SHA256(ACCOUNT_PEPPER, "google:" + sub)`, with when it was made and
+  when it was last used. No name, no email, no picture. A name people see in a site (a member
+  of a group) is one they typed there, the site's own data.
+- **Every hash of something about a person** goes through the same keyed HMAC: session tokens,
+  states, one-time codes, the internet address in a rate-limit counter. A bare SHA-256 of an
+  address or of Google's id could be reversed by trying them all.
+- **The pepper** is the Worker secret `ACCOUNT_PEPPER`, made by the deploy the first time
+  (48 random bytes) and never replaced: a new one would make every account unreachable. It
+  lives only in Cloudflare. Without it (shorter than 32 characters), the Worker refuses to
+  sign anyone in or to count an address, rather than hash weakly.
+- **Sessions** last a year from sign-in; signing out deletes one at once. Every signed-in call
+  marks the account as used.
+- **The account's code** (the first 12 hex characters of its id, as `xxxx-xxxx-xxxx`) is how a
+  person tells the owner who they are. It opens nothing by itself.
 
-Signing in with Google, for managers only, removes all four:
+**Deletion on time.** The Worker's schedule (`triggers.crons` in `wrangler.jsonc`, every ten
+minutes) deletes what has had its time, so nothing waits for a request or a person: expired
+sessions, sign-ins under way after ten minutes, one-time codes after two, rate-limit counters
+when their window ends, and an account unused for 24 months with all it has. A site's
+`DESIGN.md` says what else goes with an account (a group it owns is handed over first, or
+deleted with it).
 
-- A lost phone is a new sign-in.
-- The owner role belongs to an account, not a name.
-- The limit on new groups counts per account.
+**On the site:** a sign-in button, the signed-in name with "sign out", "delete my account" in
+the settings, and a privacy page (what is kept, for how long, how to delete it) linked from the
+footer.
 
-Players keep a tap-to-join experience with no account. A player who wants their name on more
-than one phone, or their history across years, can link Google later (level 3, per person, not
-per group).
+**Admins**, where a site has any beyond its groups' own roles: the account codes in the
+repository's Actions variable `ADMIN_USERS` (not a secret: a code opens nothing), checked by
+every admin route before anything else.
 
-**What each level needs:**
+**What the owner sets up, once, in a browser:**
 
-| Control                                                                       | Level 1 | Level 2            | Level 3     |
-| ----------------------------------------------------------------------------- | ------- | ------------------ | ----------- |
-| Invite link with a secret after `#`, revocable, optional expiry and use count | Yes     | Yes                | Yes         |
-| Device token for players (256-bit, hashed, in a header)                       | Yes     | Players            | No          |
-| Google sign-in, code flow with PKCE through the Worker                        | No      | Managers           | Everyone    |
-| Capability table and its full test                                            | Yes     | Yes                | Yes         |
-| An admin releases a stuck name                                                | Yes     | Yes                | Rarely      |
-| Taking over a held name: "is this you?", allowed, logged, the owner told      | Yes     | Players            | No          |
-| Protected names, move links, recovery code                                    | Yes     | No: Google does it | No          |
-| Device list and revoke                                                        | Owner   | Owner (players)    | Each person |
-| Approval of new members (off by default)                                      | Option  | Option             | Option      |
-| Audit log                                                                     | Yes     | Yes                | Yes         |
-| Limits and usage warnings                                                     | Yes     | Yes                | Yes         |
+1. **One Google Cloud project for every site,** named after the owner's apps (`Mey Apps`), whose
+   consent screen (Google Auth Platform → Branding) shows that name, a support email, and only
+   the basic scopes; published (Audience → Publish app). The basic scopes need no review.
+2. **One OAuth client per site** in it (Clients → Create client → Web application), named after
+   the site, with one redirect address: `https://<site>-api.mey-apps.workers.dev/auth/google/callback`.
+   A client per site keeps each secret separate: revoking one touches no other site.
+3. **In each site's repository** (Settings → Secrets and variables → Actions): the secrets
+   `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GOOGLE_CLIENT_ID` and
+   `GOOGLE_CLIENT_SECRET`. Each deploy hands the Google pair to the Worker as its secrets and
+   makes `ACCOUNT_PEPPER` if the Worker has none; if it cannot read the Worker's list of
+   secrets, it fails instead. Without the Google pair, sign-in answers that it is unavailable
+   and the rest of the site works.
 
-**Google sign-in without a third-party script.** The Worker runs OpenID Connect's
-authorization code flow with PKCE (RFC 7636, as RFC 9700 recommends). It keeps `state` and
-`nonce` and checks the ID token: the signature against Google's keys, the issuer, the
-audience and the expiry. Then it returns to the site with a one-time code in the address after
-`#`, which the site swaps for a session token. No Google script runs on our pages, so the CSP
-stays closed.
-
-What the owner sets up once, in a browser: an OAuth client in Google Cloud, with the site's
-return address. The client secret goes into the Worker's secrets.
-
-### Sessions and tokens (ASVS: session management; NIST SP 800-63B)
-
-- Sessions are random 256-bit tokens, sent in the `Authorization` header, stored as SHA-256
-  hashes, and compared in constant time.
-- A manager's session expires after 30 days of no use, and always after 180 days; signing out
-  revokes it at once.
-- A player's device token lasts while the device plays: 400 days of no use expires it.
-- Tokens are bound to one group, or to one account for Google sessions.
-- Revoking a member, rotating the invite or handing the group over takes effect on the next
-  request, since every request is checked against the database.
+**The known limit, the same on every site:** all the owner's sites on GitHub Pages share the
+origin `matan0810.github.io`, and with it `localStorage`. A script that got into one could read
+another's session. The answer is a domain of the owner's own, with each site on its own
+subdomain (its own origin); it costs money, so it waits for the owner's yes.
 
 ### Invites
 
@@ -234,7 +249,7 @@ Like WhatsApp or Discord:
 - The secret goes after `#`, so it never reaches a server log, and the site sends it in a
   header.
 - An invite can expire and can have a maximum number of uses.
-- The owner can revoke the link and make a new one; the devices already in stay in.
+- The owner can revoke the link and make a new one; the members already in stay in.
 - An optional "an admin approves each new member" is off by default for friends.
 
 ### Phases and secrecy (ASVS: validation and business logic)
@@ -262,20 +277,18 @@ Like WhatsApp or Discord:
 | Request body                              | 32 KB                                                      |
 | Names (member, group)                     | 1 to 40 characters, cleaned of control and direction marks |
 | Members in a group                        | 40                                                         |
-| Groups one account owns                   | 10 (level 2 and 3)                                         |
-| Groups created from one address           | 5 a day (level 1 only)                                     |
+| Groups one account owns                   | 10                                                         |
+| Sign-ins started from one address         | 30 an hour                                                 |
 | Groups in all                             | 2,000, with the warnings of part 1                         |
-| Devices per player                        | 5                                                          |
-| Writes from one device or account         | 60 a minute                                                |
+| Writes from one account                   | 60 a minute                                                |
 | Joins and failed secrets from one address | 10 an hour, then a pause of an hour                        |
 | Live room connections                     | 50 per group                                               |
 | Audit log                                 | 1,000 entries per group, or 1 year                         |
 
 ### The audit log (OWASP: logging)
 
-- **What is appended:** joins, name takeovers, role changes, revocations, invite changes,
-  handovers, deletions and every admin action. Each entry records who, what, when, and from
-  which device or account.
+- **What is appended:** joins, names claimed or freed, role changes, invite changes,
+  handovers, deletions and every admin action. Each entry records who, what and when.
 - **What is never recorded:** a secret, a token, or the content of a hidden entry.
 - The owner and admins read it; nobody edits it.
 
@@ -291,14 +304,18 @@ Like WhatsApp or Discord:
 - **The capability matrix:** every role × every action, allowed and refused, run in the
   Workers runtime.
 - **Every refusal:**
-  - no token, a wrong token, another group's token, a revoked device, an expired session;
+  - no token, a wrong token, an expired or signed-out session, another group's member;
   - not the admin or not the owner;
-  - a body too big, an unknown field, an unknown country;
+  - a body too big, an unknown field, an unknown value;
   - a write after the lock, any request over a limit;
-  - an invite revoked, expired or used up;
-  - a Google token with the wrong audience, a wrong issuer, or expired.
+  - an invite revoked, expired or used up.
+- **Sign-in,** against a stand-in for Google's two endpoints, never the real one: each claim of
+  the ID token wrong in turn (issuer, audience, expiry, nonce, an unverified email), a replayed
+  or forged state, a `back` that leaves the site, the verifier sent with the code, a one-time
+  code used twice or late, and the pepper missing. Nothing stored names a person in clear.
+- **Deletion:** the schedule deletes each kind on time, and `DELETE /me` leaves nothing of the
+  account.
 - **Secrecy:** hidden entries are absent from every response.
-- **The browser test** runs against a local Worker with two devices. One opens a group, the
-  other joins with the link and picks a name. A takeover is logged, a hidden entry is revealed
-  at its time, and a live room is followed by the second device. Google sign-in is tested with a
-  stub of Google's endpoints, never the real one.
+- **The browser test** runs the real Worker locally with a small stand-in for Google that signs
+  in whoever the test names, so every sign-in goes through the real flow, on two devices at
+  least.
