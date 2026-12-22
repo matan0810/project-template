@@ -241,12 +241,21 @@ every admin route before anything else.
    secrets, it fails instead. Without the Google pair, sign-in answers that it is unavailable
    and the rest of the site works.
 
-**Branding, later and once:** the consent screen goes live without a logo on purpose: a logo
-starts Google's brand verification (days to weeks; sign-in keeps working meanwhile). Done once
-for the shared project: a privacy page on each site (above), the owner's domains proven in
-Google Search Console (`matan0810.github.io` by a file the site serves; whether Google accepts
-`mey-apps.workers.dev` is to be checked, else a domain of the owner's own), then the logo and
-the verification request.
+**One home page and one privacy page for the shared project.** The Branding page takes one of
+each, for all the sites together. Google wants the home page public, saying what the app does,
+and linking to the privacy policy, which is on the same domain. So they are not one site's
+pages but the owner's central ones: `https://matan0810.github.io/` (what Mey Apps is, and its
+sites) and `https://matan0810.github.io/privacy.html` (what signing in keeps, the same on every
+site, with a link to each site's own privacy page), plain files with no `#` in the address,
+from the repository `matan0810.github.io`. A new site is added to both. Until they exist, the
+address of any one of the sites stands in; sign-in does not depend on these fields.
+
+**Brand verification, later and once.** Until Google verifies the brand, its screen shows the
+address people return to (`mey-apps.workers.dev`) instead of the name `Mey Apps`; sign-in works
+all the same. It needs the two pages above and the owner's domains proven in Google Search
+Console, by the Google account that owns the project (`matan0810.github.io` by a file the site
+serves). Whether Google accepts `github.io` and `workers.dev` names is to be checked; if not,
+it takes a domain of the owner's own. No logo is uploaded before then.
 
 **The known limit, the same on every site:** all the owner's sites on GitHub Pages share the
 origin `matan0810.github.io`, and with it `localStorage`. A script that got into one could read
