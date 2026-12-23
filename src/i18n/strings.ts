@@ -6,10 +6,17 @@ const he = {
   dir: 'rtl',
   brand: 'שם הפרויקט',
   switchLanguage: 'English',
-  switchLanguageLabel: 'Switch to English',
   version: (v: string) => `גרסה ${v}`,
   heroTitle: 'שם הפרויקט',
   heroLine: 'משפט אחד שאומר מה זה.',
+  settings: 'הגדרות',
+  theme: 'מראה',
+  themeDevice: 'לפי המכשיר',
+  themeLight: 'בהיר',
+  themeDark: 'כהה',
+  errorTitle: 'משהו השתבש',
+  errorText: 'המסך הזה נתקל בתקלה. אפשר לחזור לדף הראשי ולנסות שוב.',
+  errorHome: 'לדף הראשי',
 };
 
 export type Strings = typeof he;
@@ -18,10 +25,17 @@ const en: Strings = {
   dir: 'ltr',
   brand: 'Project name',
   switchLanguage: 'עברית',
-  switchLanguageLabel: 'החלפה לעברית',
   version: (v) => `Version ${v}`,
   heroTitle: 'Project name',
   heroLine: 'One sentence that says what this is.',
+  settings: 'Settings',
+  theme: 'Appearance',
+  themeDevice: 'Same as device',
+  themeLight: 'Light',
+  themeDark: 'Dark',
+  errorTitle: 'Something went wrong',
+  errorText: 'This screen ran into a problem. Go back to the first screen and try again.',
+  errorHome: 'To the first screen',
 };
 
 export const STRINGS: Record<Language, Strings> = { he, en };

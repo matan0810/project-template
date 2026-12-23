@@ -1,29 +1,63 @@
-import { useI18n } from './i18n/context';
+import { useEffect, useRef } from 'react';
 import styles from './App.module.css';
+import { useI18n } from './i18n/context';
+import { Home } from './pages/Home';
+import { Settings } from './pages/Settings';
+import { useRoute } from './router/route';
 
-/** The first screen. Replace it; keep the header's language switch and version. */
+/** The brand's name, as the build wrote it in the page's title (vite.config.ts). */
+const BRAND_TITLE = document.title;
+
+/** The header, the screen the address names, and the footer. */
 export function App() {
   const { t, language, setLanguage } = useI18n();
+  const route = useRoute();
+  const screen = route.parts[0] ?? '';
+  const pages: Record<string, { title: string; page: React.ReactNode }> = {
+    settings: { title: t.settings, page: <Settings /> },
+  };
+  // An address the site does not know opens the first screen.
+  const here = Object.hasOwn(pages, screen) ? pages[screen] : undefined;
+
+  const title = here ? `${here.title} · ${BRAND_TITLE}` : BRAND_TITLE;
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
+
+  // A new screen starts at its top, and a screen reader starts in it.
+  const main = useRef<HTMLElement>(null);
+  const shown = useRef(screen);
+  useEffect(() => {
+    if (shown.current === screen) return;
+    shown.current = screen;
+    window.scrollTo(0, 0);
+    main.current?.focus();
+  }, [screen]);
+
   return (
     <>
       <header className={styles.header}>
-        <span className={styles.brand}>{t.brand}</span>
-        <span className={styles.version} title={t.version(__APP_VERSION__)}>
-          v{__APP_VERSION__}
-        </span>
+        <a href="#/" className={styles.brand}>
+          {t.brand}
+        </a>
         <button
           type="button"
-          className={styles.language}
-          aria-label={t.switchLanguageLabel}
+          className="button"
+          lang={language === 'he' ? 'en' : 'he'}
           onClick={() => setLanguage(language === 'he' ? 'en' : 'he')}
         >
           {t.switchLanguage}
         </button>
+        <a href="#/settings" className="button">
+          {t.settings}
+        </a>
       </header>
-      <main className={styles.main}>
-        <h1 className={styles.title}>{t.heroTitle}</h1>
-        <p className={styles.lead}>{t.heroLine}</p>
+      <main ref={main} tabIndex={-1} className={styles.main}>
+        {here ? here.page : <Home />}
       </main>
+      <footer className={styles.footer}>
+        <span title={t.version(__APP_VERSION__)}>v{__APP_VERSION__}</span>
+      </footer>
     </>
   );
 }

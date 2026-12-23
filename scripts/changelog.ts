@@ -14,7 +14,7 @@ const SECTION_PATTERN = /^## \[([^\]]+)\](?: - (\d{4}-\d{2}-\d{2}))?$/gm;
 export function nextVersion(current: string, bump: Bump): string {
   const match = VERSION_PATTERN.exec(current);
   if (!match) throw new Error(`Not a MAJOR.MINOR.PATCH version: ${current}`);
-  const [major, minor, patch] = match.slice(1).map(Number) as [number, number, number];
+  const [major = 0, minor = 0, patch = 0] = match.slice(1).map(Number);
   if (bump === 'major') return `${major + 1}.0.0`;
   if (bump === 'minor') return `${major}.${minor + 1}.0`;
   return `${major}.${minor}.${patch + 1}`;

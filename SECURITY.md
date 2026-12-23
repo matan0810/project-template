@@ -5,9 +5,13 @@ Update it whenever any of these change (CLAUDE.md, section 4).
 
 ## What the site stores on a device
 
-| Key            | What                              |
-| -------------- | --------------------------------- |
-| `app:language` | The language chosen in the header |
+Every name starts with the repository's name and a colon (`src/saved.ts`), because the owner's
+sites share one origin and so one storage.
+
+| Name       | What                                                |
+| ---------- | --------------------------------------------------- |
+| `language` | The language chosen in the header                   |
+| `theme`    | Light or dark, once chosen; else the device decides |
 
 Every value read back is parsed and checked (`src/hooks/storage.ts`), never cast.
 
@@ -23,6 +27,7 @@ reason, a change to the policy and a line here.
 | --------------------------- | -------------------------------------------------------------------------------------- | ------------------------------- |
 | Script injection (XSS)      | Text is rendered as React text; CSP allows only the site's own files; Trusted Types on | e2e: CSP present, no violations |
 | Tampered saved choices      | Parsed and checked; a bad value means the default                                      | unit (`storage.test.ts`)        |
+| Another site's saved values | Every saved name starts with the site's own                                            | unit (`saved.test.ts`), e2e     |
 | A compromised dependency    | Few runtime dependencies; `npm audit` blocks high advisories; no install scripts       | CI                              |
 | A compromised workflow step | Read-only permissions by default; checkouts keep no token                              | review                          |
 | A forged release            | Releases only from the deploy workflow; version, commit and date checked               | unit (`changelog.test.ts`)      |

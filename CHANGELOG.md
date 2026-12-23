@@ -11,3 +11,18 @@ All changes a user or the owner would notice are recorded here. The format follo
 - The first screen, in Hebrew and English, with the version in the header.
 - The brand everywhere the address travels: the tab's title, the icons, the web manifest,
   and a link card (1200 × 630) that chats show for the site's address.
+- Settings, with light and dark: the site follows the device until the visitor chooses.
+- A screen that fails says so and offers a way back, instead of a blank page.
+- Checks: accessibility on every screen, a size budget for the first download, and a weekly
+  check that the site is up.
+
+### Changed
+
+- The working rules: the owner decides the bump and the privacy wording, speed is measured, and
+  real people's data and production's keys stay out of tests.
+
+### Fixed
+
+- Everything saved on the device starts with the repository's name. The language was saved as
+  `app:language`, which two sites made from the template would have shared.
+- The language button's name for screen readers matches what it shows.

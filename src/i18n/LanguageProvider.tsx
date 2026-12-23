@@ -1,18 +1,19 @@
 import { useEffect, useMemo, type ReactNode } from 'react';
-import { useLocalStorage } from '../hooks/useLocalStorage';
+import { useStored } from '../hooks/storage';
+import { SAVED } from '../saved';
 import { I18nContext } from './context';
 import { defaultLanguage, isLanguage, STRINGS, type Language } from './strings';
 
-const STORAGE_KEY = 'app:language';
+const parse = (value: unknown): Language | undefined => (isLanguage(value) ? value : undefined);
+/** Saved only once chosen: until then the browser decides. */
+const toSaved = (language: Language | null) => language ?? undefined;
 
 /** The language: the visitor's choice if saved, else the browser's. Sets lang and dir. */
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [stored, setLanguage] = useLocalStorage<Language | null>(STORAGE_KEY, null, (v) =>
-    isLanguage(v) ? v : undefined,
-  );
-  const language = isLanguage(stored)
-    ? stored
-    : defaultLanguage(navigator.languages, Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const [stored, setLanguage] = useStored<Language | null>(SAVED.language, null, parse, toSaved);
+  const language =
+    stored ??
+    defaultLanguage(navigator.languages, Intl.DateTimeFormat().resolvedOptions().timeZone);
   const t = STRINGS[language];
 
   useEffect(() => {

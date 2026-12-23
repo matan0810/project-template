@@ -2,23 +2,41 @@
    properties throughout (inline-start, not left), so right-to-left and left-to-right share
    every rule. Change the look here. */
 :root {
-  color-scheme: dark;
-
+  /* The brand: the link card, the icons and the browser's theme colour (scripts/brand.ts). */
   --ink: #0b0b0c;
-  --surface: #131315;
-  --line: #26262a;
-  --line-strong: #38383e;
-  --text: #ececef;
-  --muted: #9a9aa3;
-  --faint: #66666e;
   --accent: #7aa2f7;
 
+  color-scheme: light;
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --line: #e4e4e7;
+  --line-strong: #c4c4cb;
+  --text: #18181b;
+  --muted: #5f5f69;
+  --action: #2b59c3;
+  --action-text: #ffffff;
+  --danger: #b3261e;
+
   --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --radius: 4px;
+  --radius: 10px;
   --tap: 40px;
   --gutter: 32px;
   --page: 1100px;
   --header: 64px;
+}
+
+/* The dark theme: the device's, or the visitor's choice (src/theme/). */
+:root[data-dark] {
+  color-scheme: dark;
+  --bg: #0b0b0c;
+  --surface: #131315;
+  --line: #26262a;
+  --line-strong: #46464e;
+  --text: #ececef;
+  --muted: #9a9aa3;
+  --action: #7aa2f7;
+  --action-text: #0b0b0c;
+  --danger: #f2a09a;
 }
 
 @media (pointer: coarse) {
@@ -41,7 +59,7 @@
 
 body {
   margin: 0;
-  background: var(--ink);
+  background: var(--bg);
   color: var(--text);
   font-family: var(--font);
   line-height: 1.5;
@@ -55,13 +73,39 @@ p {
   margin: 0;
 }
 
+a {
+  color: var(--action);
+}
+
 button {
   font: inherit;
   cursor: pointer;
 }
 
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding-inline: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.button:hover {
+  border-color: var(--action);
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+}
+
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--action);
   outline-offset: 2px;
 }
 

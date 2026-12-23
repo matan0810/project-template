@@ -1,0 +1,20 @@
+.choice {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.choice button {
+  min-height: var(--tap);
+  padding-inline: 14px;
+  border: 0;
+  border-radius: calc(var(--radius) - 3px);
+  background: transparent;
+  color: var(--muted);
+}
+
+.choice button[aria-pressed='true'] {
+  background: var(--action);
+  color: var(--action-text);
+}

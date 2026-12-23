@@ -51,6 +51,23 @@ function securityMeta(): Plugin {
 }
 
 /**
+ * Sets the theme before the first paint. The script reads the site's own saved name from the
+ * tag (src/saved.ts), so it never has to be written twice.
+ */
+function themeInit(): Plugin {
+  return {
+    name: 'theme-init',
+    transformIndexHtml: () => [
+      {
+        tag: 'script',
+        attrs: { src: `${BASE}theme-init.js`, 'data-saved': `${name}:theme` },
+        injectTo: 'head',
+      },
+    ],
+  };
+}
+
+/**
  * The page's name, description, icons and link card: what a browser tab, a home screen and
  * a chat (WhatsApp, Telegram and the like) show for the site's address. All from the brand's
  * facts (scripts/brandFacts.ts); the card itself is drawn by scripts/brand.ts. The card's
@@ -99,9 +116,10 @@ function brandMeta(): Plugin {
 const BASE = `/${name}/`;
 
 export default defineConfig({
-  plugins: [react(), securityMeta(), brandMeta()],
+  plugins: [react(), themeInit(), securityMeta(), brandMeta()],
   define: {
     __APP_VERSION__: JSON.stringify(version),
+    __SITE_NAME__: JSON.stringify(name),
   },
   base: BASE,
   test: {

@@ -24,6 +24,17 @@ One section per screen or feature: what it shows, the rules behind it, and every
 (limits, sizes, timings) with its reason. A first-visit guide, if there is one, lists each
 step and why it earned a place.
 
+### Light and dark
+
+The site follows the device until the visitor chooses light or dark in the settings; the choice
+is saved and then wins. `public/theme-init.js` sets it before the first paint, so a dark page
+never flashes white.
+
 ## 4. Addresses
 
 Every screen has its own address. List them here.
+
+| Address      | Screen                                                           |
+| ------------ | ---------------------------------------------------------------- |
+| `#/`         | The first screen; an address the site does not know opens it too |
+| `#/settings` | Settings: the theme                                              |

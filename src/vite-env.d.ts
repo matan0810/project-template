@@ -2,3 +2,5 @@
 
 /** The version in package.json, injected at build time. */
 declare const __APP_VERSION__: string;
+/** The repository's name (package.json), which every saved name starts with. */
+declare const __SITE_NAME__: string;
