@@ -166,10 +166,12 @@ depends on another's.
 **The flow** (OpenID Connect's authorization-code flow with PKCE, RFC 7636 and RFC 9700; no
 script of Google's ever runs on a site, so the Content Security Policy stays closed):
 
-1. The site sends the browser to `GET <worker>/auth/google?back=<a hash path of the site>`.
+1. The site keeps a random 256-bit secret on the device and sends the browser to
+   `GET <worker>/auth/google?back=<a hash path of the site>&device=<the secret's SHA-256>`.
+   A start without a well-formed `device` is refused.
    `back` must be a path of the site's own hash addresses (no host, no `//`); the Worker sends
    people only to its `SITE_URL`.
-2. The Worker keeps a one-time `state` (as its keyed hash), the PKCE verifier and `back` for
+2. The Worker keeps a one-time `state` (as its keyed hash), the PKCE verifier, `device` and `back` for
    ten minutes, and sends the browser to Google with `state`, `nonce`, the S256 challenge,
    `prompt=select_account` and the scopes `openid profile`. A site asks for `email` only when
    a feature needs to recognise a named person (the owner of a seeded group), and then never
@@ -180,9 +182,11 @@ script of Google's ever runs on a site, so the Content Security Policy stays clo
    asked for the email. Received straight from Google over TLS, its signature need not be
    checked (OpenID Connect Core 3.1.3.7).
 4. The Worker makes or finds the account and sends the browser to
-   `<SITE_URL>#/signed-in/<code>`: a one-time code, valid two minutes. **The session token
-   never travels in an address.**
-5. The site posts the code to `POST /auth/session` and gets the session: a 256-bit token, the
+   `<SITE_URL>#/signed-in/<code>`: a one-time code, valid two minutes and kept with
+   `device`. **The session token never travels in an address.**
+5. The site posts the code and the secret to `POST /auth/session`. The Worker answers only when
+   the secret's hash is the code's `device`, so a link holding someone else's code signs nobody
+   in to that person's account; the site then drops the secret. It gets the session: a 256-bit token, the
    first name Google gave (for the device's greeting only) and `back`. It keeps them in
    `localStorage` under `<site>:account`, and sends the token as `Authorization: Bearer` (never
    a cookie, so no CSRF).
