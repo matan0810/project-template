@@ -41,7 +41,13 @@ This file is binding. Follow it on every task, in every session.
   present a numbered list, each with what it is and why, checked against the real data where
   that applies, and build only what the owner picks.
 - **Show, don't describe, a visual choice.** For a look decision, render the options and send
-  screenshots before touching the product.
+  screenshots before touching the product: always both a desktop (1280×800) and a phone
+  (390px), and say in plain words what each picture shows.
+- **One question at a time.** A question about a wording and a question about a release are
+  asked apart: a yes to one is not a yes to the other.
+- **Words that speak for the owner are the owner's:** the privacy page's above all. A change to
+  it is shown word for word and approved before it ships, and every fact in it is checked
+  against the code first (what is stored, where, for how long, what deletes it).
 - **Check, then claim.** A number or a claim about the product is checked against the code
   or the data before it is said. **Say when you were wrong.** If a number, a claim or an
   earlier recommendation turns out wrong, say so plainly in the report and correct it.
@@ -90,6 +96,9 @@ If `{{PROD}}` has commits that `dev` lacks, stop and tell the owner.
    - Any UI change is checked in a real browser: `npm run build && npm run e2e` (extend the
      smoke test for new screens and flows), and screenshots are looked at: desktop 1280×800
      and a 390px phone, every language, no page errors, no sideways scroll.
+   - Speed is measured, not assumed: a change made for speed, or one that may cost it, is
+     measured before and after on a slow connection. An "optimisation" that splits files can
+     easily make the first screen slower.
    - Browser tests wait for a condition, never for a fixed time, and fail in seconds, not
      after a long default timeout.
 5. **Record.** A line under `## [Unreleased]` in `CHANGELOG.md` for every change a user or
@@ -133,8 +142,16 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
   right-to-left works without special cases.
 - Every text a user reads is in the strings file, in every language; a test checks that
   each language has every key.
+- **Light and dark, in every project** (the owner, 2026-12-18): the site follows the device
+  until the visitor chooses in the settings, and the choice then wins. Every colour is a token
+  with a value in both themes (`src/styles/global.css`).
+- **Every name saved on the device starts with the repository's name** (`src/saved.ts`): all the
+  owner's sites share one origin, and so one storage. A renamed key loses what people saved, so
+  it never changes without code that moves the old value.
 - Accessible by default: real `<button>`s and `<a>`s, a visible label or an `aria-label`,
-  every screen has its own address.
+  every screen has its own address. The browser test runs axe-core on every screen, in both
+  themes; a new screen is added to its list (`tests/e2e/steps/screens.mjs`).
+- A screen that fails says so and offers a way back (`ErrorBoundary`), never a blank page.
 - No new runtime dependency without a reason in the commit body.
 - **A first-visit guide is optional,** built only when the owner wants one. Where there is
   one: a few steps, only what a new user would not find alone, each pointing at the real
@@ -160,6 +177,10 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 - Files a user downloads are safe: CSV cells that start like a formula are escaped; file
   names cannot climb folders or hide their type.
 - Secrets live in the hosting platform's secret store, never in the repository.
+- **Real people's data and production's keys stay out of tests and out of the repository.** CI
+  holds no key to a live server or database and does not depend on one: tests run on invented
+  data of the same structure, and on a local copy of the server. A file the owner shares that
+  names a person is never committed or published.
 - **Sign-in is one method on every site** (the owner, 2026-12-20): Google through the site's
   own Worker, as `SERVER.md`, part 2, "Sign-in" sets out: the code flow with PKCE, a one-time
   code home (never a token in an address), every hash keyed by the Worker's pepper, no name or
@@ -178,10 +199,10 @@ One reusable workflow, `.github/workflows/checks.yml`, called on every push to `
 working branches), every pull request, and again on `{{PROD}}` before a deploy, so `dev` and
 production can never drift apart. A new check belongs there.
 
-| Job                                    | What it proves                                             |
-| -------------------------------------- | ---------------------------------------------------------- |
-| Types, lint, format, audit, unit tests | `npm audit --omit=dev --audit-level=high`, `npm run check` |
-| Browser smoke test                     | `npm run e2e`: desktop and phone, every language           |
+| Job                                    | What it proves                                                                                                                                           |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Types, lint, format, audit, unit tests | `npm audit --omit=dev --audit-level=high`, `npm run check`                                                                                               |
+| Browser smoke test                     | `npm run size`: the first download stays within its budget; `npm run e2e`: every screen on desktop and phone, every language, both themes, accessibility |
 
 ## 8. Versions
 
@@ -192,6 +213,9 @@ Semantic versioning, `MAJOR.MINOR.PATCH`:
 | `patch` | Fixes only, or new data                           |
 | `minor` | Anything new or changed that users notice         |
 | `major` | A break with the past (old addresses, saved data) |
+
+**The bump is the owner's call.** Propose one by the table and say why; what the owner says
+wins, and an order that names a bump ("תעלה פאץ׳") is followed without arguing.
 
 The version lives in `package.json` and `package-lock.json`, kept in step by `npm run bump`
 and checked by a test, and is shown in the interface.
@@ -230,6 +254,9 @@ CHANGELOG alone always tells what is live.
 
 ## 10. Something is wrong in production
 
+- _How it is found:_ `.github/workflows/uptime.yml` checks the site once a week, or when run by
+  hand from the Actions tab, and opens an issue labelled `site-down`; the next check that finds
+  all well closes it.
 - _Rollback first:_ the owner re-runs the deploy of the previous release from the Actions
   tab (or the host's rollback), from a phone.
 - _Hotfix:_ fix on `dev` with a test that reproduces the bug, a `Fixed` line in the
@@ -267,8 +294,10 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
   `{{PROD}}`; the repository's name in `package.json` is the site's path.
 - **Commands:** `npm run dev` (local site), `npm run check` (types, lint, format, unit tests),
   `npm run build && npm run e2e` (browser test), `npm run bump -- patch|minor|major` (release).
-- **Layout:** `src/` the site (`i18n/` strings, `hooks/`, `styles/global.css` tokens);
-  `scripts/` version bump, CHANGELOG and release plan; `tests/e2e/` browser test;
+- **Layout:** `src/` the site (`pages/` screens, `components/`, `router/` the hash address,
+  `theme/`, `i18n/` strings, `saved.ts` the saved names, `hooks/`, `styles/global.css` tokens);
+  `scripts/` version bump, CHANGELOG, release plan, size budget and uptime; `tests/e2e/` browser
+  test, one file per flow in `steps/`;
   `.github/` workflows and Dependabot.
 - **Data and how to update it:** {{DATA}}
 - **Rules only this project has:** {{SPECIFIC_RULES}}
