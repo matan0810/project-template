@@ -247,8 +247,9 @@ and linking to the privacy policy, which is on the same domain. So they are not 
 pages but the owner's central ones: `https://matan0810.github.io/` (what Mey Apps is, and its
 sites) and `https://matan0810.github.io/privacy.html` (what signing in keeps, the same on every
 site, with a link to each site's own privacy page), plain files with no `#` in the address,
-from the repository `matan0810.github.io`. A new site is added to both. Until they exist, the
-address of any one of the sites stands in; sign-in does not depend on these fields.
+from the repository `matan0810.github.io`. A new site with a wide
+audience is added to the home page (one made for a single group is not), and a site with
+sign-in to the privacy page.
 
 **Brand verification, later and once.** Until Google verifies the brand, its screen shows the
 address people return to (`mey-apps.workers.dev`) instead of the name `Mey Apps`; sign-in works
