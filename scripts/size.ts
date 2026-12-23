@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib';
 // site slower for everyone, so raising one is a decision, said in the commit. A new project
 // sets its own: what it measures once its first screens stand, and a tenth more. KB of 1,000
 // bytes, as Vite prints them.
-const LIMITS = { firstJs: 78, firstCss: 2, firstFont: 0, allJs: 78 };
+const LIMITS = { firstJs: 80, firstCss: 2, firstFont: 0, allJs: 95 };
 
 const dist = new URL('../dist/', import.meta.url);
 const page = readFileSync(new URL('index.html', dist), 'utf8');

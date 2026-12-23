@@ -4,6 +4,10 @@ import { useI18n } from './i18n/context';
 import { Home } from './pages/Home';
 import { Settings } from './pages/Settings';
 import { useRoute } from './router/route';
+// server:start
+import { serverPages, useServer } from './server';
+import { HAS_SERVER } from './server/api';
+// server:end
 
 /** The brand's name, as the build wrote it in the page's title (vite.config.ts). */
 const BRAND_TITLE = document.title;
@@ -15,7 +19,13 @@ export function App() {
   const screen = route.parts[0] ?? '';
   const pages: Record<string, { title: string; page: React.ReactNode }> = {
     settings: { title: t.settings, page: <Settings /> },
+    // server:start
+    ...serverPages(t, route),
+    // server:end
   };
+  // server:start
+  useServer();
+  // server:end
   // An address the site does not know opens the first screen.
   const here = Object.hasOwn(pages, screen) ? pages[screen] : undefined;
 
@@ -57,6 +67,9 @@ export function App() {
       </main>
       <footer className={styles.footer}>
         <span title={t.version(__APP_VERSION__)}>v{__APP_VERSION__}</span>
+        {/* server:start */}
+        {HAS_SERVER && <a href="#/privacy">{t.privacy}</a>}
+        {/* server:end */}
       </footer>
     </>
   );

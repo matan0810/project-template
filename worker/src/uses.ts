@@ -6,7 +6,7 @@ import {
   WEEK_DAYS,
   parseUses,
   dayOfUse,
-  isUse,
+  USES,
   type AdminUse,
 } from '../../shared/usage';
 import type { Env } from './env';
@@ -44,11 +44,12 @@ export async function listUses(env: Env, now: number = Date.now()): Promise<Admi
     env.DB.prepare(
       `SELECT event, SUM(CASE WHEN day >= ?1 THEN devices ELSE 0 END) AS week,
               SUM(devices) AS month
-         FROM uses WHERE day >= ?2 GROUP BY event ORDER BY event`,
+         FROM uses WHERE day >= ?2 GROUP BY event`,
     ).bind(since(WEEK_DAYS), since(MONTH_DAYS)),
   );
-  // A use the site no longer counts stays in the table until its time, and is not shown.
-  return found.flatMap(({ event, ...row }) =>
-    isUse(event) ? [{ event, week: int(row, 'week'), month: int(row, 'month') }] : [],
-  );
+  // In the list's order. A use no longer counted stays in the table until its time, unshown.
+  return USES.flatMap((event) => {
+    const row = found.find((r) => r.event === event);
+    return row ? [{ event, week: int(row, 'week'), month: int(row, 'month') }] : [];
+  });
 }

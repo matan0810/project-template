@@ -5,6 +5,7 @@
   "description": "A new project: replace this line with one sentence that says what it is",
   "type": "module",
   "homepage": "https://matan0810.github.io/project-template",
+  "api": "",
   "scripts": {
     "dev": "vite",
     "build": "npm run typecheck && vite build",
@@ -18,7 +19,8 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
     "e2e": "node tests/e2e/smoke.mjs",
     "bump": "node scripts/bump.ts",
-    "worker:build": "wrangler deploy --dry-run --config worker/wrangler.jsonc"
+    "worker:build": "wrangler deploy --dry-run --config worker/wrangler.jsonc",
+    "no-server": "node scripts/no-server.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

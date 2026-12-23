@@ -1,5 +1,12 @@
 // A screen that falls says so and leads home, and the site goes on.
-export async function run({ url, open, step }) {
+export async function run({
+  url,
+  open,
+  step,
+  // server:start
+  worker,
+  // server:end
+}) {
   const { context, page } = await open('crash', { expected: /e2e crash/ });
   await page.goto(url);
   await page.getByRole('heading', { level: 1 }).waitFor();
@@ -15,6 +22,9 @@ export async function run({ url, open, step }) {
   await page.getByRole('heading', { name: 'משהו השתבש' }).waitFor();
   await page.getByRole('button', { name: 'לדף הראשי' }).click();
   await page.getByRole('link', { name: 'הגדרות' }).waitFor();
+  // server:start
+  await worker.until('SELECT COUNT(*) AS n FROM errors WHERE crash = 1', 1);
+  // server:end
   await context.close();
   step('a screen that falls says so, and the way home works');
 }

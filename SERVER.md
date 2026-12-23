@@ -82,6 +82,23 @@ copy and a queue of pending changes; that is not part of this standard.
 | kavoom       | Node on Render           | Each room becomes a Durable Object; the site moves to Workers static assets |
 | family-bingo | Firebase                 | Moves to Cloudflare: D1 for the game, the access model of part 2            |
 
+### What the template already has
+
+A working server, tested, for a project to build on: the sign-in of part 2 on both sides, the
+account's deletion, sessions, the rate limits, the deletions on time, errors from visitors'
+devices, daily counts of use, the admin check and page, the first migration, the tests and the
+deploy. A project adds its own tables, endpoints and roles.
+
+Not there, because only some projects need them: live rooms (Durable Objects), groups with their
+roles, invites, phases and audit log (part 2), the daily usage warnings (below), and the sync of
+a person's data between devices. **A backup of the database** is not there either, and is an open
+question on every site: Cloudflare's D1 can go back in time for a limited number of days, and
+nothing is kept outside it.
+
+A new table that holds something of a person's refers to `users`, and gets its line in
+`forgetUsers` (`worker/src/me.ts`); a test fails without it. A new kind of thing stored gets its
+time to go in `worker/src/cleanup.ts`, its line in `SECURITY.md` and its words on the privacy page.
+
 ### How a server project is laid out
 
 - `worker/`: the Worker (`wrangler.jsonc`, `src/`), one module per group of endpoints, and a
@@ -95,15 +112,16 @@ copy and a queue of pending changes; that is not part of this standard.
   then `wrangler deploy`. It deploys from the production branch only, after the site's checks
   pass, and skips politely until the secrets exist. Rollback is the previous deploy in the
   Cloudflare dashboard (a phone is enough).
-- **Secrets:** a Cloudflare API token limited to the project's own Worker, D1 and Durable
-  Objects, and the account id, are kept in the repository's secrets. Runtime secrets are set
+- **Secrets:** a Cloudflare account API token of the project's own (part 2, "What the owner sets
+  up"), and the account id, are kept in the repository's secrets. Runtime secrets are set
   with `wrangler secret`. Nothing is in the repository.
 - **The site** stays on GitHub Pages. The CSP's `connect-src` gains the Worker's host, and only
   that; `SECURITY.md` lists it with the reason.
 
 ### Watching usage: warnings before trouble
 
-A scheduled workflow, once a day, reads the Worker's usage endpoint (protected by a secret)
+(Not in the template yet: a project builds it when it needs it.) A scheduled workflow, once a
+day, reads the Worker's usage endpoint (protected by a secret)
 and opens a GitHub issue when a line is crossed. The owner gets it as a GitHub notification
 on the phone; no email service is needed.
 
@@ -316,6 +334,25 @@ Like WhatsApp or Discord:
   handovers, deletions and every admin action. Each entry records who, what and when.
 - **What is never recorded:** a secret, a token, or the content of a hidden entry.
 - The owner and admins read it; nobody edits it.
+
+### Errors and use
+
+- **Errors on visitors' devices** (`POST /errors`, `shared/errorReport.ts`): the message cleaned of
+  anything that may be a person's (quoted text, addresses, long numbers), the file and place in
+  it, the screen, the version and the kind of browser. One row per error, counted by device, 90
+  days. Errors that are not the site's (the network, an extension, a browser too old, a page
+  the browser translated) are not sent, so what arrives is worth reading.
+- **Use** (`POST /uses`, `shared/usage.ts`): a closed list of things, each told once a day by a
+  device and kept as a day's sum, 400 days. No identifier and no session goes with it; a browser that
+  asks not to be followed, and the admin, are not counted. A project adds only what answers a
+  question the owner has.
+- Both are read on the admin's page (`#/report`), and the privacy page names both.
+
+### When the owner is away
+
+Another person can take over what needs one: a second admin (their account code, after a comma,
+in `ADMIN_USERS`, then Deploy Worker is run), and for rollbacks and releases a collaborator on the
+repository. Nothing is set up until the owner picks someone.
 
 ### Leaving, deleting, exporting
 

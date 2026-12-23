@@ -16,6 +16,11 @@ All changes a user or the owner would notice are recorded here. The format follo
 - Checks: accessibility on every screen, a size budget for the first download, and a weekly
   check that the site is up.
 
+- A working server for the projects that need one: sign-in with Google, deleting an account, rate
+  limits, deletions on time, errors from visitors' devices, daily counts of use, and an admin's
+  page. `npm run no-server` takes it all out of a project that has none.
+- A privacy page in Hebrew and English, in the wording approved for Pastpaper.
+
 ### Changed
 
 - The working rules: the owner decides the bump and the privacy wording, speed is measured, and

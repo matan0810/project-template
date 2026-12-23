@@ -11,12 +11,18 @@ import { start } from './lib.mjs';
 import * as basics from './steps/basics.mjs';
 import * as crash from './steps/crash.mjs';
 import * as screens from './steps/screens.mjs';
+// server:start
+import * as account from './steps/account.mjs';
+import * as shipped from './steps/shipped.mjs';
+// server:end
 
+const steps = [basics, crash, screens];
+// server:start
+steps.push(account, shipped);
+// server:end
 const site = await start();
 const step = (name) => console.log(`ok  ${name}`);
-const results = await Promise.allSettled(
-  [basics, crash, screens].map(({ run }) => run({ ...site, step })),
-);
+const results = await Promise.allSettled(steps.map(({ run }) => run({ ...site, step })));
 await site.close();
 const failed = results.flatMap((r) => (r.status === 'rejected' ? [r.reason] : []));
 for (const reason of failed) console.error(reason);

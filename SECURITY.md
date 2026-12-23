@@ -8,35 +8,62 @@ Update it whenever any of these change (CLAUDE.md, section 4).
 Every name starts with the repository's name and a colon (`src/saved.ts`), because the owner's
 sites share one origin and so one storage.
 
-| Name       | What                                                |
-| ---------- | --------------------------------------------------- |
-| `language` | The language chosen in the header                   |
-| `theme`    | Light or dark, once chosen; else the device decides |
+| Name         | What                                                                                          |
+| ------------ | --------------------------------------------------------------------------------------------- |
+| `language`   | The language chosen in the header                                                             |
+| `theme`      | Light or dark, once chosen; else the device decides                                           |
+| `account`    | Signed in: the session's token, the first name, the account's code and whether it is an admin |
+| `signIn`     | A sign-in under way: a random secret that proves it began in this browser                     |
+| `errorsSent` | The errors this device already told the server, of one version                                |
+| `counted`    | What this device already counted today                                                        |
 
 Every value read back is parsed and checked (`src/hooks/storage.ts`), never cast.
 
+## What the server stores
+
+For a site with a server (`worker/migrations/`); everything goes on time (`worker/src/cleanup.ts`).
+
+| What                | Holds                                                                                   | Until                                   |
+| ------------------- | --------------------------------------------------------------------------------------- | --------------------------------------- |
+| Account             | A keyed hash (HMAC-SHA256) of Google's id; when it was made and last used               | Deleted on request, or 24 months unused |
+| Session             | The keyed hash of its token                                                             | Signing out, or a year                  |
+| Sign-in under way   | Keyed hashes, the PKCE verifier, the place to come back to, the browser's hashed secret | 10 minutes; its one-time code, 2        |
+| Rate-limit counters | The keyed hash of an internet address                                                   | The end of the window: an hour          |
+| Errors on devices   | The cleaned message, its place in the code, the screen, version and browser; a count    | 90 days                                 |
+| Use                 | For each day and thing counted, how many devices                                        | 400 days                                |
+
 ## Hosts
 
-The site talks to no host but its own. The Content Security Policy (`vite.config.ts`)
+The site talks to no host but its own, and its own Worker when `api` in `package.json` names one.
+Signing in leaves the site for Google's page; no script of Google's runs here. The Content Security Policy (`vite.config.ts`)
 enforces it, and the browser test fails if any request leaves the site. A new host needs a
 reason, a change to the policy and a line here.
 
 ## Threats and what answers them
 
-| Threat                      | Answer                                                                                 | Checked by                      |
-| --------------------------- | -------------------------------------------------------------------------------------- | ------------------------------- |
-| Script injection (XSS)      | Text is rendered as React text; CSP allows only the site's own files; Trusted Types on | e2e: CSP present, no violations |
-| Tampered saved choices      | Parsed and checked; a bad value means the default                                      | unit (`storage.test.ts`)        |
-| Another site's saved values | Every saved name starts with the site's own                                            | unit (`saved.test.ts`), e2e     |
-| A compromised dependency    | Few runtime dependencies; `npm audit` blocks high advisories; no install scripts       | CI                              |
-| A compromised workflow step | Read-only permissions by default; checkouts keep no token                              | review                          |
-| A forged release            | Releases only from the deploy workflow; version, commit and date checked               | unit (`changelog.test.ts`)      |
+| Threat                                  | Answer                                                                                 | Checked by                                                  |
+| --------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Script injection (XSS)                  | Text is rendered as React text; CSP allows only the site's own files; Trusted Types on | e2e: CSP present, no violations                             |
+| Tampered saved choices                  | Parsed and checked; a bad value means the default                                      | unit (`storage.test.ts`)                                    |
+| Another site's saved values             | Every saved name starts with the site's own                                            | unit (`saved.test.ts`), e2e                                 |
+| Someone else's account opened by a link | A sign-in ends only in the browser that began it; the code works once, for two minutes | unit (`accounts.test.ts`)                                   |
+| A forged or replayed sign-in            | PKCE, a one-time state, a nonce, and every claim of Google's token checked             | unit (`accounts.test.ts`)                                   |
+| A leaked database                       | No name, email, address or token in it; hashes are keyed by a secret kept elsewhere    | unit (`accounts.test.ts`, `uses.test.ts`)                   |
+| An admin address called by others       | The admin is checked before anything else                                              | unit (`app.test.ts`)                                        |
+| A flood of errors, counts or sign-ins   | Limits by address and for everyone; bodies capped                                      | unit (`errors.test.ts`, `uses.test.ts`, `accounts.test.ts`) |
+| Personal details in an error            | Cleaned on the device and again on the server                                          | unit (`errorReport.test.ts`, `errors.test.ts`)              |
+| A compromised dependency                | Few runtime dependencies; `npm audit` blocks high advisories; no install scripts       | CI                                                          |
+| A compromised workflow step             | Read-only permissions by default; checkouts keep no token                              | review                                                      |
+| A forged release                        | Releases only from the deploy workflow; version, commit and date checked               | unit (`changelog.test.ts`)                                  |
 
 ## Known limits, accepted
 
 - GitHub Pages sends no headers, so the policy is a `<meta>` tag and cannot forbid framing.
 - Every Pages project of an account shares one origin (`<account>.github.io`), and with it
   `localStorage`. A custom domain gives the site an origin of its own.
+
+- Errors and counts are what devices say of themselves: someone could send made-up ones, within
+  the limits.
 
 ## Repository settings
 

@@ -2,6 +2,9 @@ import { accessible, noOverflow } from '../lib.mjs';
 
 // Every screen, by its address: add each new one here.
 const SCREENS = ['', '#/settings'];
+// server:start
+SCREENS.push('#/privacy', '#/signed-in?error=failed');
+// server:end
 
 // On a desktop and a phone, in both themes and both languages: it fits the width and passes
 // axe-core.

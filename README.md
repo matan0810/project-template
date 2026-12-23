@@ -29,8 +29,15 @@ documents a project keeps. Everything works on the first push.
 ### Claude, in the first session
 
 1. Create `dev` from `master` and work there (`CLAUDE.md`, section 3).
-2. In `package.json`: `name` = the repository's name, `description`, `homepage`; then
-   `npm install` to bring `package-lock.json` in step.
+2. In `package.json`: `name` = the repository's name, `description`, `homepage`.
+   - **No server** (no accounts, nothing shared between people): `npm run no-server` takes out
+     the Worker, the sign-in, the privacy page and their tests, once and for good.
+   - **A server:** the same name goes in `worker/wrangler.jsonc` (a test checks that they agree).
+     `api` in `package.json` stays empty until the server is first deployed ("Turning the server
+     on", below); until then the site shows nothing of accounts.
+
+   Then `npm install`, to bring `package-lock.json` in step.
+
 3. In `CLAUDE.md`: replace every `{{PLACEHOLDER}}`, fill section 13, delete what does not
    apply and the opening comment. Do the same in `DESIGN.md` and `SECURITY.md`, and rewrite
    this README for the project.
@@ -42,28 +49,44 @@ documents a project keeps. Everything works on the first push.
 6. On the owner's order, the first release: `npm run bump -- minor` (0.0.0 → 0.1.0), then
    `CLAUDE.md`, section 9. From then on, the live site exists and every release is tagged.
 
+### Turning the server on
+
+The server is ready as it is: sign-in with Google, deleting an account, rate limits, deletions on
+time, errors from visitors' devices, daily counts of use, and a page for the admin.
+
+1. The owner, once, in a browser: the steps of `SERVER.md`, part 2, "What the owner sets up".
+2. A release: **Deploy Worker** creates the database and deploys. Its summary shows the address.
+3. That address goes in `package.json`'s `api`, and in the next release the site has accounts.
+4. The owner signs in, and the account code from the settings goes in the Actions variable
+   `ADMIN_USERS`; after another run of Deploy Worker the settings show "Site report".
+5. The words of the privacy page (`src/i18n/privacy.ts`) are approved by the owner before the
+   release that shows it, and again whenever what is stored changes.
+
 ## What is in it
 
-| Path                                                    | What                                                                                                                                            |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CLAUDE.md`                                             | The working method; section 13 holds the project's own facts                                                                                    |
-| `README.md`, `DESIGN.md`, `CHANGELOG.md`, `SECURITY.md` | The project's documents, as skeletons                                                                                                           |
-| `SERVER.md`                                             | For a project with a server: one platform, identity and access                                                                                  |
-| `src/`                                                  | The site: first screen, settings, light and dark, Hebrew and English strings, saved names, the error screen, design tokens                      |
-| `vite.config.ts`                                        | Build, the Pages path from `package.json`, the Content Security Policy, the brand's title and link card                                         |
-| `brand.json`, `public/`                                 | The name and tagline; the mark, the icons, the manifest and the link card (`brand/card.jpg`)                                                    |
-| `scripts/`                                              | `npm run bump`, the CHANGELOG helpers, the release plan, `brand.ts` (the brand files), their tests                                              |
-| `scripts/size.ts`                                       | The size budget: CI fails when a first visit grows past it                                                                                      |
-| `tests/e2e/`                                            | Browser test: every screen on desktop and phone, both languages and themes, accessibility, CSP, no outside hosts, a screen that fails           |
-| `.github/workflows/`                                    | `checks.yml` (every check), `ci.yml` (dev and pull requests), `deploy.yml` (Pages, then tag and release), `uptime.yml` (weekly: is the site up) |
-| `.github/dependabot.yml`                                | Grouped monthly updates against `dev`                                                                                                           |
-| `.npmrc`, `.nvmrc`                                      | No install scripts; the Node version                                                                                                            |
+| Path                                                    | What                                                                                                                                                                              |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CLAUDE.md`                                             | The working method; section 13 holds the project's own facts                                                                                                                      |
+| `README.md`, `DESIGN.md`, `CHANGELOG.md`, `SECURITY.md` | The project's documents, as skeletons                                                                                                                                             |
+| `SERVER.md`                                             | For a project with a server: one platform, identity and access                                                                                                                    |
+| `src/`                                                  | The site: first screen, settings, light and dark, Hebrew and English strings, saved names, the error screen, design tokens                                                        |
+| `vite.config.ts`                                        | Build, the Pages path from `package.json`, the Content Security Policy, the brand's title and link card                                                                           |
+| `brand.json`, `public/`                                 | The name and tagline; the mark, the icons, the manifest and the link card (`brand/card.jpg`)                                                                                      |
+| `scripts/`                                              | `npm run bump`, the CHANGELOG helpers, the release plan, `brand.ts` (the brand files), their tests                                                                                |
+| `worker/`, `shared/`, `src/server/`                     | The server, what it and the site both check, and the site's side of it; `npm run no-server` takes them out                                                                        |
+| `scripts/size.ts`                                       | The size budget: CI fails when a first visit grows past it                                                                                                                        |
+| `tests/e2e/`                                            | Browser test: every screen on desktop and phone, both languages and themes, accessibility, CSP, no outside hosts, a screen that fails                                             |
+| `.github/workflows/`                                    | `checks.yml` (every check), `ci.yml` (dev and pull requests), `deploy.yml` (Pages, then tag and release), `deploy-worker.yml` (the server), `uptime.yml` (weekly: is the site up) |
+| `.github/dependabot.yml`                                | Grouped monthly updates against `dev`                                                                                                                                             |
+| `.npmrc`, `.nvmrc`                                      | No install scripts; the Node version                                                                                                                                              |
 
 ## Commands
 
 - `npm run dev`: the site with instant reload.
 - `npm run check`: types, lint, format, unit tests. Must pass before any push.
 - `npm run build && npm run e2e`: the browser test. `npm run size`: the size budget.
+- `npm run no-server`: takes the server out, once. `npm run worker:build`: bundles the Worker,
+  sending nothing.
 - `npm run bump -- patch|minor|major`: prepare a release.
 
 ## Improving the template

@@ -3,10 +3,22 @@ import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { CARD, CARD_SIZE, readBrand } from './scripts/brandFacts.ts';
+// server:start
+import { serverOrigin } from './shared/origin.ts';
+// server:end
 
-const { name, version } = JSON.parse(
-  readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
-);
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+const { name, version } = pkg;
+
+/** The outside hosts the page may talk to: none, or the Worker alone. */
+const HOSTS: string[] = [];
+// server:start
+// The Worker's origin: package.json's `api`, empty until the server is first deployed, or
+// API_URL for a build against another one (the browser test's local Worker).
+const API_ORIGIN = serverOrigin(process.env.API_URL ?? pkg.api) ?? '';
+if (pkg.api && !API_ORIGIN) throw new Error('package.json: api must be an https address or empty');
+if (API_ORIGIN) HOSTS.push(API_ORIGIN);
+// server:end
 
 /**
  * What the built page may load and run. GitHub Pages cannot send headers, so the policy is
@@ -22,7 +34,7 @@ export const CONTENT_SECURITY_POLICY = [
   "style-src 'self'",
   "img-src 'self' data:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  ["connect-src 'self'", ...HOSTS].join(' '),
   "manifest-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",
@@ -120,6 +132,9 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(version),
     __SITE_NAME__: JSON.stringify(name),
+    // server:start
+    __API_ORIGIN__: JSON.stringify(API_ORIGIN),
+    // server:end
   },
   base: BASE,
   test: {

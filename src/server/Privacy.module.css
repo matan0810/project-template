@@ -1,0 +1,87 @@
+.page {
+  max-width: 920px;
+  margin-inline: auto;
+  line-height: 1.7;
+}
+
+.page h2 {
+  margin-block: 28px 6px;
+  font-size: 1.1rem;
+}
+
+.page ul {
+  margin: 0;
+  padding-inline-start: 22px;
+}
+
+.page :is(a, code) {
+  unicode-bidi: isolate;
+}
+
+.page a {
+  white-space: nowrap;
+}
+
+.summary {
+  margin-block-start: 12px;
+  padding: 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.page table {
+  width: 100%;
+  margin-block: 8px 12px;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.page :is(th, td) {
+  padding: 8px;
+  border: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+/* On a narrow screen every row is a card, each cell under its heading. */
+@media (max-width: 720px) {
+  .page thead {
+    display: none;
+  }
+
+  .page :is(table, tbody, tr, td) {
+    display: block;
+  }
+
+  .page tr {
+    margin-block-end: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .page td {
+    border: 0;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .page td:last-child {
+    border-block-end: 0;
+  }
+
+  .page td:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+}
+
+.updated {
+  margin-block-start: 24px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}

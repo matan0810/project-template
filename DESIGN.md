@@ -34,7 +34,10 @@ never flashes white.
 
 Every screen has its own address. List them here.
 
-| Address      | Screen                                                           |
-| ------------ | ---------------------------------------------------------------- |
-| `#/`         | The first screen; an address the site does not know opens it too |
-| `#/settings` | Settings: the theme                                              |
+| Address                           | Screen                                                           |
+| --------------------------------- | ---------------------------------------------------------------- |
+| `#/`                              | The first screen; an address the site does not know opens it too |
+| `#/settings`                      | Settings: the theme, and with a server the account               |
+| `#/privacy`                       | With a server: the privacy page                                  |
+| `#/report`                        | With a server: use and errors, for the admin                     |
+| `#/sign-in`, `#/signed-in/<code>` | With a server: the steps to Google's sign-in and back            |

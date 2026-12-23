@@ -12,8 +12,8 @@ describe('counting use', () => {
     await send(['visit', 'account'], '10.0.0.2');
     const answer = await call('GET', '/admin', { token: await admin() });
     expect(parseAdminOverview(await answer.json())?.uses).toEqual([
-      { event: 'account', week: 1, month: 1 },
       { event: 'visit', week: 2, month: 2 },
+      { event: 'account', week: 1, month: 1 },
     ]);
   });
 

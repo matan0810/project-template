@@ -201,7 +201,7 @@ production can never drift apart. A new check belongs there.
 
 | Job                                    | What it proves                                                                                                                                           |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Types, lint, format, audit, unit tests | `npm audit --omit=dev --audit-level=high`, `npm run check`                                                                                               |
+| Types, lint, format, audit, unit tests | `npm audit --omit=dev --audit-level=high`, `npm run check`, `npm run worker:build`                                                                       |
 | Browser smoke test                     | `npm run size`: the first download stays within its budget; `npm run e2e`: every screen on desktop and phone, every language, both themes, accessibility |
 
 ## 8. Versions
@@ -254,7 +254,7 @@ CHANGELOG alone always tells what is live.
 
 ## 10. Something is wrong in production
 
-- _How it is found:_ `.github/workflows/uptime.yml` checks the site once a week, or when run by
+- _How it is found:_ `.github/workflows/uptime.yml` checks the site and the server once a week, or when run by
   hand from the Actions tab, and opens an issue labelled `site-down`; the next check that finds
   all well closes it.
 - _Rollback first:_ the owner re-runs the deploy of the previous release from the Actions
@@ -292,6 +292,9 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
   browser test. Node 22 (`.nvmrc`). The site ships React and nothing else.
 - **Hosting:** GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push to
   `{{PROD}}`; the repository's name in `package.json` is the site's path.
+- **Server:** a Cloudflare Worker with a D1 database (`worker/`, `SERVER.md`), deployed by
+  `.github/workflows/deploy-worker.yml`; what the site and the Worker both check is in `shared/`,
+  and the site's side in `src/server/`. Its address is `api` in `package.json`.
 - **Commands:** `npm run dev` (local site), `npm run check` (types, lint, format, unit tests),
   `npm run build && npm run e2e` (browser test), `npm run bump -- patch|minor|major` (release).
 - **Layout:** `src/` the site (`pages/` screens, `components/`, `router/` the hash address,

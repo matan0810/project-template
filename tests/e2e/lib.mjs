@@ -6,16 +6,29 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+// server:start
+import { startServer } from './server.mjs';
+// server:end
 
 const readJson = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url)));
-export const { name: siteName, version, homepage } = await readJson('../../package.json');
+export const { name: siteName, version, homepage, api } = await readJson('../../package.json');
 export const brand = await readJson('../../brand.json');
 
 const AXE = await readFile(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
 /** Serves the build and opens the browser. `problems` is what must stay empty. */
 export async function start() {
-  const server = await preview({ preview: { port: 0 }, logLevel: 'silent' });
+  const serve = (outDir) =>
+    preview({ preview: { port: 0 }, build: { outDir }, logLevel: 'silent' });
+  let server = await serve('dist');
+  // server:start
+  // The steps run on a build of their own, against the real Worker on this machine; the build
+  // as it ships is `shipped` (steps/shipped.mjs).
+  const shipped = server;
+  const worker = await startServer();
+  server = await serve(worker.outDir);
+  worker.serves(server.resolvedUrls.local[0]);
+  // server:end
   const browser = await chromium.launch();
   const problems = [];
 
@@ -51,8 +64,21 @@ export async function start() {
   const close = async () => {
     await browser.close();
     await new Promise((resolve) => server.httpServer.close(resolve));
+    // server:start
+    await new Promise((resolve) => shipped.httpServer.close(resolve));
+    await worker.close();
+    // server:end
   };
-  return { url: server.resolvedUrls.local[0], open, problems, close };
+  return {
+    url: server.resolvedUrls.local[0],
+    // server:start
+    shipped: shipped.resolvedUrls.local[0],
+    worker,
+    // server:end
+    open,
+    problems,
+    close,
+  };
 }
 
 export async function noOverflow(page, where) {

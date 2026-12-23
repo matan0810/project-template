@@ -31,6 +31,8 @@ export async function run({ url, open, step }) {
   await page.reload();
   await page.getByRole('link', { name: 'Settings' }).click();
   await page.getByRole('heading', { level: 1, name: 'Settings' }).waitFor();
+  const frame = await page.locator('main').evaluate((main) => getComputedStyle(main).outlineStyle);
+  assert.equal(frame, 'none', 'a new screen has the focus, with no frame around it');
   assert.equal(await page.title(), `Settings · ${brand.name}`);
   step('English, left to right, remembered after a reload');
 

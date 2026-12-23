@@ -12,4 +12,14 @@ export const SAVED = {
   language: saved('language'),
   /** Also read by public/theme-init.js, through its tag (vite.config.ts). */
   theme: saved('theme'),
+  // server:start
+  /** The signed-in account on this device: its session and first name (src/server/). */
+  account: saved('account'),
+  /** A sign-in under way: the secret that proves it began in this browser. */
+  signIn: saved('signIn'),
+  /** The errors this device already told the server, so each is counted once. */
+  errorsSent: saved('errorsSent'),
+  /** What this device already counted today, so each is counted once. */
+  counted: saved('counted'),
+  // server:end
 };

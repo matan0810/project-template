@@ -1,5 +1,8 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { I18nContext } from '../i18n/context';
+// server:start
+import { sendError } from '../server/sendError';
+// server:end
 import styles from './ErrorBoundary.module.css';
 
 interface State {
@@ -21,6 +24,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('Unexpected render error:', error, info.componentStack);
+    // server:start
+    sendError(error, true);
+    // server:end
   }
 
   goHome = () => {
