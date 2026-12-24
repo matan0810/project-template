@@ -237,8 +237,8 @@ when their window ends, and an account unused for 24 months with all it has. A s
 deleted with it).
 
 **On the site:** a sign-in button, the signed-in name with "sign out", "delete my account" in
-the settings, and a privacy page (what is kept, for how long, how to delete it) linked from the
-footer.
+the settings, and a link to the privacy page (what is kept, for how long, how to delete it) in
+the footer: the shared one below, or a large site's own.
 
 **Admins**, where a site has any beyond its groups' own roles: the account codes in the
 repository's Actions variable `ADMIN_USERS` (not a secret: a code opens nothing), checked by
@@ -246,7 +246,7 @@ every admin route before anything else.
 
 **What the owner sets up, once, in a browser:**
 
-1. **One Google Cloud project for every site,** named after the owner's apps (`Mey Apps`), whose
+1. **One Google Cloud project for the owner's sites,** except the large ones (below), named after the owner's apps (`Mey Apps`), whose
    consent screen (Google Auth Platform → Branding) shows that name, a support email, and only
    the basic scopes; published (Audience → Publish app). The basic scopes need no review.
 2. **One OAuth client per site** in it (Clients → Create client → Web application), named after
@@ -268,10 +268,17 @@ each, for all the sites together. Google wants the home page public, saying what
 and linking to the privacy policy, which is on the same domain. So they are not one site's
 pages but the owner's central ones: `https://matan0810.github.io/` (what Mey Apps is, and its
 sites) and `https://matan0810.github.io/privacy.html` (what signing in keeps, the same on every
-site, with a link to each site's own privacy page), plain files with no `#` in the address,
+site, and a section for what each site keeps beyond it), plain files with no `#` in the address,
 from the repository `matan0810.github.io`. A new site with a wide
 audience is added to the home page (one made for a single group is not), and a site with
-sign-in to the privacy page.
+sign-in gets its section on the privacy page and only links to it: a second page of its own would be
+a second source (the owner, 2026-12-24). A change to what a site keeps, or for how long, changes
+its section too.
+
+**A large site stands alone** (the owner, 2026-12-24). A site important enough has a Google Cloud
+project of its own, with its own consent screen, home page and privacy page, and the shared privacy
+page says it does not cover it. Today these are Pastpaper and OnAir. Which site is large is the
+owner's decision: ask before setting up sign-in. Everything else here is the same for it.
 
 **Brand verification, later and once.** Until Google verifies the brand, its screen shows the
 address people return to (`mey-apps.workers.dev`) instead of the name `Mey Apps`; sign-in works
