@@ -278,7 +278,9 @@ its section too.
 **A large site stands alone** (the owner, 2026-12-24). A site important enough has a Google Cloud
 project of its own, with its own consent screen, home page and privacy page, and the shared privacy
 page says it does not cover it. Today these are Pastpaper and OnAir. Which site is large is the
-owner's decision: ask before setting up sign-in. Everything else here is the same for it.
+owner's decision: ask before setting up sign-in. Everything else here is the same for it. The page in
+`src/server/Privacy.tsx` and `src/i18n/privacy.ts` is for a large site; any other site takes them out
+and links to the shared page.
 
 **Brand verification, later and once.** Until Google verifies the brand, its screen shows the
 address people return to (`mey-apps.workers.dev`) instead of the name `Mey Apps`; sign-in works
