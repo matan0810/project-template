@@ -256,8 +256,11 @@ every admin route before anything else.
    never a user token (My Profile → API Tokens, `cfut_`). An account token belongs to the
    account, not to a login, is limited to it, and starts with `cfat_`, which leak scanners
    recognise.
-   - Every repository that talks to Cloudflare has its own, named after it, a repository that
-     only publishes data to another's database included: revoking one stops no other.
+   - Every repository that talks to Cloudflare has its own, a repository that only publishes
+     data to another's database included: revoking one stops no other.
+   - The token's name is the repository's name, exactly, so the list says where each one is
+     kept. A repository that is renamed has its token renamed with it (Edit, not Roll: the
+     value and the secret stay).
    - Only the permissions its workflows use: Workers Scripts → Edit and D1 → Edit for a site
      with a server; Account Analytics → Read where a workflow measures the daily usage; D1 →
      Edit alone for one that only publishes data. Cloudflare can open the form with them
