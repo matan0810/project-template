@@ -151,6 +151,10 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 - Accessible by default: real `<button>`s and `<a>`s, a visible label or an `aria-label`,
   every screen has its own address. The browser test runs axe-core on every screen, in both
   themes; a new screen is added to its list (`tests/e2e/steps/screens.mjs`).
+- **What can be pressed looks it and answers** (the owner, 2026-12-25): with a mouse and with a
+  finger alike, at once, and quietly. One way of showing it across the whole site, light movement
+  where it fits the site and none for those who ask their device for less, and nothing that can be done or
+  learned only with a mouse. How it looks in this project is in `DESIGN.md`, section 2.
 - **A picture that answers a drag is not dragged away** (the owner, 2026-12-25), and only such a one:
   something the visitor turns, swipes, moves or draws on. The browser's own drag of a picture or a
   link carries out a ghost of it instead, so both the picture and any link around it get

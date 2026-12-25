@@ -32,6 +32,7 @@ All changes a user or the owner would notice are recorded here. The format follo
 - The shared privacy page opens in a window over the site, from one link in the footer.
 - The privacy rules are now a protocol: list the facts for the owner's review, give no opinion and
   write no wording.
+- What can be pressed looks it and answers, with a mouse and with a finger alike.
 - A picture that is turned, swiped or moved is never carried off by the browser's own drag.
 
 ### Fixed
