@@ -252,10 +252,18 @@ every admin route before anything else.
 2. **One OAuth client per site** in it (Clients → Create client → Web application), named after
    the site, with one redirect address: `https://<site>-api.mey-apps.workers.dev/auth/google/callback`.
    A client per site keeps each secret separate: revoking one touches no other site.
-3. **One Cloudflare account API token per site** (Manage account → Account API tokens →
-   Create token: the "Edit Cloudflare Workers" card plus D1 → Edit, named after the site). An
-   account token belongs to the account, not to a login, is limited to it, and starts with
-   `cfat_`, which leak scanners recognise.
+3. **One Cloudflare account API token per repository** (Manage account → Account API tokens),
+   never a user token (My Profile → API Tokens, `cfut_`). An account token belongs to the
+   account, not to a login, is limited to it, and starts with `cfat_`, which leak scanners
+   recognise.
+   - Every repository that talks to Cloudflare has its own, named after it, a repository that
+     only publishes data to another's database included: revoking one stops no other.
+   - Only the permissions its workflows use: Workers Scripts → Edit and D1 → Edit for a site
+     with a server; Account Analytics → Read where a workflow measures the daily usage; D1 →
+     Edit alone for one that only publishes data. Cloudflare can open the form with them
+     chosen ([template links](https://developers.cloudflare.com/fundamentals/api/how-to/account-owned-token-template/)).
+   - Replacing a token: make the new one, update the secret, run every workflow that uses it,
+     and only then delete the old one.
 4. **In each site's repository** (Settings → Secrets and variables → Actions): the secrets
    `CLOUDFLARE_API_TOKEN` (that token), `CLOUDFLARE_ACCOUNT_ID`, `GOOGLE_CLIENT_ID` and
    `GOOGLE_CLIENT_SECRET`. Each deploy hands the Google pair to the Worker as its secrets and
