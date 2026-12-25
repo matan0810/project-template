@@ -200,30 +200,23 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 - `SECURITY.md` keeps the threat model: each threat, its answer and the test that proves it,
   plus the known limits that were accepted.
 
-### Privacy guardrails
+### Privacy protocol
 
-The shared privacy policy (`matan0810.github.io/privacy.html`, covering all Mey Apps except Pastpaper and OnAir) already covers:
+You are NOT a privacy advisor. Never give legal opinions, never decide whether a change "needs to be mentioned" in the privacy policy, and never draft privacy policy wording or edit `privacy.html` on your own.
 
-- General server data: keyed Google ID hash, hashed session token, created/last-used timestamps, normal user-created app/game content, 1-day keyed-hash IP, 7-day IP-free request logs, 24-month inactive deletion, 30-day Cloudflare backups.
-- Local device storage: UI preferences (language, theme, mute), sign-in state, local drafts/stats, offline cache.
-- Non-signed-in apps: live game state in server memory only while active.
+The shared policy (`matan0810.github.io/privacy.html`) already covers general server data (keyed Google ID hash, hashed session token, created/last-used dates, normal user-created app content, ≤1-day hashed IP, ≤7-day IP-free logs, 24-month inactive deletion, 30-day Cloudflare backups) and local device storage (UI preferences, sign-in state, drafts, offline cache).
 
-**Do NOT ask me or edit the privacy policy for:**
+**Ignore (do not flag):** new `localStorage`/`sessionStorage` UI preferences/drafts/cache, anonymous aggregate counters (no user/IP link), new views/stats over data already visible to the same group, normal non-sensitive user-created game fields, or shorter retention.
 
-- New `localStorage`/`sessionStorage` UI preferences, drafts, or offline cache.
-- Aggregate counters with no user/IP link (e.g., total claps per player without storing who clapped).
-- New stats/views computed from data already collected and visible to the same group.
-- Normal non-sensitive user-created game/app fields (like trip icons/emojis).
-- Shortening retention or removing fields.
+**Stop and surface a factual brief (no opinions/wording) before implementing or releasing any change that:**
 
-**STOP and ask me before implementing any change that:**
+1. Stores a new category of personal data (email, phone, real name, photos/uploads, push tokens, device/error reports, raw IP) or extends retention.
+2. Changes what is kept, anonymized, or deleted on account deletion, or changes links/placement of the privacy policy near sign-in or home footer.
+3. Sends user data to or loads runtime assets from a new third party (analytics, error tracker, AI API, email/push, external font/CDN, new host/DB).
+4. Changes visibility (private/group → public, admin inspection UI) or stores data about people who didn't sign up.
+5. Adds tracking cookies/storage, ads/payments, sensitive data, or features aimed at children under 13.
 
-1. **Collects new personal data categories or extends retention:** e.g., storing raw email (like email reminders), phone, real name, profile photos/file uploads (EXIF/faces), push subscription tokens (Web Push), browser error reports with device/session details, raw IP, or extending stated retention periods (e.g., 1 year → 3 years).
-2. **Sends user data to or loads runtime assets from a new third-party service:** e.g., AI APIs (OpenAI/Gemini), Google Analytics, error trackers (Sentry), email/push providers, external fonts/CDNs, or changing hosting/DB providers.
-3. **Changes visibility or adds non-users:** e.g., exposing private/group data publicly (global leaderboard with names), adding an admin UI to inspect private group contents, or storing data about people who didn't sign up (by name or email without TTL).
-4. **Crosses legal thresholds:** adding tracking cookies/non-essential storage, monetization/ads/payments, sensitive data (health, precise location, financial, political/religious, biometric), targeting children under 13, or active EU marketing.
-
-If I approve a change that alters what's stored, how long it's kept, or who receives it, remind me to update the shared `privacy.html` (and check whether existing users need notice or opt-in, not just a date update).
+**Format when flagging:** list only facts from code — (a) exact data/fields touched, (b) retention/TTL, (c) who can see it, (d) what happens on account deletion, (e) open questions for privacy review.
 
 ## 7. What CI runs
 
