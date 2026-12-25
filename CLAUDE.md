@@ -157,6 +157,13 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
   one: a few steps, only what a new user would not find alone, each pointing at the real
   control; skippable, shown once, reopened from the settings, with its own address. A big
   feature that is not obvious gets a step when it ships; small ones never do.
+- **Taking the data home, in every project that keeps people's data** (the owner, 2026-12-25): a
+  visible "Download the data" offers two files, a spreadsheet (`.xlsx`: a table on each sheet, headings
+  that stay in sight, right to left in Hebrew) and JSON (the same data, for a backup or another
+  program). Both are made on the device, from one checked shape, and hold only what that person may
+  see at that moment, by names and never by ids. The file is named after its content and the day.
+  Text is written as text, so nothing typed becomes a formula. The working example is
+  `src/download/` in `matan0810/family-bingo`, which needs no library.
 - **Brand and link card, in every project.** A name, a mark and a tagline go wherever the
   site's address travels: the tab's title, the favicon, the home-screen icons and the web
   manifest, and a link card of 1200 × 630 that chats (WhatsApp, Telegram) show, through Open

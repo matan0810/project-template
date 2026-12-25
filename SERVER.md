@@ -377,7 +377,30 @@ Like WhatsApp or Discord:
   device and kept as a day's sum, 400 days. No identifier and no session goes with it; a browser that
   asks not to be followed, and the admin, are not counted. A project adds only what answers a
   question the owner has.
-- Both are read on the admin's page (`#/report`), and the privacy page names both.
+- Both are read on the admin's page (below), and the privacy page names both.
+
+### The admin's page: one for every site with a server (the owner, 2026-12-25)
+
+What the site's owner needs to look after it from a phone, in this order. Only an account named in
+`ADMIN_USERS` sees it or its link, and each address behind it checks that first.
+
+1. **What the project itself needs** (results to enter, say), if anything.
+2. **The site in numbers:** one small card, not a card for each number: a line for the site (groups,
+   accounts) and a line for what is on now. Totals only, never a name or who is in which group.
+3. **A message to everyone:** one line of up to 120 characters at the top of the site, in Hebrew and,
+   if wanted, in English, for a day, 3, 7 or 30. It goes by itself, and can be taken down sooner.
+4. **Health:** the versions of the site and of the server and when each was published, how much of the
+   free database is used, and the errors on the server and on visitors' devices, or that there were none.
+5. **The admin's log:** what admins did here, newest first, opened by a button.
+6. **Dangerous actions,** folded away and marked in red, each with what it does and what goes on as usual:
+   - stopping new groups, and stopping sign-in. Whoever is signed in goes on, and an admin can always
+     sign in;
+   - handing a group that lost its owner to one of its members, by the group's link and that member's
+     account code. The last owner stays as a player.
+
+Everything done here is written to the log. A site leaves out only what it has nothing for: with no
+groups there is nothing to hand over. The working example is `src/screens/admin/`, `shared/site.ts`,
+`worker/src/site.ts` and `worker/src/admin.ts` in `matan0810/douze`.
 
 ### When the owner is away
 
@@ -390,7 +413,7 @@ repository. Nothing is set up until the owner picks someone.
 - A member can leave. Their entries go with them, or stay under "a former player" if a
   finished season needs them.
 - The owner can delete the group after typing its name. Everything goes, at once.
-- The owner can export the group as JSON at any time: their data is theirs.
+- Everyone can take the group's data home (`CLAUDE.md`, section 5, "Taking the data home").
 
 ### Testing
 
