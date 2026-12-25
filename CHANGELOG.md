@@ -30,6 +30,8 @@ All changes a user or the owner would notice are recorded here. The format follo
 - Every repository that talks to Cloudflare has an account token of its own, never a user token,
   named exactly as the repository, with only the permissions it uses.
 - The shared privacy page opens in a window over the site, from one link in the footer.
+- The privacy rules are now a protocol: list the facts for the owner's review, give no opinion and
+  write no wording.
 
 ### Fixed
 
