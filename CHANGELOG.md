@@ -27,6 +27,7 @@ All changes a user or the owner would notice are recorded here. The format follo
   real people's data and production's keys stay out of tests.
 - Every repository that talks to Cloudflare has an account token of its own, never a user token,
   named exactly as the repository, with only the permissions it uses.
+- The shared privacy page opens in a window over the site, from one link in the footer.
 
 ### Fixed
 

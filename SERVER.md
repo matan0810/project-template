@@ -240,6 +240,15 @@ deleted with it).
 the settings, and a link to the privacy page (what is kept, for how long, how to delete it) in
 the footer: the shared one below, or a large site's own.
 
+**The shared privacy page opens in a window** (the owner, 2026-12-25), so nobody is taken off the
+site: a frame that shows the page itself, never a copy of its words. The link is in the footer and
+only there, once on a page. It stays a real link with the page's address, for a new tab and for
+Google's review, and the window offers the new tab too. The policy allows that one address
+(`frame-src https://matan0810.github.io/privacy.html`). On a site under `matan0810.github.io` the
+window also gives the page the site's colours and sends its outside links to a new tab; from another
+address the browser does not allow either. The working example is `src/ui/PrivacyLink.tsx` in
+`matan0810/douze`.
+
 **Admins**, where a site has any beyond its groups' own roles: the account codes in the
 repository's Actions variable `ADMIN_USERS` (not a secret: a code opens nothing), checked by
 every admin route before anything else.
