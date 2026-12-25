@@ -151,6 +151,11 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 - Accessible by default: real `<button>`s and `<a>`s, a visible label or an `aria-label`,
   every screen has its own address. The browser test runs axe-core on every screen, in both
   themes; a new screen is added to its list (`tests/e2e/steps/screens.mjs`).
+- **A picture that answers a drag is not dragged away** (the owner, 2026-12-25), and only such a one:
+  something the visitor turns, swipes, moves or draws on. The browser's own drag of a picture or a
+  link carries out a ghost of it instead, so both the picture and any link around it get
+  `draggable={false}`, and a browser test drags it, also while it is still moving. Every other picture and
+  link keeps the browser's own ways: saving, copying, dragging to another tab.
 - A screen that fails says so and offers a way back (`ErrorBoundary`), never a blank page.
 - No new runtime dependency without a reason in the commit body.
 - **About, in every project** (the owner, 2026-12-25; `src/pages/About.tsx`, `#/about`): what the
