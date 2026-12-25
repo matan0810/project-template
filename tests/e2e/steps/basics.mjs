@@ -29,10 +29,7 @@ export async function run({ url, open, step }) {
   await page.getByRole('contentinfo').getByRole('link', { name: 'אודות' }).click();
   await page.getByRole('heading', { level: 1, name: 'אודות' }).waitFor();
   await page.getByRole('main').getByText(version).waitFor();
-  const link = (name) => page.getByRole('main').getByRole('link', { name }).getAttribute('href');
-  assert.equal(await link('מה חדש'), `https://github.com/matan0810/${siteName}/releases`);
-  assert.match((await link('יצירת קשר')) ?? '', /^mailto:/);
-  step('about: the version, what is new, and how to write');
+  step('about: the version, from every page');
 
   await page.getByRole('button', { name: 'English' }).click();
   await page.waitForFunction(() => document.documentElement.dir === 'ltr');

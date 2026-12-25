@@ -11,7 +11,7 @@ All changes a user or the owner would notice are recorded here. The format follo
 - The first screen, in Hebrew and English, with the version in the header.
 - The brand everywhere the address travels: the tab's title, the icons, the web manifest,
   and a link card (1200 × 630) that chats show for the site's address.
-- _About_: what the site is, its version, what is new, privacy and how to write to the owner. Whether a
+- _About_: what the site is, its version and privacy. Whether a
   site also has a "how to play" or "how to use" page is a decision asked of the owner in each project.
 - Settings, with light and dark: the site follows the device until the visitor chooses.
 - A screen that fails says so and offers a way back, instead of a blank page.
@@ -25,6 +25,8 @@ All changes a user or the owner would notice are recorded here. The format follo
 
 ### Changed
 
+- A project that departs from the standard records it, with who decided and when, in its `CLAUDE.md`,
+  section 13.
 - The working rules: the owner decides the bump and the privacy wording, speed is measured, and
   real people's data and production's keys stay out of tests.
 - Every repository that talks to Cloudflare has an account token of its own, never a user token,

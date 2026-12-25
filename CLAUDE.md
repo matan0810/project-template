@@ -24,6 +24,9 @@ This file is binding. Follow it on every task, in every session.
   and numbers in `DESIGN.md`, what is stored and which hosts are used in `SECURITY.md`. Never
   copy one into another. Shared values in code (a constant, a shape, a colour) are defined once
   and imported.
+- **An exemption is written down** (the owner, 2026-12-25). A project that does not follow a rule of
+  this standard says so in section 13, under "Exemptions from the standard": the rule, why, who
+  decided and when. A rule neither followed nor listed there is a gap to close, not a choice.
 - Keep it simple. A new feature earns a control only if it cannot be a default.
 - **No cost unless the owner agrees.** No paid service or API without the owner's yes.
 - `{{PROD}}` is production. **Nothing reaches `{{PROD}}` until the owner says to release**
@@ -163,8 +166,8 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 - A screen that fails says so and offers a way back (`ErrorBoundary`), never a blank page.
 - No new runtime dependency without a reason in the commit body.
 - **About, in every project** (the owner, 2026-12-25; `src/pages/About.tsx`, `#/about`): what the
-  site is in one sentence, its version, what is new (the releases), privacy, how to write to the
-  owner, and credit to whoever's pictures, sounds or data it uses. It opens to anyone, signed in or
+  site is in one sentence, its version, privacy, and credit to whoever's pictures, sounds or data it
+  uses. No list of what is new and no contact row. It opens to anyone, signed in or
   not. It speaks for the owner, so its words are approved before they ship (section 2).
 - **How to play, or how to use: a decision to take in every project** (the owner, 2026-12-25). Ask
   once the main screens stand, with a recommendation: a page of its own, or nothing. A page is worth
@@ -348,3 +351,4 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
   `.github/` workflows and Dependabot.
 - **Data and how to update it:** {{DATA}}
 - **Rules only this project has:** {{SPECIFIC_RULES}}
+- **Exemptions from the standard** (section 1): {{EXEMPTIONS}}
