@@ -241,8 +241,8 @@ the settings, and a link to the privacy page (what is kept, for how long, how to
 the footer: the shared one below, or a large site's own.
 
 **The shared privacy page opens in a window** (the owner, 2026-12-25), so nobody is taken off the
-site: a frame that shows the page itself, never a copy of its words. The link is in the footer and
-only there, once on a page. It stays a real link with the page's address, for a new tab and for
+site: a frame that shows the page itself, never a copy of its words. The link is in the footer,
+once on a page (on _About_ it is a row there, and the footer leaves it out). It stays a real link with the page's address, for a new tab and for
 Google's review, and the window offers the new tab too. The policy allows that one address
 (`frame-src https://matan0810.github.io/privacy.html`). On a site under `matan0810.github.io` the
 window also gives the page the site's colours and sends its outside links to a new tab; from another

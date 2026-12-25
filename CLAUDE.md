@@ -153,8 +153,18 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
   themes; a new screen is added to its list (`tests/e2e/steps/screens.mjs`).
 - A screen that fails says so and offers a way back (`ErrorBoundary`), never a blank page.
 - No new runtime dependency without a reason in the commit body.
-- **A first-visit guide is optional,** built only when the owner wants one. Where there is
-  one: a few steps, only what a new user would not find alone, each pointing at the real
+- **About, in every project** (the owner, 2026-12-25; `src/pages/About.tsx`, `#/about`): what the
+  site is in one sentence, its version, what is new (the releases), privacy, how to write to the
+  owner, and credit to whoever's pictures, sounds or data it uses. It opens to anyone, signed in or
+  not. It speaks for the owner, so its words are approved before they ship (section 2).
+- **How to play, or how to use: a decision to take in every project** (the owner, 2026-12-25). Ask
+  once the main screens stand, with a recommendation: a page of its own, or nothing. A page is worth
+  it when there are rules, stages or words a new person cannot learn from the screens. Then it is
+  `#/how-to-play` (or `#/how-to-use`): up to five short steps, each leading to its screen, then the rules, then
+  questions that open on a tap; every fact in it checked against the code, and linked from the menu,
+  just above the settings. Record the answer, a "no" too, in `DESIGN.md`, section 3.
+- **A first-visit guide is optional,** a separate thing from that page: it points at the controls
+  themselves, and is built only when the owner wants one. Where there is one: a few steps, only what a new user would not find alone, each pointing at the real
   control; skippable, shown once, reopened from the settings, with its own address. A big
   feature that is not obvious gets a step when it ships; small ones never do.
 - **Taking the data home, in every project that keeps people's data** (the owner, 2026-12-25): a

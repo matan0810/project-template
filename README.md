@@ -45,6 +45,8 @@ documents a project keeps. Everything works on the first push.
    name and tagline in `brand.json`, the mark in `public/favicon.svg`, the colours in
    `src/styles/global.css`; then `node scripts/brand.ts` draws the icons and the link card.
    Once the first screens stand, set the size budget (`scripts/size.ts`).
+   Then ask the owner whether the site needs a "how to play" or "how to use" page, and show the
+   words of _About_ for approval (`CLAUDE.md`, section 5).
 5. `npm run check`, `npm run build && npm run e2e`, push `dev`, check CI.
 6. On the owner's order, the first release: `npm run bump -- minor` (0.0.0 → 0.1.0), then
    `CLAUDE.md`, section 9. From then on, the live site exists and every release is tagged.

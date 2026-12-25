@@ -26,6 +26,14 @@ export async function run({ url, open, step }) {
     assert.equal((await page.request.get(`${url}${file}`)).status(), 200, `${file} is served`);
   step('the title, the icons and the link card a chat shows for the address');
 
+  await page.getByRole('contentinfo').getByRole('link', { name: 'אודות' }).click();
+  await page.getByRole('heading', { level: 1, name: 'אודות' }).waitFor();
+  await page.getByRole('main').getByText(version).waitFor();
+  const link = (name) => page.getByRole('main').getByRole('link', { name }).getAttribute('href');
+  assert.equal(await link('מה חדש'), `https://github.com/matan0810/${siteName}/releases`);
+  assert.match((await link('יצירת קשר')) ?? '', /^mailto:/);
+  step('about: the version, what is new, and how to write');
+
   await page.getByRole('button', { name: 'English' }).click();
   await page.waitForFunction(() => document.documentElement.dir === 'ltr');
   await page.reload();

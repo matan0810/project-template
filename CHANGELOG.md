@@ -11,6 +11,8 @@ All changes a user or the owner would notice are recorded here. The format follo
 - The first screen, in Hebrew and English, with the version in the header.
 - The brand everywhere the address travels: the tab's title, the icons, the web manifest,
   and a link card (1200 × 630) that chats show for the site's address.
+- _About_: what the site is, its version, what is new, privacy and how to write to the owner. Whether a
+  site also has a "how to play" or "how to use" page is a decision asked of the owner in each project.
 - Settings, with light and dark: the site follows the device until the visitor chooses.
 - A screen that fails says so and offers a way back, instead of a blank page.
 - Checks: accessibility on every screen, a size budget for the first download, and a weekly

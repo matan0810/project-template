@@ -1,7 +1,7 @@
 import { accessible, noOverflow } from '../lib.mjs';
 
 // Every screen, by its address: add each new one here.
-const SCREENS = ['', '#/settings'];
+const SCREENS = ['', '#/about', '#/settings'];
 // server:start
 SCREENS.push('#/privacy', '#/signed-in?error=failed');
 // server:end

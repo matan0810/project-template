@@ -24,6 +24,8 @@ One section per screen or feature: what it shows, the rules behind it, and every
 (limits, sizes, timings) with its reason. A first-visit guide, if there is one, lists each
 step and why it earned a place.
 
+**How to play, or how to use:** a page, or none? The owner's decision (`CLAUDE.md`, section 5): {{GUIDE_DECISION}}
+
 ### Light and dark
 
 The site follows the device until the visitor chooses light or dark in the settings; the choice
@@ -37,6 +39,7 @@ Every screen has its own address. List them here.
 | Address                           | Screen                                                           |
 | --------------------------------- | ---------------------------------------------------------------- |
 | `#/`                              | The first screen; an address the site does not know opens it too |
+| `#/about`                         | About: the version, what is new, privacy, contact                |
 | `#/settings`                      | Settings: the theme, and with a server the account               |
 | `#/privacy`                       | With a server: the privacy page                                  |
 | `#/report`                        | With a server: use and errors, for the admin                     |
