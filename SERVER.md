@@ -261,10 +261,12 @@ every admin route before anything else.
    - The token's name is the repository's name, exactly, so the list says where each one is
      kept. A repository that is renamed has its token renamed with it (Edit, not Roll: the
      value and the secret stay).
-   - Only the permissions its workflows use: Workers Scripts → Edit and D1 → Edit for a site
-     with a server; Account Analytics → Read where a workflow measures the daily usage; D1 →
-     Edit alone for one that only publishes data. Cloudflare can open the form with them
-     chosen ([template links](https://developers.cloudflare.com/fundamentals/api/how-to/account-owned-token-template/)).
+   - Only the permissions its workflows use: Workers → Editor and D1 → Edit for a site with a
+     server; Account Analytics → Read where a workflow measures the daily usage; D1 → Edit alone
+     for one that only publishes data. Not the "Edit Cloudflare Workers" card, which adds about
+     ten more, nor Workers Scripts, which Cloudflare marks as legacy.
+   - Editor updates a Worker but cannot create one: a new project's first deploy needs
+     Workers → Admin, lowered to Editor once it has passed.
    - Replacing a token: make the new one, update the secret, run every workflow that uses it,
      and only then delete the old one.
 4. **In each site's repository** (Settings → Secrets and variables → Actions): the secrets
