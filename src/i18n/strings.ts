@@ -27,6 +27,7 @@ const he = {
   signInAgain: 'לנסות שוב',
   signedInAs: (name: string) => (name ? `התחברת בתור ${name}` : 'התחברת'),
   accountCode: 'קוד החשבון:',
+  accountIdle: (years: number) => `חשבון שלא היה בשימוש ${years} שנים נמחק אוטומטית.`,
   signOut: 'התנתקות',
   deleteAccount: 'מחיקת החשבון',
   deleteAccountAsk: 'החשבון וכל מה שנשמר בו יימחקו מיד מהשרת ומכל המכשירים. אי אפשר לשחזר.',
@@ -76,6 +77,7 @@ const en: Strings = {
   signInAgain: 'Try again',
   signedInAs: (name) => (name ? `Signed in as ${name}` : 'Signed in'),
   accountCode: 'Account code:',
+  accountIdle: (years) => `An account not used for ${years} years is deleted automatically.`,
   signOut: 'Sign out',
   deleteAccount: 'Delete account',
   deleteAccountAsk:

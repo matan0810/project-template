@@ -26,21 +26,21 @@ describe('the scheduled clean-up', () => {
       );
     add('old', NOW - ERROR_KEEP_DAYS * DAY - 1);
     add('new', NOW - ERROR_KEEP_DAYS * DAY + 1);
-    await cleanUp(env.DB, NOW);
+    await cleanUp(env, NOW);
     expect(ids('SELECT message FROM errors')).toEqual(['new']);
   });
 
   it(`deletes a day's use after ${USE_KEEP_DAYS} days`, async () => {
     for (const days of [USE_KEEP_DAYS + 1, USE_KEEP_DAYS])
       run("INSERT INTO uses VALUES (?, 'visit', 1)", dayOfUse(NOW - days * DAY));
-    await cleanUp(env.DB, NOW);
+    await cleanUp(env, NOW);
     expect(ids('SELECT day FROM uses')).toEqual([dayOfUse(NOW - USE_KEEP_DAYS * DAY)]);
   });
 
   it('deletes rate-limit counters once their window is over', async () => {
     run('INSERT INTO counters (key, until, count) VALUES (?,?,1)', 'spent', NOW - 1);
     run('INSERT INTO counters (key, until, count) VALUES (?,?,1)', 'live', NOW + 1);
-    await cleanUp(env.DB, NOW);
+    await cleanUp(env, NOW);
     expect(ids('SELECT key FROM counters')).toEqual(['live']);
   });
 
@@ -73,25 +73,27 @@ describe('the scheduled clean-up', () => {
       NOW - 3 * 60 * 1000,
     );
     run('INSERT INTO sign_in_codes VALUES (?,?,?,?,?)', 'new', 'u', '/', 'd', NOW - 60 * 1000);
-    await cleanUp(env.DB, NOW);
+    await cleanUp(env, NOW);
     expect(ids('SELECT code_hash FROM sign_in_codes')).toEqual(['new']);
     expect(ids('SELECT token_hash FROM sessions')).toEqual(['valid']);
     expect(ids('SELECT state_hash FROM sign_ins')).toEqual(['fresh']);
   });
 
-  it('deletes an account idle for 24 months with all it holds, and keeps an active one', async () => {
-    expect(IDLE_ACCOUNT_MS).toBe(730 * DAY);
+  it('deletes an account idle for 8 years with all it holds, and keeps an active one and an admin of the site', async () => {
+    expect(IDLE_ACCOUNT_MS).toBe(2922 * DAY);
+    env.ADMIN_USERS = 'aaaa-bbbb-cccc';
     for (const [id, seen] of [
       ['idle', NOW - IDLE_ACCOUNT_MS - 1],
+      ['aaaabbbbccccdddd', NOW - IDLE_ACCOUNT_MS - 1],
       ['active', NOW - IDLE_ACCOUNT_MS + DAY],
     ] as const) {
       run('INSERT INTO users (id, created_at, last_seen_at) VALUES (?,?,?)', id, 0, seen);
       run('INSERT INTO sessions VALUES (?,?,?,?)', `t-${id}`, id, 0, NOW + DAY);
       run('INSERT INTO sign_in_codes VALUES (?,?,?,?,?)', `c-${id}`, id, '/', 'd', NOW);
     }
-    await cleanUp(env.DB, NOW);
-    expect(ids('SELECT id FROM users')).toEqual(['active']);
-    expect(ids('SELECT user FROM sessions')).toEqual(['active']);
-    expect(ids('SELECT user FROM sign_in_codes')).toEqual(['active']);
+    await cleanUp(env, NOW);
+    expect(ids('SELECT id FROM users')).toEqual(['aaaabbbbccccdddd', 'active']);
+    expect(ids('SELECT user FROM sessions')).toEqual(['aaaabbbbccccdddd', 'active']);
+    expect(ids('SELECT user FROM sign_in_codes')).toEqual(['aaaabbbbccccdddd', 'active']);
   });
 });

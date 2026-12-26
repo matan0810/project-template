@@ -24,6 +24,7 @@ export async function run({ url, open, step, worker }) {
   await signIn(phone);
   assert.equal(new URL(phone.page.url()).hash, '#/settings', 'back where it began');
   await phone.page.getByText(/^קוד החשבון:/).waitFor();
+  await phone.page.getByText('חשבון שלא היה בשימוש 8 שנים נמחק אוטומטית.').waitFor();
   await noOverflow(phone.page, 'account');
   await accessible(phone.page, 'account');
   await phone.page.reload();

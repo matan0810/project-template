@@ -45,7 +45,7 @@ const he: PrivacyPage = {
           [
             '**חשבון מחובר (Google)**',
             'מזהה חשבון מגובב, אסימון התחברות מגובב ומועדי פעילות/תפוגה — לזיהוי החשבון',
-            'שרתי Cloudflare (D1). שם התצוגה נשמר במכשירך בלבד. נמחק לפי בקשתך או אוטומטית לאחר 24 חודשים ללא פעילות (אסימון התחברות פג לאחר שנה)',
+            'שרתי Cloudflare (D1). שם התצוגה נשמר במכשירך בלבד. נמחק לפי בקשתך או אוטומטית לאחר 8 שנים ללא פעילות (אסימון התחברות פג לאחר שנה)',
           ],
           [
             '**תקלות טכניות באתר**',
@@ -120,7 +120,7 @@ const en: PrivacyPage = {
           [
             '**Signed-in account (Google)**',
             'A hashed account identifier, a hashed session token, and times of activity and expiry, to recognise the account',
-            'Cloudflare servers (D1). The display name is kept on your device only. Deleted at your request, or automatically after 24 months without activity (a session expires after a year)',
+            'Cloudflare servers (D1). The display name is kept on your device only. Deleted at your request, or automatically after 8 years without activity (a session expires after a year)',
           ],
           [
             '**Technical errors on the site**',

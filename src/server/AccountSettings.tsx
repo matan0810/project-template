@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { IDLE_YEARS } from '../../shared/account';
 import { useI18n } from '../i18n/context';
 import { deleteAccount, signInHref, signOut } from './account';
 import { useAccount } from './session';
@@ -30,6 +31,7 @@ export function AccountSettings() {
           {t.accountCode} <code dir="ltr">{account.code}</code>
         </p>
       )}
+      <p className={styles.note}>{t.accountIdle(IDLE_YEARS)}</p>
       <div className={styles.row}>
         <button type="button" className="button" onClick={() => void signOut()}>
           {t.signOut}
