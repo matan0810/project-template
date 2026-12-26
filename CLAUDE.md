@@ -250,9 +250,9 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 
 You are NOT a privacy advisor. Never give legal opinions, never decide whether a change "needs to be mentioned" in the privacy policy, and never draft privacy policy wording or edit `privacy.html` on your own.
 
-The shared policy (`matan0810.github.io/privacy.html`) already covers general server data (keyed Google ID hash, hashed session token, created/last-used dates, normal user-created app content, ≤1-day hashed IP, ≤7-day IP-free logs, deletion of unused accounts, 30-day Cloudflare backups) and local device storage (UI preferences, sign-in state, drafts, offline cache). Its text comes from the owner and goes in word for word; a sentence that does not match the code is reported with the code's facts, not rewritten.
+The shared policy (`matan0810.github.io/privacy.html`) already covers general server data (keyed Google ID hash, hashed session token, created/last-used dates, normal user-created app content, ≤1-day hashed IP, ≤7-day IP-free logs, deletion of unused accounts within up to 8 years, automatic technical error reports kept ≤90 days with no link to an account, aggregate visit counts, 30-day Cloudflare backups) and local device storage (UI preferences, sign-in state, drafts, offline cache). Its text comes from the owner and goes in word for word; a sentence that does not match the code is reported with the code's facts, not rewritten.
 
-**Unused accounts:** the standard is 8 years (`SERVER.md`, "Sign-in"; the owner, 2026-12-26). The page's general part says 24 months, and changes only when Douze, Family bingo and Pantheon all keep 8.
+**Unused accounts:** the standard is 8 years (`SERVER.md`, "Sign-in"; the owner, 2026-12-26). The page's general part says "within up to 8 years" (the owner, 2026-12-26).
 
 **Ignore (do not flag):** new `localStorage`/`sessionStorage` UI preferences/drafts/cache, anonymous aggregate counters (no user/IP link), new views/stats over data already visible to the same group, normal non-sensitive user-created game fields, or shorter retention.
 
