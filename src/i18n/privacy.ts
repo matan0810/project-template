@@ -1,3 +1,4 @@
+import { SUPPORT } from '../contact';
 import type { Language } from './strings';
 
 /**
@@ -17,7 +18,7 @@ export interface PrivacyPage {
   updated: string;
 }
 
-const SUPPORT = '`my-apps-support@googlegroups.com`';
+const CONTACT = `\`${SUPPORT}\``;
 
 const he: PrivacyPage = {
   summary:
@@ -25,7 +26,7 @@ const he: PrivacyPage = {
   sections: [
     {
       heading: '1. מפעיל האתר ויצירת קשר',
-      text: `האתר מופעל כיוזמה פרטית וחינמית ללא כוונת רווח ("מפעיל האתר"). ליצירת קשר בנושאי פרטיות: ${SUPPORT}`,
+      text: `האתר מופעל כיוזמה פרטית וחינמית ללא כוונת רווח ("מפעיל האתר"). ליצירת קשר בנושאי פרטיות: ${CONTACT}`,
     },
     {
       heading: '2. מסירת מידע מרצון',
@@ -44,7 +45,7 @@ const he: PrivacyPage = {
           [
             '**חשבון מחובר (Google)**',
             'מזהה חשבון מגובב, אסימון התחברות מגובב ומועדי פעילות/תפוגה — לזיהוי החשבון',
-            'שרתי Cloudflare (D1). שם התצוגה נשמר במכשירך בלבד. נמחק לפי בקשתך או אוטומטית לאחר 24 חודשים ללא פעילות (אסימון התחברות פג לאחר שנה)',
+            'שרתי Cloudflare (D1). שם התצוגה נשמר במכשירך בלבד. נמחק לפי בקשתך או אוטומטית לאחר 8 שנים ללא פעילות (אסימון התחברות פג לאחר שנה)',
           ],
           [
             '**תקלות טכניות באתר**',
@@ -83,7 +84,7 @@ const he: PrivacyPage = {
       list: [
         '**התנתקות:** בהגדרות. מסיימת את ההתחברות במכשיר הנוכחי בלבד; החשבון נשאר.',
         '**מחיקת החשבון:** בהגדרות. מוחקת מיד ובצורה בלתי הפיכה את החשבון וכל ההתחברויות מהשרת.',
-        `לעיון, לתיקון או למחיקת פניות שנשלחו למייל, פנה ל־${SUPPORT}.`,
+        `לעיון, לתיקון או למחיקת פניות שנשלחו למייל, פנה ל־${CONTACT}.`,
       ],
     },
     {
@@ -100,7 +101,7 @@ const en: PrivacyPage = {
   sections: [
     {
       heading: '1. Who runs the site, and contact',
-      text: `The site is a private, free, non-profit initiative ("the operator"). For privacy matters: ${SUPPORT}`,
+      text: `The site is a private, free, non-profit initiative ("the operator"). For privacy matters: ${CONTACT}`,
     },
     {
       heading: '2. Giving information is your choice',
@@ -119,7 +120,7 @@ const en: PrivacyPage = {
           [
             '**Signed-in account (Google)**',
             'A hashed account identifier, a hashed session token, and times of activity and expiry, to recognise the account',
-            'Cloudflare servers (D1). The display name is kept on your device only. Deleted at your request, or automatically after 24 months without activity (a session expires after a year)',
+            'Cloudflare servers (D1). The display name is kept on your device only. Deleted at your request, or automatically after 8 years without activity (a session expires after a year)',
           ],
           [
             '**Technical errors on the site**',
@@ -158,7 +159,7 @@ const en: PrivacyPage = {
       list: [
         '**Sign out:** in the settings. Ends the session on this device only; the account stays.',
         '**Delete account:** in the settings. Deletes the account and all its sessions from the server, at once and for good.',
-        `To see or correct information, or to delete email you sent, write to ${SUPPORT}.`,
+        `To see or correct information, or to delete email you sent, write to ${CONTACT}.`,
       ],
     },
     {

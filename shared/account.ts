@@ -11,6 +11,9 @@ export function accountCode(userId: string): string {
   return `${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}`;
 }
 
+/** An account nobody uses for this many years is deleted; the settings and the privacy page say so. */
+export const IDLE_YEARS = 8;
+
 /** Where a sign-in may land on the site: a path of its hash addresses, never another host. */
 export const SIGN_IN_BACK = /^\/(?!\/)[\w\-./?=&%:]{0,300}$/;
 

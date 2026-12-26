@@ -11,6 +11,8 @@ All changes a user or the owner would notice are recorded here. The format follo
 - The first screen, in Hebrew and English, with the version in the header.
 - The brand everywhere the address travels: the tab's title, the icons, the web manifest,
   and a link card (1200 × 630) that chats show for the site's address.
+- _About_: what the site is, its version and privacy. Whether a
+  site also has a "how to play" or "how to use" page is a decision asked of the owner in each project.
 - Settings, with light and dark: the site follows the device until the visitor chooses.
 - A screen that fails says so and offers a way back, instead of a blank page.
 - Checks: accessibility on every screen, a size budget for the first download, and a weekly
@@ -23,14 +25,29 @@ All changes a user or the owner would notice are recorded here. The format follo
 
 ### Changed
 
+- The standard for groups: every admin can share the invitation, add someone by a nickname and take a
+  player out; a name is claimed by one person only. A group is not handed over: it passes on by itself
+  when its owner's account is deleted for being idle.
+- An account is deleted after 8 years without use, not 24 months, never an admin's, and the settings say so.
+- A project that departs from the standard records it, with who decided and when, in its `CLAUDE.md`,
+  section 13.
 - The working rules: the owner decides the bump and the privacy wording, speed is measured, and
   real people's data and production's keys stay out of tests.
 - Every repository that talks to Cloudflare has an account token of its own, never a user token,
   named exactly as the repository, with only the permissions it uses.
 - The shared privacy page opens in a window over the site, from one link in the footer.
+- The privacy rules are now a protocol: list the facts for the owner's review, give no opinion and
+  write no wording.
+- What can be pressed looks it and answers, with a mouse and with a finger alike.
+- The site asks in a window of its own and never in the browser's alert; the linter refuses the browser's.
+- What is personal is under the person's circle, in one order in every site.
+- A site with a server warns its owner once a day of new failures and of coming close to what is free.
+- The browser test also opens every screen on the smallest phones, 320 and 360 pixels wide.
+- A picture that is turned, swiped or moved is never carried off by the browser's own drag.
 
 ### Fixed
 
+- The privacy page was wider than the screen on a phone 320 pixels wide.
 - Everything saved on the device starts with the repository's name. The language was saved as
   `app:language`, which two sites made from the template would have shared.
 - The language button's name for screen readers matches what it shows.

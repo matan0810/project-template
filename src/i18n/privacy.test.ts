@@ -24,10 +24,10 @@ describe('the privacy page', () => {
   it('promises the times the server keeps', () => {
     expect(ERROR_KEEP_DAYS).toBe(90);
     expect(Math.round(USE_KEEP_DAYS / 30.4)).toBe(13);
-    expect(IDLE_ACCOUNT_MS / 86_400_000 / 365).toBe(2);
+    expect(IDLE_ACCOUNT_MS / 86_400_000 / 365.25).toBe(8);
     for (const page of Object.values(PRIVACY)) {
       const all = texts(page).join(' ');
-      for (const time of ['90', '13', '24']) expect(all).toContain(time);
+      for (const time of ['90', '13', ' 8 ']) expect(all).toContain(time);
     }
   });
 

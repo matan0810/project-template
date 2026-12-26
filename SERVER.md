@@ -120,8 +120,9 @@ time to go in `worker/src/cleanup.ts`, its line in `SECURITY.md` and its words o
 
 ### Watching usage: warnings before trouble
 
-(Not in the template yet: a project builds it when it needs it.) A scheduled workflow, once a
-day, reads the Worker's usage endpoint (protected by a secret)
+(Not in the template's code yet; the working example is `scripts/usage.ts` and `scripts/failures.ts` in
+`matan0810/douze`, with its `usage.yml`.) A scheduled workflow, once a day, looks for failures not told of
+before, reads the Worker's usage endpoint (protected by a secret)
 and opens a GitHub issue when a line is crossed. The owner gets it as a GitHub notification
 on the phone; no email service is needed.
 
@@ -161,16 +162,32 @@ limit, move to the paid plan).
 
 ### Roles
 
-| Role       | Who                                    | May                                                                                                       |
-| ---------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **Owner**  | Whoever created the group; exactly one | Everything an admin may; name and remove admins; hand the group over; rotate the invite; delete the group |
-| **Admin**  | Named by the owner                     | The game's settings and results; drive live moments; free a member's name                                 |
-| **Member** | Joined with the invite                 | Their own entries; read what the phase allows                                                             |
+| Role       | Who                                    | May                                                                                                                               |
+| ---------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **Owner**  | Whoever created the group; exactly one | Everything an admin may; name and remove admins; rotate the invite; delete the group                                              |
+| **Admin**  | Named by the owner                     | The group's name, settings and results; share the invite; drive live moments; free a name; take a player out; add one by nickname |
+| **Member** | Joined with the invite                 | Their own entries; read what the phase allows                                                                                     |
 
 Rules:
 
 - The owner can never be removed or demoted by anyone else.
-- Handing the group over is two steps: the owner offers it, and the new owner accepts.
+- There is no handing over between members (the owner, 2026-12-26): whoever opened a group others are in
+  deletes it before deleting their account.
+- A group whose owner's account is deleted for being idle passes by itself to an admin, the first who
+  joined; with none, to another member with an account, at random; with nobody else signed in it is deleted.
+- An admin frees a name or takes a player out; only the owner does either to an admin. What happens to
+  the entries is the project's rule, and the question before the act says it.
+- A name is claimed in one statement that holds only while nobody has it (`… AND account_id IS NULL`), and
+  the answer looks at what was written. Of two people at the same moment the second gets `409`. The same
+  goes for two people taking one new name.
+- An admin can add someone who has not signed in, by a nickname and nothing else: no email, no phone, no
+  detail about them. The place waits for its person, who chooses it when they come in with the invitation.
+- The interface asks for a _nickname_ (כינוי), never a "name", so that nobody is led to write their full
+  name.
+- Someone who left or was taken out keeps their nickname and entries in the group's history, also when they
+  delete their account later. The page of privacy says so, and how to ask for removal.
+
+The working example, tests included, is `worker/src/{groups,idle,account}.ts` in `matan0810/douze`.
 
 ### Sign-in: one method for every site (the owner, 2026-12-20)
 
@@ -232,17 +249,18 @@ script of Google's ever runs on a site, so the Content Security Policy stays clo
 **Deletion on time.** The Worker's schedule (`triggers.crons` in `wrangler.jsonc`, every ten
 minutes) deletes what has had its time, so nothing waits for a request or a person: expired
 sessions, sign-ins under way after ten minutes, one-time codes after two, rate-limit counters
-when their window ends, and an account unused for 24 months with all it has. A site's
-`DESIGN.md` says what else goes with an account (a group it owns is handed over first, or
-deleted with it).
+when their window ends, and an account unused for 8 years with all it has (the owner,
+2026-12-26). The account's settings say so in a line of their own; nobody is warned, since no email is kept. Only the
+accounts `ADMIN_USERS` names are never deleted that way. A site's `DESIGN.md` says what else goes with an
+account; what happens to its groups is under "Roles".
 
 **On the site:** a sign-in button, the signed-in name with "sign out", "delete my account" in
 the settings, and a link to the privacy page (what is kept, for how long, how to delete it) in
 the footer: the shared one below, or a large site's own.
 
 **The shared privacy page opens in a window** (the owner, 2026-12-25), so nobody is taken off the
-site: a frame that shows the page itself, never a copy of its words. The link is in the footer and
-only there, once on a page. It stays a real link with the page's address, for a new tab and for
+site: a frame that shows the page itself, never a copy of its words. The link is in the footer,
+once on a page (on _About_ it is a row there, and the footer leaves it out). It stays a real link with the page's address, for a new tab and for
 Google's review, and the window offers the new tab too. The policy allows that one address
 (`frame-src https://matan0810.github.io/privacy.html`). On a site under `matan0810.github.io` the
 window also gives the page the site's colours and sends its outside links to a new tab; from another
@@ -322,8 +340,12 @@ Like WhatsApp or Discord:
 
 - The secret goes after `#`, so it never reaches a server log, and the site sends it in a
   header.
-- An invite can expire and can have a maximum number of uses.
-- The owner can revoke the link and make a new one; the members already in stay in.
+- Every admin can share the link at any time, from any device (the owner, 2026-12-26). So beside the hash that
+  a join is checked against, the secret is kept encrypted: AES-GCM with a new random nonce each time, and a key
+  derived for each group from the Worker's pepper. The database alone opens nothing, and a deleted group
+  leaves no link. The working example is `worker/src/{invites,seal}.ts` in `matan0810/douze`.
+- Only the owner makes a new link, and the old one stops working at once; the members already in stay in.
+- A link does not expire and has no maximum of uses unless a project needs it.
 - An optional "an admin approves each new member" is off by default for friends.
 
 ### Phases and secrecy (ASVS: validation and business logic)
@@ -410,8 +432,10 @@ repository. Nothing is set up until the owner picks someone.
 
 ### Leaving, deleting, exporting
 
-- A member can leave. Their entries go with them, or stay under "a former player" if a
+- A member can leave. Their entries go with them, or stay under their name or "a former player" if a
   finished season needs them.
+- The owner of a group others are in cannot leave it, or delete their account before deleting it, and the
+  refusal says so.
 - The owner can delete the group after typing its name. Everything goes, at once.
 - Everyone can take the group's data home (`CLAUDE.md`, section 5, "Taking the data home").
 
@@ -425,6 +449,8 @@ repository. Nothing is set up until the owner picks someone.
   - a body too big, an unknown field, an unknown value;
   - a write after the lock, any request over a limit;
   - an invite revoked, expired or used up.
+- **Two at the same moment:** two claims of one name and two joins under one new name, where the second does
+  all of it between the first one's look and its write. The test fails without the guard.
 - **Sign-in,** against a stand-in for Google's two endpoints, never the real one: each claim of
   the ID token wrong in turn (issuer, audience, expiry, nonce, an unverified email), a replayed
   or forged state, a `back` that leaves the site, the verifier sent with the code, a one-time

@@ -23,14 +23,14 @@ Every value read back is parsed and checked (`src/hooks/storage.ts`), never cast
 
 For a site with a server (`worker/migrations/`); everything goes on time (`worker/src/cleanup.ts`).
 
-| What                | Holds                                                                                   | Until                                   |
-| ------------------- | --------------------------------------------------------------------------------------- | --------------------------------------- |
-| Account             | A keyed hash (HMAC-SHA256) of Google's id; when it was made and last used               | Deleted on request, or 24 months unused |
-| Session             | The keyed hash of its token                                                             | Signing out, or a year                  |
-| Sign-in under way   | Keyed hashes, the PKCE verifier, the place to come back to, the browser's hashed secret | 10 minutes; its one-time code, 2        |
-| Rate-limit counters | The keyed hash of an internet address                                                   | The end of the window: an hour          |
-| Errors on devices   | The cleaned message, its place in the code, the screen, version and browser; a count    | 90 days                                 |
-| Use                 | For each day and thing counted, how many devices                                        | 400 days                                |
+| What                | Holds                                                                                   | Until                                                    |
+| ------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Account             | A keyed hash (HMAC-SHA256) of Google's id; when it was made and last used               | Deleted on request, or 8 years unused (an admin's stays) |
+| Session             | The keyed hash of its token                                                             | Signing out, or a year                                   |
+| Sign-in under way   | Keyed hashes, the PKCE verifier, the place to come back to, the browser's hashed secret | 10 minutes; its one-time code, 2                         |
+| Rate-limit counters | The keyed hash of an internet address                                                   | The end of the window: an hour                           |
+| Errors on devices   | The cleaned message, its place in the code, the screen, version and browser; a count    | 90 days                                                  |
+| Use                 | For each day and thing counted, how many devices                                        | 400 days                                                 |
 
 ## Hosts
 

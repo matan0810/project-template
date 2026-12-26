@@ -47,6 +47,12 @@
 
 /* On a narrow screen every row is a card, each cell under its heading. */
 @media (max-width: 720px) {
+  /* An address longer than the smallest phones breaks, and does not widen the page. */
+  .page a {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   .page thead {
     display: none;
   }

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import styles from './App.module.css';
 import { useI18n } from './i18n/context';
+import { About } from './pages/About';
 import { Home } from './pages/Home';
 import { Settings } from './pages/Settings';
 import { useRoute } from './router/route';
@@ -18,6 +19,7 @@ export function App() {
   const route = useRoute();
   const screen = route.parts[0] ?? '';
   const pages: Record<string, { title: string; page: React.ReactNode }> = {
+    about: { title: t.about, page: <About /> },
     settings: { title: t.settings, page: <Settings /> },
     // server:start
     ...serverPages(t, route),
@@ -67,8 +69,9 @@ export function App() {
       </main>
       <footer className={styles.footer}>
         <span title={t.version(__APP_VERSION__)}>v{__APP_VERSION__}</span>
+        <a href="#/about">{t.about}</a>
         {/* server:start */}
-        {HAS_SERVER && <a href="#/privacy">{t.privacy}</a>}
+        {HAS_SERVER && screen !== 'about' && <a href="#/privacy">{t.privacy}</a>}
         {/* server:end */}
       </footer>
     </>
