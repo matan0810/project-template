@@ -120,8 +120,9 @@ time to go in `worker/src/cleanup.ts`, its line in `SECURITY.md` and its words o
 
 ### Watching usage: warnings before trouble
 
-(Not in the template yet: a project builds it when it needs it.) A scheduled workflow, once a
-day, reads the Worker's usage endpoint (protected by a secret)
+(Not in the template's code yet; the working example is `scripts/usage.ts` and `scripts/failures.ts` in
+`matan0810/douze`, with its `usage.yml`.) A scheduled workflow, once a day, looks for failures not told of
+before, reads the Worker's usage endpoint (protected by a secret)
 and opens a GitHub issue when a line is crossed. The owner gets it as a GitHub notification
 on the phone; no email service is needed.
 

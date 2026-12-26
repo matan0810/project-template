@@ -35,10 +35,15 @@ All changes a user or the owner would notice are recorded here. The format follo
 - The privacy rules are now a protocol: list the facts for the owner's review, give no opinion and
   write no wording.
 - What can be pressed looks it and answers, with a mouse and with a finger alike.
+- The site asks in a window of its own and never in the browser's alert; the linter refuses the browser's.
+- What is personal is under the person's circle, in one order in every site.
+- A site with a server warns its owner once a day of new failures and of coming close to what is free.
+- The browser test also opens every screen on the smallest phones, 320 and 360 pixels wide.
 - A picture that is turned, swiped or moved is never carried off by the browser's own drag.
 
 ### Fixed
 
+- The privacy page was wider than the screen on a phone 320 pixels wide.
 - Everything saved on the device starts with the repository's name. The language was saved as
   `app:language`, which two sites made from the template would have shared.
 - The language button's name for screen readers matches what it shows.

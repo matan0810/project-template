@@ -99,6 +99,8 @@ If `{{PROD}}` has commits that `dev` lacks, stop and tell the owner.
    - Any UI change is checked in a real browser: `npm run build && npm run e2e` (extend the
      smoke test for new screens and flows), and screenshots are looked at: desktop 1280×800
      and a 390px phone, every language, no page errors, no sideways scroll.
+   - The smallest phones too, 320px and 360px wide (the owner, 2026-12-26): no sideways scroll, and in the
+     bar nothing is cut and nothing covers anything else. The browser test checks it.
    - Speed is measured, not assumed: a change made for speed, or one that may cost it, is
      measured before and after on a slow connection. An "optimisation" that splits files can
      easily make the first screen slower.
@@ -158,6 +160,10 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
   finger alike, at once, and quietly. One way of showing it across the whole site, light movement
   where it fits the site and none for those who ask their device for less, and nothing that can be done or
   learned only with a mouse. How it looks in this project is in `DESIGN.md`, section 2.
+- **Warnings before trouble, in every site with a server** (the owner, 2026-12-26): once a day a workflow
+  looks for new failures and for how close the site is to what is free, and opens one issue for what was
+  not told before; with nothing new it is silent. The working example is
+  `scripts/failures.ts` and `scripts/usage.ts` in `matan0810/douze`; the lines are in `SERVER.md`, part 1.
 - **A picture that answers a drag is not dragged away** (the owner, 2026-12-25), and only such a one:
   something the visitor turns, swipes, moves or draws on. The browser's own drag of a picture or a
   link carries out a ghost of it instead, so both the picture and any link around it get
@@ -179,6 +185,14 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
   themselves, and is built only when the owner wants one. Where there is one: a few steps, only what a new user would not find alone, each pointing at the real
   control; skippable, shown once, reopened from the settings, with its own address. A big
   feature that is not obvious gets a step when it ships; small ones never do.
+- **The site asks in its own window** (the owner, 2026-12-26), never in the browser's `alert`, `confirm`
+  or `prompt` (the linter refuses them): the question, a button that says what it does and not "OK", and
+  _Cancel_, which has the focus. What cannot be undone is red, and what deletes other people's things
+  waits for a typed word. The working example is `src/ui/AskProvider.tsx` in
+  `matan0810/douze`.
+- **What is personal is under the person's circle** (the owner, 2026-12-26), in one order in every site
+  with sign-in: how to play or use, the settings, the language, about, the admin's page for an admin, and
+  signing out, last and apart. The working example is `src/layout/AccountMenu.tsx` in `matan0810/douze`.
 - **Taking the data home, in every project that keeps people's data** (the owner, 2026-12-25): a
   visible "Download the data" offers two files, a spreadsheet (`.xlsx`: a table on each sheet, headings
   that stay in sight, right to left in Hebrew) and JSON (the same data, for a backup or another
