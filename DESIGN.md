@@ -39,7 +39,7 @@ Every screen has its own address. List them here.
 | Address                           | Screen                                                           |
 | --------------------------------- | ---------------------------------------------------------------- |
 | `#/`                              | The first screen; an address the site does not know opens it too |
-| `#/about`                         | About: the version, what is new, privacy, contact                |
+| `#/about`                         | About: what the site is, the version, privacy                    |
 | `#/settings`                      | Settings: the theme, and with a server the account               |
 | `#/privacy`                       | With a server: the privacy page                                  |
 | `#/report`                        | With a server: use and errors, for the admin                     |
