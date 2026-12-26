@@ -1,5 +1,5 @@
 import { SIGN_IN_CODE, SIGN_IN_SECRET } from '../../shared/account';
-import { isRecord } from '../../shared/check';
+import { shape, str } from '../../shared/check';
 import { sha256 } from '../../shared/hash';
 import type { Env } from './env';
 import { HttpError, json, readJson } from './http';
@@ -42,17 +42,29 @@ export async function giveCode(
   return `${code}.${await seal(env, code, name)}`;
 }
 
+/** These two and nothing more: a request with any other field is refused. */
+const readOpening = shape<{ code: string; secret: string }>(
+  { code: str({ pattern: SIGN_IN_CODE }), secret: str({ pattern: SIGN_IN_SECRET }) },
+  {},
+);
+
+/** What opens a session, from a request's body; a 400 for anything else. */
+async function openingOf(request: Request) {
+  const body = await readJson(request, 1_000);
+  try {
+    return readOpening(body, '');
+  } catch {
+    throw new HttpError(400, 'Invalid code');
+  }
+}
+
 /**
  * POST /auth/session {code, secret}: the session, the person's first name and where they
  * were, for the browser that began the sign-in alone: a code sent to someone else is refused.
  */
 export async function startSession(request: Request, env: Env): Promise<Response> {
   await hit(env, 'session', address(request), 60, 60 * 60);
-  const body = await readJson(request, 1_000);
-  const given = isRecord(body) && typeof body.code === 'string' ? body.code : '';
-  const secret = isRecord(body) && typeof body.secret === 'string' ? body.secret : '';
-  if (!SIGN_IN_CODE.test(given) || !SIGN_IN_SECRET.test(secret))
-    throw new HttpError(400, 'Invalid code');
+  const { code: given, secret } = await openingOf(request);
   const [code = '', sealed = ''] = given.split('.');
   const now = Date.now();
   const row = await first(

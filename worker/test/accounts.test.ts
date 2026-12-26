@@ -122,6 +122,13 @@ describe('signing in with Google', () => {
     expect(await (await trade(`${mine}.${other}`)).json()).toMatchObject({ name: '' });
   });
 
+  it('refuses a request with anything more in it', async () => {
+    const { code } = await signIn();
+    const body = { code, secret: SECRET, admin: true };
+    expect((await call('POST', '/auth/session', { body })).status).toBe(400);
+    expect((await trade(code)).status).toBe(200);
+  });
+
   it('refuses too many tries from one address', async () => {
     const code = `${'x'.repeat(43)}.${'y'.repeat(30)}`;
     for (let i = 0; i < 60; i++) await trade(code);
