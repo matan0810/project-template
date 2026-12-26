@@ -162,16 +162,30 @@ limit, move to the paid plan).
 
 ### Roles
 
-| Role       | Who                                    | May                                                                                                       |
-| ---------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **Owner**  | Whoever created the group; exactly one | Everything an admin may; name and remove admins; hand the group over; rotate the invite; delete the group |
-| **Admin**  | Named by the owner                     | The game's settings and results; drive live moments; free a member's name                                 |
-| **Member** | Joined with the invite                 | Their own entries; read what the phase allows                                                             |
+| Role       | Who                                    | May                                                                                                          |
+| ---------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Owner**  | Whoever created the group; exactly one | Everything an admin may; name and remove admins; hand the group over; rotate the invite; delete the group    |
+| **Admin**  | Named by the owner                     | The group's name, settings and results; share the invite; drive live moments; free a name; take a player out |
+| **Member** | Joined with the invite                 | Their own entries; read what the phase allows                                                                |
 
 Rules:
 
 - The owner can never be removed or demoted by anyone else.
-- Handing the group over is two steps: the owner offers it, and the new owner accepts.
+- Handing the group over is two steps: the owner offers it to a member with an account, and that member
+  accepts. Until then either can call it off, and an offer ends when that person leaves the name. The old
+  owner stays an admin. The change is one batch that holds only while the offer does, so a group has one
+  owner at every moment.
+- An owner whose account is deleted for being idle leaves the group to whoever has been in it longest,
+  admins first. With nobody signed in, the group waits for the site's admin.
+- An admin frees a name or takes a player out; only the owner does either to an admin. What happens to
+  the entries is the project's rule, and the question before the act says it.
+- A name is claimed in one statement that holds only while nobody has it (`… AND account_id IS NULL`), and
+  the answer looks at what was written. Of two people at the same moment the second gets `409`. The same
+  goes for two people taking one new name.
+- Adding names for people who have not signed up is not a default: it is item 4 of the privacy protocol
+  (`CLAUDE.md`, section 6), asked in each project.
+
+The working example, tests included, is `worker/src/{groups,handover,account}.ts` in `matan0810/douze`.
 
 ### Sign-in: one method for every site (the owner, 2026-12-20)
 
@@ -323,8 +337,12 @@ Like WhatsApp or Discord:
 
 - The secret goes after `#`, so it never reaches a server log, and the site sends it in a
   header.
-- An invite can expire and can have a maximum number of uses.
-- The owner can revoke the link and make a new one; the members already in stay in.
+- Every admin can share the link at any time, from any device (the owner, 2026-12-26). So beside the hash that
+  a join is checked against, the secret is kept encrypted: AES-GCM with a new random nonce each time, and a key
+  derived for each group from the Worker's pepper. The database alone opens nothing, and a deleted group
+  leaves no link. The working example is `worker/src/{invites,seal}.ts` in `matan0810/douze`.
+- Only the owner makes a new link, and the old one stops working at once; the members already in stay in.
+- A link does not expire and has no maximum of uses unless a project needs it.
 - An optional "an admin approves each new member" is off by default for friends.
 
 ### Phases and secrecy (ASVS: validation and business logic)
@@ -411,8 +429,10 @@ repository. Nothing is set up until the owner picks someone.
 
 ### Leaving, deleting, exporting
 
-- A member can leave. Their entries go with them, or stay under "a former player" if a
+- A member can leave. Their entries go with them, or stay under their name or "a former player" if a
   finished season needs them.
+- The owner of a group others are in cannot leave it or delete their account before handing it over or
+  deleting it, and the refusal says so.
 - The owner can delete the group after typing its name. Everything goes, at once.
 - Everyone can take the group's data home (`CLAUDE.md`, section 5, "Taking the data home").
 
@@ -425,7 +445,10 @@ repository. Nothing is set up until the owner picks someone.
   - not the admin or not the owner;
   - a body too big, an unknown field, an unknown value;
   - a write after the lock, any request over a limit;
-  - an invite revoked, expired or used up.
+  - an invite revoked, expired or used up;
+  - an offer of the group accepted by someone else, after it was called off, or twice.
+- **Two at the same moment:** two claims of one name and two joins under one new name, where the second does
+  all of it between the first one's look and its write. The test fails without the guard.
 - **Sign-in,** against a stand-in for Google's two endpoints, never the real one: each claim of
   the ID token wrong in turn (issuer, audience, expiry, nonce, an unverified email), a replayed
   or forged state, a `back` that leaves the site, the verifier sent with the code, a one-time

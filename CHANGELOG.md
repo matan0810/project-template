@@ -25,6 +25,8 @@ All changes a user or the owner would notice are recorded here. The format follo
 
 ### Changed
 
+- The standard for groups: every admin can share the invitation, handing over takes two and an idle owner's
+  group passes on, a player can be taken out, and a name is claimed by one person only.
 - A project that departs from the standard records it, with who decided and when, in its `CLAUDE.md`,
   section 13.
 - The working rules: the owner decides the bump and the privacy wording, speed is measured, and
