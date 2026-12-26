@@ -1,7 +1,23 @@
+import { dayOfUse } from '../../shared/usage';
 import type { Env } from './env';
 import { HttpError } from './http';
 import { keyed } from './pepper';
-import { first, int } from './sql';
+import { first, int, type Sql } from './sql';
+
+/** One more refusal today, for the daily check (scripts/usage.ts): a sum, with nothing of who. */
+async function countRefusal(sql: Sql, now: number): Promise<void> {
+  try {
+    await sql
+      .prepare(
+        `INSERT INTO refusals (day, count) VALUES (?1, 1)
+         ON CONFLICT (day) DO UPDATE SET count = count + 1`,
+      )
+      .bind(dayOfUse(now))
+      .run();
+  } catch {
+    // The request is refused all the same.
+  }
+}
 
 /**
  * Counts an attempt against a limit in a time window, in the database, and refuses with 429
@@ -28,6 +44,7 @@ export async function hit(
     ).bind(key, until, now),
   );
   if (row && int(row, 'count') > limit) {
+    await countRefusal(env.DB, now);
     const retry = Math.max(1, Math.ceil((int(row, 'until') - now) / 1000));
     throw new HttpError(429, 'Too many requests', { 'Retry-After': String(retry) });
   }

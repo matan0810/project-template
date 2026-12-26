@@ -10,7 +10,7 @@ async function load(): Promise<AdminOverview | 'failed'> {
   return parseAdminOverview(body) ?? 'failed';
 }
 
-/** The admin's page: how much the site is used, and the errors visitors' devices met. */
+/** The admin's page: how much the site is used, what failed on the server, and the errors of devices. */
 export default function Report() {
   const { t, language } = useI18n();
   const [overview, setOverview] = useState<AdminOverview | 'failed'>();
@@ -54,6 +54,20 @@ export default function Report() {
             ))}
           </tbody>
         </table>
+      </section>
+      <section>
+        <h2>{t.reportFailures}</h2>
+        {!overview.failures.length && <p>{t.reportNoFailures}</p>}
+        <ul className={styles.errors}>
+          {overview.failures.map(({ path, kind, count, lastAt }) => (
+            <li key={`${path} ${kind}`}>
+              <code dir="ltr">
+                {path} · {kind}
+              </code>
+              <p>{t.reportFailure(count, day.format(lastAt))}</p>
+            </li>
+          ))}
+        </ul>
       </section>
       <section>
         <h2>{t.reportErrors}</h2>

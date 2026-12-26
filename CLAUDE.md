@@ -162,8 +162,8 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
   learned only with a mouse. How it looks in this project is in `DESIGN.md`, section 2.
 - **Warnings before trouble, in every site with a server** (the owner, 2026-12-26): once a day a workflow
   looks for new failures and for how close the site is to what is free, and opens one issue for what was
-  not told before; with nothing new it is silent. The working example is
-  `scripts/failures.ts` and `scripts/usage.ts` in `matan0810/douze`; the lines are in `SERVER.md`, part 1.
+  not told before; with nothing new it is silent. An alert holds fixed words and numbers only: the
+  repository is public. The code is `.github/workflows/daily.yml`; the lines are in `SERVER.md`, part 1.
 - **A picture that answers a drag is not dragged away** (the owner, 2026-12-25), and only such a one:
   something the visitor turns, swipes, moves or draws on. The browser's own drag of a picture or a
   link carries out a ghost of it instead, so both the picture and any link around it get
@@ -330,6 +330,7 @@ CHANGELOG alone always tells what is live.
 - _How it is found:_ `.github/workflows/uptime.yml` checks the site and the server once a week, or when run by
   hand from the Actions tab, and opens an issue labelled `site-down`; the next check that finds
   all well closes it.
+  With a server, `daily.yml` opens one labelled `failures` or `usage`; what failed is on the admin's page.
 - _Rollback first:_ the owner re-runs the deploy of the previous release from the Actions
   tab (or the host's rollback), from a phone.
 - _Hotfix:_ fix on `dev` with a test that reproduces the bug, a `Fixed` line in the

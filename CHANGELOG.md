@@ -21,6 +21,8 @@ All changes a user or the owner would notice are recorded here. The format follo
 - A working server for the projects that need one: sign-in with Google, deleting an account, rate
   limits, deletions on time, errors from visitors' devices, daily counts of use, and an admin's
   page. `npm run no-server` takes it all out of a project that has none.
+- A daily check of the server: new failures, and coming close to what is free (the database at 50% and 80% of
+  500 MB), told in a GitHub issue. What failed on the server is on the admin's page.
 - A privacy page in Hebrew and English, in the wording approved for Pastpaper.
 
 ### Changed
@@ -37,7 +39,7 @@ All changes a user or the owner would notice are recorded here. The format follo
   real people's data and production's keys stay out of tests.
 - Every repository that talks to Cloudflare has an account token of its own, never a user token,
   named exactly as the repository, with only the permissions it uses.
-- The shared privacy page opens in a window over the site, from one link in the footer.
+- The privacy page is a plain, direct link in the footer, and never a window over the site.
 - The privacy rules are now a protocol: list the facts for the owner's review, give no opinion and
   write no wording.
 - What can be pressed looks it and answers, with a mouse and with a finger alike.
@@ -53,3 +55,9 @@ All changes a user or the owner would notice are recorded here. The format follo
 - Everything saved on the device starts with the repository's name. The language was saved as
   `app:language`, which two sites made from the template would have shared.
 - The language button's name for screen readers matches what it shows.
+
+### Security
+
+- An alert, and the weekly check that the site is up, tell fixed words and numbers only, with no address.
+- The server's failures are kept as the address in the code and the kind of error, with no id and no query.
+- Opening a session refuses a request with any field it does not know.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextStep, pageCheck, targets } from './uptime';
+import { issueBody, nextStep, pageCheck, targets } from './uptime';
 // server:start
 import { healthCheck } from './uptime';
 // server:end
@@ -26,6 +26,15 @@ describe('the uptime check', () => {
     expect(healthCheck(500, '{"ok":true}')).toBe('answered 500');
   });
   // server:end
+
+  it('tells the public which of the two and a number, and no address', () => {
+    const body = issueBody([
+      { name: 'The site', status: 0 },
+      { name: 'The server', status: 500 },
+    ]);
+    expect(body).toMatch(/^- The site: 0\n- The server: 500\n/);
+    expect(body).not.toMatch(/https?:|\.dev|\/\//);
+  });
 
   it('opens one issue for an outage and closes it once over', () => {
     expect(nextStep(true, false)).toBe('open');

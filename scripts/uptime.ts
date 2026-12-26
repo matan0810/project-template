@@ -31,7 +31,7 @@ export const nextStep = (down: boolean, open: boolean): 'open' | 'close' | 'none
   down === open ? 'none' : down ? 'open' : 'close';
 
 export interface Target {
-  name: string;
+  name: 'The site' | 'The server';
   url: string;
   check: Check;
 }
@@ -39,18 +39,36 @@ export interface Target {
 /** What to ask for: nothing before the first release, when there is no site yet. */
 export function targets(pkg: { version: string; homepage: string; api?: string }): Target[] {
   if (pkg.version === '0.0.0') return [];
-  const all = [{ name: 'The site', url: `${pkg.homepage.replace(/\/$/, '')}/`, check: pageCheck }];
+  const all: Target[] = [
+    { name: 'The site', url: `${pkg.homepage.replace(/\/$/, '')}/`, check: pageCheck },
+  ];
   // server:start
   if (pkg.api) all.push({ name: 'The server', url: `${pkg.api}/health`, check: healthCheck });
   // server:end
   return all;
 }
 
-async function problemOf({ name, url, check }: Target): Promise<string[]> {
-  const problem = await fetch(url, { signal: AbortSignal.timeout(15_000), cache: 'no-store' })
-    .then(async (answer) => check(answer.status, await answer.text()))
-    .catch(() => 'did not answer');
-  return problem ? [`${name} (${url}) ${problem}.`] : [];
+/** What did not answer as it should, and with what status: 0 for no answer at all. */
+interface Problem {
+  name: Target['name'];
+  status: number;
+}
+
+/** The issue is public: which of the two, and numbers. No address, and no words of an answer. */
+export const issueBody = (problems: Problem[]): string =>
+  `${problems.map(({ name, status }) => `- ${name}: ${status}`).join('\n')}
+
+0 is no answer, and 200 an answer that is not the right one. Checked ${TRIES} times over a few
+minutes. What to do: \`CLAUDE.md\`, section 10. This issue closes itself once everything answers again.`;
+
+async function problemOf({ name, url, check }: Target): Promise<Problem[]> {
+  try {
+    const answer = await fetch(url, { signal: AbortSignal.timeout(15_000), cache: 'no-store' });
+    const wrong = check(answer.status, await answer.text());
+    return wrong ? [{ name, status: answer.status }] : [];
+  } catch {
+    return [{ name, status: 0 }];
+  }
 }
 
 async function main() {
@@ -58,12 +76,12 @@ async function main() {
     JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')),
   );
   if (!all.length) return console.log('Not released yet: nothing to check.');
-  let problems: string[] = [];
+  let problems: Problem[] = [];
   for (let i = 0; i < TRIES; i++) {
     if (i) await new Promise((done) => setTimeout(done, BETWEEN_MS));
     problems = (await Promise.all(all.map(problemOf))).flat();
     if (!problems.length) break;
-    console.log(`try ${i + 1}: ${problems.join(' ')}`);
+    console.log(`try ${i + 1}`, JSON.stringify(problems));
   }
   console.log(problems.length ? 'Down.' : 'Up.');
   if (!process.env.GH_TOKEN) return;
@@ -76,11 +94,16 @@ async function main() {
   const step = nextStep(problems.length > 0, number !== '');
   if (step === 'open') {
     gh('label', 'create', LABEL, '--force', '--color', 'B60205', '--description', 'Not answering');
-    const body = `${problems.map((p) => `- ${p}`).join('\n')}
-
-Checked ${TRIES} times over a few minutes. What to do: \`CLAUDE.md\`, section 10. This issue
-closes itself once everything answers again.`;
-    gh('issue', 'create', '--title', 'The site is down', '--label', LABEL, '--body', body);
+    gh(
+      'issue',
+      'create',
+      '--title',
+      'The site is down',
+      '--label',
+      LABEL,
+      '--body',
+      issueBody(problems),
+    );
   } else if (step === 'close') {
     gh('issue', 'close', number, '--comment', 'Everything answers again.');
   }

@@ -53,18 +53,29 @@ export async function readJson(request: Request, maxBytes: number): Promise<unkn
   }
 }
 
+/** An error's class, and nothing it says, which may hold data. */
+export const kindOf = (error: unknown): string =>
+  error instanceof Error && /^\w{1,40}$/.test(error.name) ? error.name : 'unknown';
+
 /**
  * Runs a handler and turns what it throws into an answer. An `HttpError` says what it chose
  * to say; anything else is a plain 500 that names nothing: no message, no stack, no data.
  */
-export async function guard(run: () => Promise<Response>): Promise<Response> {
+export async function guard(
+  run: () => Promise<Response>,
+  /** Told the kind of a failure that is the server's own. */
+  failed: (kind: string) => Promise<void>,
+): Promise<Response> {
   try {
     return await run();
   } catch (error) {
-    if (error instanceof HttpError)
+    if (error instanceof HttpError) {
+      if (error.status >= 500) await failed(`HTTP ${error.status}`);
       return json({ error: error.message }, error.status, error.headers);
+    }
     // Only the kind of error is logged, never its message, which may hold a secret.
-    console.error('unhandled', error instanceof Error ? error.name : typeof error);
+    console.error('unhandled', kindOf(error));
+    await failed(kindOf(error));
     return json({ error: 'Something went wrong' }, 500);
   }
 }

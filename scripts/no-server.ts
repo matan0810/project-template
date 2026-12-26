@@ -21,9 +21,14 @@ export const SERVER_ONLY = [
   'tests/e2e/steps/account.mjs',
   'tests/e2e/steps/shipped.mjs',
   'scripts/ensure-d1.ts',
+  'scripts/watch.ts',
+  'scripts/usage.ts',
+  'scripts/failures.ts',
+  'scripts/daily.test.ts',
   'scripts/no-server.ts',
   'scripts/no-server.test.ts',
   '.github/workflows/deploy-worker.yml',
+  '.github/workflows/daily.yml',
   'SERVER.md',
 ];
 

@@ -1,6 +1,7 @@
 import type { Env } from './env';
 import { corsHeaders, guard, HttpError } from './http';
 import { createError, deleteError } from './errors';
+import { recordFailure } from './failures';
 import { countUses } from './uses';
 import { finishSignIn, startSignIn } from './auth';
 import { signOut, startSession } from './session';
@@ -53,12 +54,15 @@ async function route(request: Request, env: Env, pathname: string): Promise<Resp
 export async function handle(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
   const cors = corsHeaders(request, env);
+  const known = ROUTES.find(([, path]) => match(pathname, path) !== undefined)?.[1] ?? '(other)';
   const answer =
     request.method === 'OPTIONS'
       ? new Response(null, { status: 204, headers: cors })
-      : await guard(() => route(request, env, pathname));
+      : await guard(
+          () => route(request, env, pathname),
+          (kind) => recordFailure(env.DB, `${request.method} ${known}`, kind),
+        );
   for (const [name, value] of Object.entries(cors)) answer.headers.set(name, value);
-  const known = ROUTES.find(([, path]) => match(pathname, path) !== undefined)?.[1];
-  console.log(request.method, known ?? '(other)', answer.status);
+  console.log(request.method, known, answer.status);
   return answer;
 }

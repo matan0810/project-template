@@ -71,12 +71,15 @@ export async function run({ url, open, step, worker }) {
   await owner.page.getByRole('rowheader', { name: 'כניסות', exact: true }).waitFor();
   // The error the crash step made, once it is there (crash.mjs).
   await worker.until('SELECT COUNT(*) AS n FROM errors', 1);
+  await owner.page.getByText('אין תקלות בשרת.').waitFor();
+  worker.run("INSERT INTO server_errors VALUES ('GET /admin/errors/:id', 'TypeError', 3, 5, 9)");
   await owner.page.reload();
   await owner.page.getByText('TypeError: e2e crash').waitFor();
+  await owner.page.getByText('GET /admin/errors/:id · TypeError').waitFor();
   await noOverflow(owner.page, 'report');
   await accessible(owner.page, 'report');
   await owner.button('טופל').click();
-  await owner.page.getByText('אין תקלות.').waitFor();
+  await owner.page.getByText('אין תקלות.', { exact: true }).waitFor();
   await owner.context.close();
   step("the admin's page shows the use and the errors, and clears one");
 }

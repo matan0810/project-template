@@ -23,14 +23,16 @@ Every value read back is parsed and checked (`src/hooks/storage.ts`), never cast
 
 For a site with a server (`worker/migrations/`); everything goes on time (`worker/src/cleanup.ts`).
 
-| What                | Holds                                                                                   | Until                                                    |
-| ------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Account             | A keyed hash (HMAC-SHA256) of Google's id; when it was made and last used               | Deleted on request, or 8 years unused (an admin's stays) |
-| Session             | The keyed hash of its token                                                             | Signing out, or a year                                   |
-| Sign-in under way   | Keyed hashes, the PKCE verifier, the place to come back to, the browser's hashed secret | 10 minutes; its one-time code, 2                         |
-| Rate-limit counters | The keyed hash of an internet address                                                   | The end of the window: an hour                           |
-| Errors on devices   | The cleaned message, its place in the code, the screen, version and browser; a count    | 90 days                                                  |
-| Use                 | For each day and thing counted, how many devices                                        | 400 days                                                 |
+| What                   | Holds                                                                                   | Until                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Account                | A keyed hash (HMAC-SHA256) of Google's id; when it was made and last used               | Deleted on request, or 8 years unused (an admin's stays) |
+| Session                | The keyed hash of its token                                                             | Signing out, or a year                                   |
+| Sign-in under way      | Keyed hashes, the PKCE verifier, the place to come back to, the browser's hashed secret | 10 minutes; its one-time code, 2                         |
+| Rate-limit counters    | The keyed hash of an internet address                                                   | The end of the window: an hour                           |
+| Errors on devices      | The cleaned message, its place in the code, the screen, version and browser; a count    | 90 days                                                  |
+| Failures of the server | The address as the code writes it, with no id or query, and the error's class; a count  | 90 days from the last                                    |
+| Refusals               | For each day, how many requests passed a limit                                          | 30 days                                                  |
+| Use                    | For each day and thing counted, how many devices                                        | 400 days                                                 |
 
 ## Hosts
 
@@ -52,6 +54,8 @@ reason, a change to the policy and a line here.
 | An admin address called by others       | The admin is checked before anything else                                              | unit (`app.test.ts`)                                        |
 | A flood of errors, counts or sign-ins   | Limits by address and for everyone; bodies capped                                      | unit (`errors.test.ts`, `uses.test.ts`, `accounts.test.ts`) |
 | Personal details in an error            | Cleaned on the device and again on the server                                          | unit (`errorReport.test.ts`, `errors.test.ts`)              |
+| Details in a public issue or log        | Alerts are made of fixed words and numbers alone                                       | unit (`daily.test.ts`, `uptime.test.ts`)                    |
+| Personal details in a server failure    | Only the address in the code and the error's class are kept                            | unit (`failures.test.ts`)                                   |
 | A compromised dependency                | Few runtime dependencies; `npm audit` blocks high advisories; no install scripts       | CI                                                          |
 | A compromised workflow step             | Read-only permissions by default; checkouts keep no token                              | review                                                      |
 | A forged release                        | Releases only from the deploy workflow; version, commit and date checked               | unit (`changelog.test.ts`)                                  |

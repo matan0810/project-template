@@ -51,16 +51,16 @@ Built on these professional references:
 Cloudflare's drawbacks, each compared with the other two, and how much each one costs us in
 practice.
 
-| #   | Point                      | Cloudflare                                                                            | Firebase                                                               | Render                                                                    | What it costs us                                                                                                                                                                                                              |
-| --- | -------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | The runtime                | Workers: web standards (`fetch`, Web Crypto, WebSocket), with only part of Node's API | No server code of our own on the free plan; the rules language instead | Full Node                                                                 | **Little.** Our code is TypeScript on web standards anyway. What changes: a package built on Node internals (kavoom's `ws`) gives way to the platform's WebSocket, and tests run in the Workers runtime (one dev dependency). |
-| 2   | CPU per request            | 10 ms on the free plan (waiting on the network is free)                               | The rules may read at most 10 documents per request                    | A tenth of a CPU, shared, and asleep when idle                            | **None for us**: checks, scores and database work take about a millisecond. Drawing images per request is ruled out; images are drawn ahead of time.                                                                          |
-| 3   | Free daily caps            | 100,000 requests; D1 reads and writes by quota                                        | 50,000 reads, 20,000 writes, 20,000 deletes, 1 GiB stored              | 750 hours a month for all services together; sleeps after 15 idle minutes | **None at our size**, and the usage warnings say early if that changes.                                                                                                                                                       |
-| 4   | The database               | D1 (SQLite): relational, 5 GB free, batches instead of long transactions              | Firestore: documents, no joins                                         | None free that lasts (its free Postgres expires after 30 days)            | **None**: our data is small and relational.                                                                                                                                                                                   |
-| 5   | Lock-in                    | Medium: D1 and Durable Objects are its own                                            | High: the SDK and the rules spread through the client                  | Low for the code, but a database still has to come from elsewhere         | **Little**, with storage behind our own thin interface.                                                                                                                                                                       |
-| 6   | What is built in           | Nothing for accounts or offline                                                       | Accounts (Google too), offline, live queries                           | Nothing                                                                   | **Some**: Google sign-in is about a day's work, written once in the template and reused. Offline is not needed (the owner, 2026-11-27).                                                                                       |
-| 7   | One account for everything | A token per project, limited to its resources; two-factor sign-in                     | The same                                                               | The same                                                                  | **None**: the same for any host.                                                                                                                                                                                              |
-| 8   | Logs                       | Short on the free plan                                                                | Short                                                                  | Short                                                                     | **None**: what matters (audit, usage) we keep in our own database.                                                                                                                                                            |
+| #   | Point                      | Cloudflare                                                                                            | Firebase                                                               | Render                                                                    | What it costs us                                                                                                                                                                                                              |
+| --- | -------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | The runtime                | Workers: web standards (`fetch`, Web Crypto, WebSocket), with only part of Node's API                 | No server code of our own on the free plan; the rules language instead | Full Node                                                                 | **Little.** Our code is TypeScript on web standards anyway. What changes: a package built on Node internals (kavoom's `ws`) gives way to the platform's WebSocket, and tests run in the Workers runtime (one dev dependency). |
+| 2   | CPU per request            | 10 ms on the free plan (waiting on the network is free)                                               | The rules may read at most 10 documents per request                    | A tenth of a CPU, shared, and asleep when idle                            | **None for us**: checks, scores and database work take about a millisecond. Drawing images per request is ruled out; images are drawn ahead of time.                                                                          |
+| 3   | Free daily caps            | 100,000 requests; D1 reads and writes by quota                                                        | 50,000 reads, 20,000 writes, 20,000 deletes, 1 GiB stored              | 750 hours a month for all services together; sleeps after 15 idle minutes | **None at our size**, and the usage warnings say early if that changes.                                                                                                                                                       |
+| 4   | The database               | D1 (SQLite): relational, 5 GB free in all and 500 MB a database, batches instead of long transactions | Firestore: documents, no joins                                         | None free that lasts (its free Postgres expires after 30 days)            | **None**: our data is small and relational.                                                                                                                                                                                   |
+| 5   | Lock-in                    | Medium: D1 and Durable Objects are its own                                                            | High: the SDK and the rules spread through the client                  | Low for the code, but a database still has to come from elsewhere         | **Little**, with storage behind our own thin interface.                                                                                                                                                                       |
+| 6   | What is built in           | Nothing for accounts or offline                                                                       | Accounts (Google too), offline, live queries                           | Nothing                                                                   | **Some**: Google sign-in is about a day's work, written once in the template and reused. Offline is not needed (the owner, 2026-11-27).                                                                                       |
+| 7   | One account for everything | A token per project, limited to its resources; two-factor sign-in                                     | The same                                                               | The same                                                                  | **None**: the same for any host.                                                                                                                                                                                              |
+| 8   | Logs                       | Short on the free plan                                                                                | Short                                                                  | Short                                                                     | **None**: what matters (audit, usage) we keep in our own database.                                                                                                                                                            |
 
 **The decision: Cloudflare** (the owner, 2026-11-27). It is the only one of the three that runs
 our own code, holds live rooms and stays awake for free. Where it costs us, it costs little and
@@ -86,11 +86,11 @@ copy and a queue of pending changes; that is not part of this standard.
 
 A working server, tested, for a project to build on: the sign-in of part 2 on both sides, the
 account's deletion, sessions, the rate limits, the deletions on time, errors from visitors'
-devices, daily counts of use, the admin check and page, the first migration, the tests and the
+devices, the server's own failures, daily counts of use, the daily warnings (below), the admin check and page, the first migration, the tests and the
 deploy. A project adds its own tables, endpoints and roles.
 
 Not there, because only some projects need them: live rooms (Durable Objects), groups with their
-roles, invites, phases and audit log (part 2), the daily usage warnings (below), and the sync of
+roles, invites, phases and audit log (part 2), and the sync of
 a person's data between devices. **A backup of the database** is not there either, and is an open
 question on every site: Cloudflare's D1 can go back in time for a limited number of days, and
 nothing is kept outside it.
@@ -120,23 +120,28 @@ time to go in `worker/src/cleanup.ts`, its line in `SECURITY.md` and its words o
 
 ### Watching usage: warnings before trouble
 
-(Not in the template's code yet; the working example is `scripts/usage.ts` and `scripts/failures.ts` in
-`matan0810/douze`, with its `usage.yml`.) A scheduled workflow, once a day, looks for failures not told of
-before, reads the Worker's usage endpoint (protected by a secret)
-and opens a GitHub issue when a line is crossed. The owner gets it as a GitHub notification
+In the template, for every site with a server: `.github/workflows/daily.yml` runs `scripts/failures.ts` and
+`scripts/usage.ts` once a day. They read the database and Cloudflare's own numbers with the account token the
+deploy uses, and open a GitHub issue for what was not told before. The owner gets it as a GitHub notification
 on the phone; no email service is needed.
 
-| Measure                       | Warn at                                     | Hard limit (part 2)       |
-| ----------------------------- | ------------------------------------------- | ------------------------- |
-| Groups in all                 | 100, 250, 500, 1,000, 1,500, then every 100 | 2,000: new groups refused |
-| Members in all                | 1,000, 5,000, 10,000                        | none                      |
-| Requests yesterday            | 50% and 80% of the daily cap                | Cloudflare's cap          |
-| D1 reads or writes yesterday  | 50% and 80% of the daily quota              | Cloudflare's quota        |
-| Database size                 | 1 GB, 2.5 GB, 4 GB                          | 5 GB                      |
-| Refusals for limits yesterday | 100 (someone may be abusing it)             | none                      |
+**An alert holds fixed words and numbers alone** (the owner, 2026-12-26), the weekly check that the site is up
+too: the repository is public, and so are its issues and its workflow logs. No address, no id, no name and no
+text of an error; `scripts/watch.ts` refuses to make an alert with anything but numbers in it, and tests check it.
+What failed is read on the admin's page.
 
-Each line is crossed once, and the issue says what was crossed and what to do (look, raise a
-limit, move to the paid plan).
+| Measure                       | Warn at                                     | Hard limit (part 2)                |
+| ----------------------------- | ------------------------------------------- | ---------------------------------- |
+| Groups in all                 | 100, 250, 500, 1,000, 1,500, then every 100 | 2,000: new groups refused          |
+| Members in all                | 1,000, 5,000, 10,000                        | none                               |
+| Requests yesterday            | 50% and 80% of the daily cap                | Cloudflare's cap                   |
+| D1 reads or writes yesterday  | 50% and 80% of the daily quota              | Cloudflare's quota                 |
+| Database size                 | 50% and 80% of 500 MB                       | 500 MB a database on the free plan |
+| Refusals for limits yesterday | 100 (someone may be abusing it)             | none                               |
+
+A line of the database's size is told once. One of a day's numbers is told again only a month later, once its
+issue is closed. The free plan's numbers are in `shared/free.ts`, and the lines in `scripts/usage.ts`. The lines
+for groups and members belong to a site that has groups, which adds them there.
 
 ## Part 2. People and access
 
@@ -267,14 +272,11 @@ account; what happens to its groups is under "Roles".
 the settings, and a link to the privacy page (what is kept, for how long, how to delete it) in
 the footer: the shared one below, or a large site's own.
 
-**The shared privacy page opens in a window** (the owner, 2026-12-25), so nobody is taken off the
-site: a frame that shows the page itself, never a copy of its words. The link is in the footer,
-once on a page (on _About_ it is a row there, and the footer leaves it out). It stays a real link with the page's address, for a new tab and for
-Google's review, and the window offers the new tab too. The policy allows that one address
-(`frame-src https://matan0810.github.io/privacy.html`). On a site under `matan0810.github.io` the
-window also gives the page the site's colours and sends its outside links to a new tab; from another
-address the browser does not allow either. The working example is `src/ui/PrivacyLink.tsx` in
-`matan0810/douze`.
+**The privacy page is a plain, direct link** (the owner, 2026-12-26): the page's full address in an `<a>`,
+never a window or a frame of the site over it. Google's review of the sign-in needs an address that opens the page
+itself, and a site that later gets a privacy page of its own changes the address and nothing else. The link is in
+the footer, once on a page: on _About_ it is a row there, and the footer leaves it out. The Content Security
+Policy needs no `frame-src` for it.
 
 **Admins**, where a site has any beyond its groups' own roles: the account codes in the
 repository's Actions variable `ADMIN_USERS` (not a secret: a code opens nothing), checked by
@@ -408,7 +410,11 @@ Like WhatsApp or Discord:
   device and kept as a day's sum, 400 days. No identifier and no session goes with it; a browser that
   asks not to be followed, and the admin, are not counted. A project adds only what answers a
   question the owner has.
-- Both are read on the admin's page (below), and the privacy page names both.
+- **Failures of the server** (`worker/src/failures.ts`): the address as the code writes it
+  (`/admin/errors/:id`) and the error's class, counted, for 90 days after the last one. Never an id, a query, a
+  message or who met it.
+- Requests refused for passing a limit: a day's sum, 30 days.
+- All but the last are read on the admin's page (below), and the privacy page names errors and use.
 
 ### The admin's page: one for every site with a server (the owner, 2026-12-25)
 

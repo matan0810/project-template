@@ -77,6 +77,7 @@ export async function startServer() {
       env.ALLOWED_ORIGINS = new URL(url).origin;
     },
     count: (query) => Number(env.DB.raw.prepare(query).get().n),
+    run: (query) => env.DB.raw.exec(query),
     /** Waits until a count in the database is `n`: the site tells the server in its own time. */
     async until(query, n) {
       const end = Date.now() + 10_000;

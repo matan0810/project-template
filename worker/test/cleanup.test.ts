@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FAILURE_KEEP_DAYS, REFUSAL_KEEP_DAYS } from '../../shared/admin';
 import { ERROR_KEEP_DAYS } from '../../shared/errorReport';
 import { USE_KEEP_DAYS, dayOfUse } from '../../shared/usage';
 import { cleanUp, IDLE_ACCOUNT_MS } from '../src/cleanup';
@@ -35,6 +36,18 @@ describe('the scheduled clean-up', () => {
       run("INSERT INTO uses VALUES (?, 'visit', 1)", dayOfUse(NOW - days * DAY));
     await cleanUp(env, NOW);
     expect(ids('SELECT day FROM uses')).toEqual([dayOfUse(NOW - USE_KEEP_DAYS * DAY)]);
+  });
+
+  it("deletes the server's failures and a day's refusals once their time is up", async () => {
+    const add = (path: string, last: number) =>
+      run('INSERT INTO server_errors VALUES (?, ?, 1, 0, ?)', path, 'TypeError', last);
+    add('GET /old', NOW - FAILURE_KEEP_DAYS * DAY - 1);
+    add('GET /me', NOW - FAILURE_KEEP_DAYS * DAY + 1);
+    for (const days of [REFUSAL_KEEP_DAYS + 1, REFUSAL_KEEP_DAYS])
+      run('INSERT INTO refusals VALUES (?, 1)', dayOfUse(NOW - days * DAY));
+    await cleanUp(env, NOW);
+    expect(ids('SELECT path FROM server_errors')).toEqual(['GET /me']);
+    expect(ids('SELECT day FROM refusals')).toEqual([dayOfUse(NOW - REFUSAL_KEEP_DAYS * DAY)]);
   });
 
   it('deletes rate-limit counters once their window is over', async () => {
