@@ -184,8 +184,17 @@ Rules:
   detail about them. The place waits for its person, who chooses it when they come in with the invitation.
 - The interface asks for a _nickname_ (כינוי), never a "name", so that nobody is led to write their full
   name.
-- Someone who left or was taken out keeps their nickname and entries in the group's history, also when they
-  delete their account later. The page of privacy says so, and how to ask for removal.
+- Someone who goes is in one of two states (the owner, 2026-12-26), and a project says in its `DESIGN.md`
+  which act leads to which:
+  - **Left by their own choice, and in sight still:** the nickname and entries stay in the group's history for as
+    long as the group does, also when they delete their account later.
+  - **Taken out and hidden** (a soft delete): always with `removed_at` in the row, and deleted for good by
+    `cleanup.ts` once the project's time is up. Bringing them back clears it.
+- The site's admin can delete either of them for good at once, for a request that comes by email, and also
+  someone who never signed in: found by the group's name and the nickname, both in full, with no list of groups and
+  none of what anyone wrote. A place in past games and a line in the log stay, without the name. The working
+  example is `worker/src/people.ts` in `matan0810/family-bingo`.
+- The page of privacy says what stays, for how long, and how to ask for removal.
 
 The working example, tests included, is `worker/src/{groups,idle,account}.ts` in `matan0810/douze`.
 

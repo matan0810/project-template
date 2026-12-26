@@ -28,6 +28,8 @@ All changes a user or the owner would notice are recorded here. The format follo
 - The standard for groups: every admin can share the invitation, add someone by a nickname and take a
   player out; a name is claimed by one person only. A group is not handed over: it passes on by itself
   when its owner's account is deleted for being idle.
+- What is hidden has an end: someone taken out of a group is deleted for good after the project's own
+  time, and the site's admin can delete one person at once, on request.
 - An account is deleted after 8 years without use, not 24 months, never an admin's, and the settings say so.
 - A project that departs from the standard records it, with who decided and when, in its `CLAUDE.md`,
   section 13.
