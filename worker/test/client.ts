@@ -2,7 +2,7 @@ import { beforeEach, vi } from 'vitest';
 import { accountCode } from '../../shared/account';
 import { hmac } from '../../shared/hash';
 import { handle } from '../src/app';
-import { localEnv } from './local';
+import { deployedLimiters, localEnv } from './local';
 import { testDatabase } from './sqlite';
 
 /** The Worker as the tests call it: a fresh database for every test, quiet logs. */
@@ -13,7 +13,7 @@ beforeEach(() => {
   delete env.ADMIN_USERS;
   delete env.VERSION;
   delete env.DEPLOYED_AT;
-  env.READ_LIMITER = { limit: async () => ({ success: true }) };
+  Object.assign(env, deployedLimiters());
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });

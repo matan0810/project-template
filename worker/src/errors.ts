@@ -3,7 +3,6 @@ import {
   ERROR_BODY_MAX,
   ERROR_BROWSERS_MAX,
   ERRORS_PER_DAY,
-  ERRORS_PER_HOUR,
   parseErrorReport,
   type AdminError,
 } from '../../shared/errorReport';
@@ -12,7 +11,7 @@ import { logged } from './adminLog';
 import { adminOf } from './admins';
 import type { Env } from './env';
 import { HttpError, json, readJson } from './http';
-import { address, hit } from './rate';
+import { address, capped, limited } from './rate';
 import { first, int, rowId, rows, text, type Row } from './sql';
 
 /**
@@ -21,8 +20,8 @@ import { first, int, rowId, rows, text, type Row } from './sql';
  */
 export async function createError(request: Request, env: Env): Promise<Response> {
   const now = Date.now();
-  await hit(env, 'error', address(request), ERRORS_PER_HOUR, 60 * 60, now);
-  await hit(env, 'errors', 'everyone', ERRORS_PER_DAY, 24 * 60 * 60, now);
+  await limited(env, 'ERROR_LIMITER', address(request));
+  await capped(env, 'errors', ERRORS_PER_DAY, 24 * 60 * 60, now);
   const error = parseErrorReport(await readJson(request, ERROR_BODY_MAX));
   if (!error) throw new HttpError(400, 'Not an error');
   await env.DB.prepare(

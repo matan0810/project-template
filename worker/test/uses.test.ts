@@ -36,8 +36,8 @@ describe('counting use', () => {
     await send(['visit'], '203.0.113.7');
     const rows = env.DB.raw.prepare('SELECT event, devices FROM uses').all();
     expect(JSON.stringify(rows)).toBe('[{"event":"visit","devices":1}]');
-    const counters = env.DB.raw.prepare('SELECT * FROM counters').all();
-    expect(JSON.stringify(counters)).not.toContain('203.0');
+    const counters = env.DB.raw.prepare('SELECT key, count FROM counters').all();
+    expect(counters.map((row) => ({ ...row }))).toEqual([{ key: 'uses', count: 1 }]);
   });
 
   it('refuses anything that is not a use, and a flood', async () => {

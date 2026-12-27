@@ -27,8 +27,13 @@ All changes a user or the owner would notice are recorded here. The format follo
   what admins did, and stopping sign-in when something goes wrong.
 - A privacy page in Hebrew and English, in the wording approved for Pastpaper.
 
+- Every stored picture is held to what its name says, by its content, and every SVG to having nothing active.
+- What was typed and not sent yet waits in its tab, through a session that ended or a refresh.
+
 ### Changed
 
+- Limits by address are Cloudflare's own rate limiters: they count in memory for a minute, and the database no
+  longer keeps a hash of any address. A test holds the deployed limits to those in the code.
 - The language is chosen in the settings, and no longer in the header.
 - The standard for groups: every admin can share the invitation, add someone by a nickname and take a
   player out; a name is claimed by one person only. A group is not handed over: it passes on by itself
@@ -56,6 +61,8 @@ All changes a user or the owner would notice are recorded here. The format follo
 
 ### Fixed
 
+- A screen whose code did not load, because the network dropped, opens on the next try without a refresh.
+- The site can read how long a refusal for too many requests lasts.
 - The privacy page was wider than the screen on a phone 320 pixels wide.
 - Everything saved on the device starts with the repository's name. The language was saved as
   `app:language`, which two sites made from the template would have shared.

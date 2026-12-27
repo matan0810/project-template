@@ -21,5 +21,7 @@ export const SAVED = {
   errorsSent: saved('errorsSent'),
   /** What this device already counted today, so each is counted once. */
   counted: saved('counted'),
+  /** What was typed and not sent yet, form by form: in this tab alone (src/server/draft.ts). */
+  draft: saved('draft'),
   // server:end
 };

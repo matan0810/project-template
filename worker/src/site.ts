@@ -4,7 +4,7 @@ import { logged } from './adminLog';
 import { adminOf } from './admins';
 import type { Env } from './env';
 import { HttpError, json, readJson } from './http';
-import { address } from './rate';
+import { address, limited } from './rate';
 import { first, int, text } from './sql';
 
 // What an admin sets for the whole site (SERVER.md, "The admin's page"): a message to everyone,
@@ -33,8 +33,7 @@ export const isPaused = async (env: Env): Promise<boolean> =>
  * Cloudflare's own counter, which writes nothing in the database.
  */
 export async function readSite(request: Request, env: Env): Promise<Response> {
-  if (!(await env.READ_LIMITER.limit({ key: address(request) })).success)
-    throw new HttpError(429, 'Too many requests', { 'Retry-After': '60' });
+  await limited(env, 'READ_LIMITER', address(request));
   const now = await messageNow(env);
   return json({ message: now && { he: now.he, en: now.en } });
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cleanLine, LOG_KEEP_DAYS, LOG_KEEP_LINES, parseAdminOverview } from '../../shared/admin';
+import { PER_MINUTE } from '../../shared/limits';
 import { cleanUp } from '../src/cleanup';
 import entry from '../src/index';
 import { account, admin, call, env } from './client';
@@ -52,8 +53,9 @@ describe('the message to everyone', () => {
     expect(cleanLine('  a \n b\u202e ')).toBe('a b');
   });
 
-  it('is asked for sixty times a minute and no more', async () => {
-    env.READ_LIMITER = { limit: async ({ key }) => ({ success: key !== '10.0.0.1' }) };
+  it(`is asked for ${PER_MINUTE.READ_LIMITER} times a minute and no more`, async () => {
+    for (let i = 0; i < PER_MINUTE.READ_LIMITER; i++)
+      expect((await call('GET', '/site')).status).toBe(200);
     expect((await call('GET', '/site')).status).toBe(429);
     expect((await call('GET', '/site', { from: '10.0.0.2' })).status).toBe(200);
     expect(count('counters')).toBe(0);

@@ -4,7 +4,7 @@ import { sha256 } from '../../shared/hash';
 import type { Env } from './env';
 import { HttpError, json, readJson } from './http';
 import { hasPepper, keyed } from './pepper';
-import { address, hit } from './rate';
+import { address, limited } from './rate';
 import { base64url, seal, unseal } from './seal';
 import { first } from './sql';
 
@@ -63,7 +63,7 @@ async function openingOf(request: Request) {
  * were, for the browser that began the sign-in alone: a code sent to someone else is refused.
  */
 export async function startSession(request: Request, env: Env): Promise<Response> {
-  await hit(env, 'session', address(request), 60, 60 * 60);
+  await limited(env, 'SIGN_IN_LIMITER', address(request), 'session');
   const { code: given, secret } = await openingOf(request);
   const [code = '', sealed = ''] = given.split('.');
   const now = Date.now();

@@ -33,7 +33,7 @@ documents a project keeps. Everything works on the first push.
    - **No server** (no accounts, nothing shared between people): `npm run no-server` takes out
      the Worker, the sign-in, the privacy page and their tests, once and for good.
    - **A server:** the same name goes in `worker/wrangler.jsonc` (a test checks that they agree),
-     and `READ_LIMITER` there gets a `namespace_id` no other site of the owner's has.
+     and each of the `ratelimits` there gets a `namespace_id` no other site of the owner's has.
      `api` in `package.json` stays empty until the server is first deployed ("Turning the server
      on", below); until then the site shows nothing of accounts.
 

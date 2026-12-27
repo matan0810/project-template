@@ -1,11 +1,15 @@
+import type { Limiter } from '../../shared/limits';
 import type { Sql } from './sql';
 
+/** One of Cloudflare's rate limiters (`shared/limits.ts`): it counts in memory, and stores nothing. */
+export interface RateLimiter {
+  limit(options: { key: string }): Promise<{ success: boolean }>;
+}
+
 /** What Cloudflare hands the Worker: the variables and bindings of `wrangler.jsonc`. */
-export interface Env {
+export interface Env extends Record<Limiter, RateLimiter> {
   /** The origins allowed to call the API from a browser, comma separated. */
   ALLOWED_ORIGINS: string;
-  /** Cloudflare's counter of reads from one address (`wrangler.jsonc`); it keeps nothing of ours. */
-  READ_LIMITER: { limit(options: { key: string }): Promise<{ success: boolean }> };
   /** The site's version and the time in milliseconds, as the deploy hands them. */
   VERSION?: string;
   DEPLOYED_AT?: string;

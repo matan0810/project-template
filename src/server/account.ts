@@ -4,6 +4,7 @@ import { sha256 } from '../../shared/hash';
 import { readSaved, writeSaved } from '../hooks/storage';
 import { SAVED } from '../saved';
 import { API_ORIGIN, callApi } from './api';
+import { forgetDrafts } from './draft';
 import { parseAccount, readAccount, saveAccount } from './session';
 
 // Signing in and out (SERVER.md, part 2, "Sign-in"): the site's half of the flow.
@@ -83,6 +84,7 @@ export async function refreshAccount(): Promise<void> {
 export async function signOut(): Promise<void> {
   await callAsAccount('DELETE', '/auth/session');
   saveAccount(undefined);
+  forgetDrafts();
 }
 
 /**

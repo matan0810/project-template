@@ -21,7 +21,7 @@ export const IDLE_ACCOUNT_MS = IDLE_YEARS * 365.25 * DAY_MS;
 /**
  * Deletes everything whose time is up, on the Worker's schedule (`wrangler.jsonc`, every ten
  * minutes), so nothing waits on a request to go and nobody has to remember it: errors, the
- * server's failures, a day's use and refusals, a message to everyone, the admins' log, rate-limit counters (the keyed hash of an address) once their window ends,
+ * server's failures, a day's use and refusals, a message to everyone, the admins' log, the sums behind the daily limits once their window ends,
  * expired sessions, unfinished sign-ins, unused sign-in codes and idle
  * accounts, except an admin's.
  */

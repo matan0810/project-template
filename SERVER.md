@@ -249,12 +249,12 @@ script of Google's ever runs on a site, so the Content Security Policy stays clo
   when it was last used. No name, no email, no picture. A name people see in a site (a member
   of a group) is one they typed there, the site's own data.
 - **Every hash of something about a person** goes through the same keyed HMAC: session tokens,
-  states, one-time codes, the internet address in a rate-limit counter. A bare SHA-256 of an
+  states, one-time codes, the internet address handed to a rate limiter. A bare SHA-256 of an
   address or of Google's id could be reversed by trying them all.
 - **The pepper** is the Worker secret `ACCOUNT_PEPPER`, made by the deploy the first time
   (48 random bytes) and never replaced: a new one would make every account unreachable. It
   lives only in Cloudflare. Without it (shorter than 32 characters), the Worker refuses to
-  sign anyone in or to count an address, rather than hash weakly.
+  sign anyone in, rather than hash weakly.
 - **Sessions** last a year from sign-in; signing out deletes one at once. Every signed-in call
   marks the account as used.
 - **The account's code** (the first 12 hex characters of its id, as `xxxx-xxxx-xxxx`) is how a
@@ -262,8 +262,8 @@ script of Google's ever runs on a site, so the Content Security Policy stays clo
 
 **Deletion on time.** The Worker's schedule (`triggers.crons` in `wrangler.jsonc`, every ten
 minutes) deletes what has had its time, so nothing waits for a request or a person: expired
-sessions, sign-ins under way after ten minutes, one-time codes after two, rate-limit counters
-when their window ends, and an account unused for 8 years with all it has (the owner,
+sessions, sign-ins under way after ten minutes, one-time codes after two, the daily limits' sums
+when their day ends, and an account unused for 8 years with all it has (the owner,
 2026-12-26). The account's settings say so in a line of their own; nobody is warned, since no email is kept. Only the
 accounts `ADMIN_USERS` names are never deleted that way. A site's `DESIGN.md` says what else goes with an
 account; what happens to its groups is under "Roles".
@@ -377,8 +377,14 @@ Like WhatsApp or Discord:
 - Every id and country is checked against a closed list, and every length and number is capped.
 - Errors say what was wrong in general terms: no stack, no data, no hint that a secret was
   close.
-- Rate limits, counted in the database or in a Durable Object, answer with `429` and a
-  `Retry-After` header.
+- Rate limits answer with `429` and a `Retry-After` header, which CORS exposes to the site.
+- A limit by address or by account is Cloudflare's own rate limiter (`ratelimits` in `wrangler.jsonc`, the
+  owner, 2026-12-27): it counts in memory for a minute, by a keyed hash, and stores nothing, so the database
+  gathers no trace of addresses and a flood cannot use up its writes. The numbers are in `shared/limits.ts`, and a
+  test holds the deployed ones to them. What anyone may send and is written down also has a daily limit for
+  everyone together, a plain sum in the database.
+- A save made on something that changed meanwhile is refused with `409`: the request says what it was made on
+  (`from`), and the site shows what is there now and keeps what was typed, to be saved over it knowingly.
 
 ### Limits (defaults; a project may lower them, and raises one only with a reason)
 
@@ -388,10 +394,10 @@ Like WhatsApp or Discord:
 | Names (member, group)                     | 1 to 40 characters, cleaned of control and direction marks |
 | Members in a group                        | 40                                                         |
 | Groups one account owns                   | 10                                                         |
-| Sign-ins started from one address         | 30 an hour                                                 |
+| Sign-ins started from one address         | 10 a minute                                                |
 | Groups in all                             | 2,000, with the warnings of part 1                         |
 | Writes from one account                   | 60 a minute                                                |
-| Joins and failed secrets from one address | 10 an hour, then a pause of an hour                        |
+| Joins and failed secrets from one address | 10 a minute (a secret is 256 random bits)                  |
 | Live room connections                     | 50 per group                                               |
 | Each log                                  | 1,000 entries (the group's: per group), or 1 year          |
 

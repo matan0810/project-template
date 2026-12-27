@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PER_MINUTE } from '../../shared/limits';
 import { parseAdminOverview } from '../../shared/admin';
 import { admin, call, env } from './client';
 
@@ -38,7 +39,8 @@ describe("a failure of the server's own", () => {
 
 it('a request refused for passing a limit is counted, by the day alone', async () => {
   const token = 'x'.repeat(43);
-  for (let i = 0; i < 62; i++) await call('POST', '/auth/session', { body: {}, token });
+  for (let i = 0; i < PER_MINUTE.SIGN_IN_LIMITER + 2; i++)
+    await call('POST', '/auth/session', { body: {}, token });
   const rows = env.DB.raw.prepare('SELECT * FROM refusals').all();
   expect(rows.map((row) => ({ ...row }))).toEqual([
     { day: new Date().toISOString().slice(0, 10), count: 2 },

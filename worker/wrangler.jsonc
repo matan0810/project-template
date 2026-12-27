@@ -12,10 +12,15 @@
     "enabled": true,
     "logs": { "invocation_logs": false },
   },
-  // Sixty reads a minute of what everyone is told (src/site.ts), from one address. The number
-  // is the site's own: two Workers of one Cloudflare account with the same one would share the count.
+  // Cloudflare's own rate limiters: requests a minute, from one address or account (what each is
+  // for: shared/limits.ts, which a test holds this list to). The numbers are the site's own: two
+  // Workers of one Cloudflare account with the same number would share the count.
   "ratelimits": [
     { "name": "READ_LIMITER", "namespace_id": "6001", "simple": { "limit": 60, "period": 60 } },
+    { "name": "SIGN_IN_LIMITER", "namespace_id": "6002", "simple": { "limit": 10, "period": 60 } },
+    { "name": "ERROR_LIMITER", "namespace_id": "6003", "simple": { "limit": 10, "period": 60 } },
+    { "name": "USE_LIMITER", "namespace_id": "6004", "simple": { "limit": 60, "period": 60 } },
+    { "name": "WRITE_LIMITER", "namespace_id": "6005", "simple": { "limit": 60, "period": 60 } },
   ],
   // Every ten minutes the Worker deletes what has had its time (src/cleanup.ts).
   "triggers": { "crons": ["*/10 * * * *"] },

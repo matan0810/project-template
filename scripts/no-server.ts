@@ -19,6 +19,7 @@ export const SERVER_ONLY = [
   'src/i18n/privacy.test.ts',
   'tests/e2e/server.mjs',
   'tests/e2e/steps/account.mjs',
+  'tests/e2e/steps/dropped.mjs',
   'tests/e2e/steps/shipped.mjs',
   'scripts/ensure-d1.ts',
   'scripts/watch.ts',

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { LIMITER_SECONDS, PER_MINUTE } from '../../shared/limits';
 import { accountCode, SIGN_IN_CODE } from '../../shared/account';
 import { hmac, sha256 } from '../../shared/hash';
 import { CODE_MS } from '../src/session';
@@ -131,8 +132,14 @@ describe('signing in with Google', () => {
 
   it('refuses too many tries from one address', async () => {
     const code = `${'x'.repeat(43)}.${'y'.repeat(30)}`;
-    for (let i = 0; i < 60; i++) await trade(code);
-    expect((await trade(code)).status).toBe(429);
+    for (let i = 0; i < PER_MINUTE.SIGN_IN_LIMITER; i++) await trade(code);
+    const refused = await trade(code);
+    expect(refused.status).toBe(429);
+    expect(refused.headers.get('Retry-After')).toBe(String(LIMITER_SECONDS));
+    // Starting a sign-in is counted apart, and another address has a count of its own.
+    expect((await call('GET', '/auth/google?back=/')).status).toBe(302);
+    const body = { code, secret: SECRET };
+    expect((await call('POST', '/auth/session', { body, from: '10.0.0.9' })).status).toBe(401);
   });
 
   it('gives the same account to the same Google id, and another to another', async () => {

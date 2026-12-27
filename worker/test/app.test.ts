@@ -23,6 +23,7 @@ describe('the server', () => {
     expect(mine.headers.get('Access-Control-Allow-Origin')).toBe('https://matan0810.github.io');
     expect(mine.headers.get('Access-Control-Allow-Headers')).toContain('Authorization');
     expect(mine.headers.get('Access-Control-Allow-Methods')).toContain('DELETE');
+    expect(mine.headers.get('Access-Control-Expose-Headers')).toBe('Retry-After');
     const other = await call('OPTIONS', '/me', { origin: 'https://evil.example' });
     expect(other.headers.get('Access-Control-Allow-Origin')).toBeNull();
   });

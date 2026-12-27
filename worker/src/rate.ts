@@ -1,7 +1,8 @@
+import { LIMITER_SECONDS, type Limiter } from '../../shared/limits';
 import { dayOfUse } from '../../shared/usage';
 import type { Env } from './env';
-import { HttpError } from './http';
-import { keyed } from './pepper';
+import { HttpError, kindOf } from './http';
+import { hasPepper, keyed } from './pepper';
 import { first, int, type Sql } from './sql';
 
 /** One more refusal today, for the daily check (scripts/usage.ts): a sum, with nothing of who. */
@@ -19,20 +20,53 @@ async function countRefusal(sql: Sql, now: number): Promise<void> {
   }
 }
 
+async function tooMany(env: Env, seconds: number, now: number): Promise<HttpError> {
+  await countRefusal(env.DB, now);
+  return new HttpError(429, 'Too many requests', { 'Retry-After': String(Math.max(1, seconds)) });
+}
+
+/** How long to wait for Cloudflare's rate limiter before letting a request through. */
+const LIMITER_WAIT_MS = 1000;
+
 /**
- * Counts an attempt against a limit in a time window, in the database, and refuses with 429
- * past it. A counter's key never holds an address in clear: only its keyed hash, and the
- * Worker's schedule deletes it once its window is over.
+ * Refuses with 429 past the limit of one of Cloudflare's rate limiters (`shared/limits.ts`). It
+ * is handed a keyed hash alone, keeps it in memory for the minute, and stores nothing. A limiter
+ * that fails or is slow lets the request through: it guards the site, and must not close it.
  */
-export async function hit(
+export async function limited(
+  env: Env,
+  limiter: Limiter,
+  who: string,
+  what: string = limiter,
+): Promise<void> {
+  // Without its key the Worker hashes nothing, and signs nobody in either.
+  if (!hasPepper(env)) return;
+  const key = await keyed(env, `${what}:${who}`);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), LIMITER_WAIT_MS);
+  });
+  const outcome = await Promise.race([env[limiter].limit({ key }), late])
+    .catch((error: unknown) => {
+      console.error('limiter', limiter, kindOf(error));
+      return null;
+    })
+    .finally(() => clearTimeout(timer));
+  if (outcome?.success === false) throw await tooMany(env, LIMITER_SECONDS, Date.now());
+}
+
+/**
+ * At most `limit` of something from everyone together in a window, counted in the database: a sum
+ * with nothing of who. For what is open to anyone and written down, so that however many addresses
+ * a flood comes from, it cannot use up the free plan's day.
+ */
+export async function capped(
   env: Env,
   what: string,
-  who: string,
   limit: number,
   windowSeconds: number,
-  now: number = Date.now(),
+  now: number,
 ): Promise<void> {
-  const key = `${what}:${await keyed(env, who)}`;
   const until = now + windowSeconds * 1000;
   const row = await first(
     env.DB.prepare(
@@ -41,13 +75,10 @@ export async function hit(
            count = CASE WHEN counters.until > ?3 THEN counters.count + 1 ELSE 1 END,
            until = CASE WHEN counters.until > ?3 THEN counters.until ELSE ?2 END
          RETURNING count, until`,
-    ).bind(key, until, now),
+    ).bind(what, until, now),
   );
-  if (row && int(row, 'count') > limit) {
-    await countRefusal(env.DB, now);
-    const retry = Math.max(1, Math.ceil((int(row, 'until') - now) / 1000));
-    throw new HttpError(429, 'Too many requests', { 'Retry-After': String(retry) });
-  }
+  if (row && int(row, 'count') > limit)
+    throw await tooMany(env, Math.ceil((int(row, 'until') - now) / 1000), now);
 }
 
 /** The caller's internet address, as Cloudflare reports it; tests and local runs have none. */

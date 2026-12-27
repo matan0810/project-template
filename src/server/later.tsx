@@ -1,5 +1,5 @@
-import { lazy } from 'react';
+import { later } from './loadAgain';
 
 // The screens few people open, each downloaded when it is.
-export const Privacy = lazy(() => import('./Privacy'));
-export const Admin = lazy(() => import('./admin/Admin'));
+export const Privacy = later(() => import('./Privacy'));
+export const Admin = later(() => import('./admin/Admin'));

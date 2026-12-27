@@ -13,12 +13,13 @@ import * as crash from './steps/crash.mjs';
 import * as screens from './steps/screens.mjs';
 // server:start
 import * as account from './steps/account.mjs';
+import * as dropped from './steps/dropped.mjs';
 import * as shipped from './steps/shipped.mjs';
 // server:end
 
 const steps = [basics, crash, screens];
 // server:start
-steps.push(account, shipped);
+steps.push(account, dropped, shipped);
 // server:end
 const site = await start();
 const step = (name) => console.log(`ok  ${name}`);

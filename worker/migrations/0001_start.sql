@@ -1,5 +1,5 @@
--- The tables every server starts with: accounts and their sessions, the counters behind the
--- rate limits, and what the admin's page shows. Nothing names a person: an account is a keyed
+-- The tables every server starts with: accounts and their sessions, the sums behind the
+-- daily limits, and what the admin's page shows. Nothing names a person: an account is a keyed
 -- hash of Google's id, and every token is kept as its keyed hash (SERVER.md, "Sign-in").
 -- Append-only: once deployed, a change is a new file.
 
@@ -44,7 +44,7 @@ CREATE TABLE sign_in_codes (
 CREATE INDEX sign_in_codes_user ON sign_in_codes (user);
 
 CREATE TABLE counters (
-  -- What is counted and the keyed hash of whose: never an address in clear.
+  -- What is counted, of everyone together: never whose.
   key TEXT PRIMARY KEY,
   until INTEGER NOT NULL,
   count INTEGER NOT NULL

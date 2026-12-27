@@ -8,9 +8,12 @@ import {
 } from '../../../shared/admin';
 import { Choice } from '../../components/Choice';
 import { useI18n } from '../../i18n/context';
+import { useDraft } from '../draft';
 import { useMoment } from './useMoment';
 import type { Run } from './useOverview';
 import styles from './Admin.module.css';
+
+const EMPTY = { he: '', en: '' };
 
 interface Props {
   now: AdminOverview['message'];
@@ -22,16 +25,14 @@ interface Props {
 export function MessageForm({ now, busy, run }: Props) {
   const { t } = useI18n();
   const moment = useMoment();
-  const [he, setHe] = useState('');
-  const [en, setEn] = useState('');
+  const [{ he, en }, set, clear] = useDraft('message', EMPTY);
   const [days, setDays] = useState<MessageDays>(1);
   const publish = async () => {
     const message = { he: cleanLine(he), en: cleanLine(en) || null, days };
     if (!(await run('POST', '/admin/message', message))) return;
-    setHe('');
-    setEn('');
+    clear();
   };
-  const line = (label: string, lang: 'he' | 'en', value: string, set: (v: string) => void) => (
+  const line = (label: string, lang: 'he' | 'en', value: string) => (
     <label className={styles.field}>
       {label}
       <input
@@ -39,7 +40,7 @@ export function MessageForm({ now, busy, run }: Props) {
         dir={lang === 'he' ? 'rtl' : 'ltr'}
         value={value}
         maxLength={MESSAGE_MAX}
-        onChange={(e) => set(e.target.value)}
+        onChange={(e) => set(lang, e.target.value)}
       />
     </label>
   );
@@ -69,8 +70,8 @@ export function MessageForm({ now, busy, run }: Props) {
       ) : (
         <>
           <p>{t.admin.messageHint}</p>
-          {line(t.admin.inHebrew, 'he', he, setHe)}
-          {line(t.admin.inEnglish, 'en', en, setEn)}
+          {line(t.admin.inHebrew, 'he', he)}
+          {line(t.admin.inEnglish, 'en', en)}
           <div className={styles.field}>
             {t.admin.stays}
             <Choice

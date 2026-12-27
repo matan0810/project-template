@@ -2,7 +2,7 @@ import { displayName, SIGN_IN_BACK as BACK, SIGN_IN_SECRET } from '../../shared/
 import type { Env } from './env';
 import { isAdmin } from './admins';
 import { hasPepper, keyed } from './pepper';
-import { address, hit } from './rate';
+import { address, limited } from './rate';
 import { base64url, fromBase64url } from './seal';
 import { giveCode, randomToken } from './session';
 import { isPaused } from './site';
@@ -58,7 +58,7 @@ export async function startSignIn(request: Request, env: Env): Promise<Response>
     return redirect(toSite(env, '/signed-in', { error: 'unavailable', back }));
   if (!SIGN_IN_SECRET.test(device))
     return redirect(toSite(env, '/signed-in', { error: 'expired', back }));
-  await hit(env, 'sign-in', address(request), 30, 60 * 60);
+  await limited(env, 'SIGN_IN_LIMITER', address(request), 'start');
   const state = randomToken();
   const verifier = randomToken();
   await env.DB.prepare(
