@@ -9,7 +9,7 @@ import { RichText } from './RichText';
  */
 export default function Privacy() {
   const { t, language } = useI18n();
-  const { summary, sections, updated } = PRIVACY[language];
+  const { summary, sections } = PRIVACY[language];
   return (
     <article className={styles.page}>
       <h1>{t.privacy}</h1>
@@ -59,7 +59,6 @@ export default function Privacy() {
           )}
         </section>
       ))}
-      <p className={styles.updated}>{updated}</p>
     </article>
   );
 }

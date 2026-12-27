@@ -15,7 +15,6 @@ export interface PrivacyPage {
     table?: { head: string[]; rows: string[][] };
     list?: string[];
   }[];
-  updated: string;
 }
 
 const CONTACT = `\`${SUPPORT}\``;
@@ -92,7 +91,6 @@ const he: PrivacyPage = {
       text: 'אנו נוקטים אמצעי אבטחה מקובלים (HTTPS, מדיניות אבטחת תוכן, גיבוב מזהים ואסימונים עם מפתח סודי וצמצום מידע למינימום), אך אף מערכת מקוונת אינה חסינה לחלוטין. השירות ניתן בחינם וכפי שהוא (As-Is). האתר כפוף לדיני מדינת ישראל ועשוי לעדכן מדיניות זו מעת לעת.',
     },
   ],
-  updated: 'עודכן לאחרונה: 23 בדצמבר 2026',
 };
 
 const en: PrivacyPage = {
@@ -167,7 +165,6 @@ const en: PrivacyPage = {
       text: 'We use accepted security measures (HTTPS, a content security policy, identifiers and tokens hashed with a secret key, and as little information as possible), but no online system is completely immune. The service is free and provided as is. The site is subject to the laws of the State of Israel, and this policy may be updated from time to time.',
     },
   ],
-  updated: 'Last updated: 23 December 2026',
 };
 
 export const PRIVACY: Record<Language, PrivacyPage> = { he, en };

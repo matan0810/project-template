@@ -272,6 +272,9 @@ account; what happens to its groups is under "Roles".
 the settings, and a link to the privacy page (what is kept, for how long, how to delete it) in
 the footer: the shared one below, or a large site's own.
 
+**The privacy page carries no date** (the owner, 2026-12-27): nothing to keep up on every edit; what changed is in
+the git history.
+
 **The privacy page is a plain, direct link** (the owner, 2026-12-26): the page's full address in an `<a>`,
 never a window or a frame of the site over it. Google's review of the sign-in needs an address that opens the page
 itself, and a site that later gets a privacy page of its own changes the address and nothing else. The link is in

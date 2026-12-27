@@ -85,9 +85,3 @@
     font-weight: 700;
   }
 }
-
-.updated {
-  margin-block-start: 24px;
-  color: var(--muted);
-  font-size: 0.85rem;
-}
