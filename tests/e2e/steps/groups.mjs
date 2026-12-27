@@ -115,6 +115,11 @@ export async function run(site) {
   ]) {
     await desk.page.setViewportSize({ width, height: 800 });
     await desk.page.emulateMedia({ colorScheme });
+    // The page follows the device a moment later: colours are measured once it has.
+    await desk.page.waitForFunction(
+      (dark) => document.documentElement.hasAttribute('data-dark') === dark,
+      colorScheme === 'dark',
+    );
     await noOverflow(desk.page, `a group at ${width}px`);
     await accessible(desk.page, `a group, ${colorScheme}`);
   }
