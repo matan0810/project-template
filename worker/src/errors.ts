@@ -78,12 +78,12 @@ export const listErrors = async (env: Env): Promise<AdminError[]> =>
 
 /** DELETE /admin/errors/<id>: an error dealt with; met again, it comes back. */
 export async function deleteError(request: Request, env: Env, id: string): Promise<Response> {
-  const user = await adminOf(request, env);
+  await adminOf(request, env);
   const found = rowId(id);
   if (await first(env.DB.prepare('SELECT id FROM errors WHERE id = ?1').bind(found)))
     await env.DB.batch([
       env.DB.prepare('DELETE FROM errors WHERE id = ?1').bind(found),
-      logged(env, user, 'error-done'),
+      logged(env, 'error-done'),
     ]);
   return readAdmin(request, env);
 }

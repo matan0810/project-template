@@ -20,15 +20,10 @@ export function AdminLog({ lines }: { lines: AdminLogLine[] }) {
       {shown && !lines.length && <p>{t.admin.logEmpty}</p>}
       {shown && lines.length > 0 && (
         <ol className={styles.list} aria-labelledby="log">
-          {lines.map(({ id, at, act, by }) => (
+          {lines.map(({ id, at, act }) => (
             <li key={id}>
               {t.admin.acts[act]}
               <small>{moment(at)}</small>
-              {by && (
-                <small>
-                  {t.accountCode} <bdi dir="ltr">{by}</bdi>
-                </small>
-              )}
             </li>
           ))}
         </ol>

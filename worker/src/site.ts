@@ -49,34 +49,34 @@ const clear = (env: Env, key: 'message' | 'pause') =>
 
 /** POST /admin/message {he, en, days}: one line at the top of the site, for that long. */
 export async function setMessage(request: Request, env: Env): Promise<Response> {
-  const user = await adminOf(request, env);
+  await adminOf(request, env);
   const message = parseNewMessage(await readJson(request, BODY_MAX));
   if (!message) throw new HttpError(400, 'Not a message');
   const { he, en, days } = message;
   await env.DB.batch([
     put(env, 'message', { he, en }, Date.now() + days * DAY_MS),
-    logged(env, user, 'message'),
+    logged(env, 'message'),
   ]);
   return readAdmin(request, env);
 }
 
 /** DELETE /admin/message */
 export async function clearMessage(request: Request, env: Env): Promise<Response> {
-  const user = await adminOf(request, env);
+  await adminOf(request, env);
   if (await messageNow(env))
-    await env.DB.batch([clear(env, 'message'), logged(env, user, 'message-down')]);
+    await env.DB.batch([clear(env, 'message'), logged(env, 'message-down')]);
   return readAdmin(request, env);
 }
 
 /** POST /admin/pause {paused}: stops signing in for all but the admins, or allows it again. */
 export async function setPause(request: Request, env: Env): Promise<Response> {
-  const user = await adminOf(request, env);
+  await adminOf(request, env);
   const asked = parsePause(await readJson(request, BODY_MAX));
   if (!asked) throw new HttpError(400, 'Not a choice');
   if (asked.paused !== (await isPaused(env)))
     await env.DB.batch([
       asked.paused ? put(env, 'pause', true, null) : clear(env, 'pause'),
-      logged(env, user, asked.paused ? 'stop' : 'resume'),
+      logged(env, asked.paused ? 'stop' : 'resume'),
     ]);
   return readAdmin(request, env);
 }

@@ -23,18 +23,18 @@ Every value read back is parsed and checked (`src/hooks/storage.ts`), never cast
 
 For a site with a server (`worker/migrations/`); everything goes on time (`worker/src/cleanup.ts`).
 
-| What                   | Holds                                                                                            | Until                                                    |
-| ---------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
-| Account                | A keyed hash (HMAC-SHA256) of Google's id; when it was made and last used                        | Deleted on request, or 8 years unused (an admin's stays) |
-| Session                | The keyed hash of its token                                                                      | Signing out, or a year                                   |
-| Sign-in under way      | Keyed hashes, the PKCE verifier, the place to come back to, the browser's hashed secret          | 10 minutes; its one-time code, 2                         |
-| Rate-limit counters    | The keyed hash of an internet address                                                            | The end of the window: an hour                           |
-| Errors on devices      | The cleaned message, its place in the code, the screen, version and browser; a count             | 90 days                                                  |
-| Failures of the server | The address as the code writes it, with no id or query, and the error's class; a count           | 90 days from the last                                    |
-| Refusals               | For each day, how many requests passed a limit                                                   | 30 days                                                  |
-| Use                    | For each day and thing counted, how many devices                                                 | 400 days                                                 |
-| Message to everyone    | What an admin wrote for all to read                                                              | The time chosen: up to 30 days                           |
-| Admins' log            | What an admin did to the site, when, and the code of their account; never the words of a message | A year, or 1,000 lines; the code goes with the account   |
+| What                   | Holds                                                                                   | Until                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Account                | A keyed hash (HMAC-SHA256) of Google's id; when it was made and last used               | Deleted on request, or 8 years unused (an admin's stays) |
+| Session                | The keyed hash of its token                                                             | Signing out, or a year                                   |
+| Sign-in under way      | Keyed hashes, the PKCE verifier, the place to come back to, the browser's hashed secret | 10 minutes; its one-time code, 2                         |
+| Rate-limit counters    | The keyed hash of an internet address                                                   | The end of the window: an hour                           |
+| Errors on devices      | The cleaned message, its place in the code, the screen, version and browser; a count    | 90 days                                                  |
+| Failures of the server | The address as the code writes it, with no id or query, and the error's class; a count  | 90 days from the last                                    |
+| Refusals               | For each day, how many requests passed a limit                                          | 30 days                                                  |
+| Use                    | For each day and thing counted, how many devices                                        | 400 days                                                 |
+| Message to everyone    | What an admin wrote for all to read                                                     | The time chosen: up to 30 days                           |
+| Admins' log            | What was done to the site, and when; never by whom, to whom, or a message's words       | A year, or 1,000 lines                                   |
 
 ## Hosts
 

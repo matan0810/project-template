@@ -8,12 +8,9 @@ CREATE TABLE site_state (
   until INTEGER
 ) WITHOUT ROWID;
 
--- What admins did: what, when, and the code of the account that did it, which goes with the
--- account. Never the words of a message, nor anything of anybody else.
+-- What admins did: the act and its time. Never by whom or to whom, nor the words of a message.
 CREATE TABLE admin_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   at INTEGER NOT NULL,
-  by_code TEXT,
   act TEXT NOT NULL
 );
-CREATE INDEX admin_log_by ON admin_log (by_code);

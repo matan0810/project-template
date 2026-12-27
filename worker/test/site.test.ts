@@ -93,14 +93,13 @@ describe('the numbers and the health', () => {
 });
 
 describe("the admins' log", () => {
-  it('says what and by whom, never the words, and forgets the code with the account', async () => {
+  it('says what and when: never the words, nor whose account did it', async () => {
     const token = await admin();
     await call('POST', '/admin/message', { token, body: { ...HELLO, days: 1 } });
-    expect((await overview(token))?.log).toMatchObject([{ act: 'message', by: env.ADMIN_USERS }]);
-    const kept = () => JSON.stringify(env.DB.raw.prepare('SELECT * FROM admin_log').all());
-    expect(kept()).not.toContain(HELLO.he);
-    expect((await call('DELETE', '/me', { token })).status).toBe(204);
-    expect(kept()).toContain('"by_code":null');
+    const line = { id: 1, at: expect.any(Number), act: 'message' };
+    expect((await overview(token))?.log).toEqual([line]);
+    const kept = env.DB.raw.prepare('SELECT * FROM admin_log').all();
+    expect(kept.map((row) => ({ ...row }))).toEqual([line]);
   });
 
   it('is kept for a year, and a thousand lines of it', async () => {

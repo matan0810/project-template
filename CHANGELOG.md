@@ -45,6 +45,8 @@ All changes a user or the owner would notice are recorded here. The format follo
 - The privacy page is a plain, direct link in the footer, and never a window over the site.
 - The privacy rules are now a protocol: list the facts for the owner's review, give no opinion and
   write no wording.
+- The admins' log keeps what was done and when, and no longer whose account did it. The group's log and the
+  site admin's log are two, each with its own rule.
 - What can be pressed looks it and answers, with a mouse and with a finger alike.
 - The site asks in a window of its own and never in the browser's alert; the linter refuses the browser's.
 - What is personal is under the person's circle, in one order in every site.

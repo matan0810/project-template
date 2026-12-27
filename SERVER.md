@@ -393,14 +393,25 @@ Like WhatsApp or Discord:
 | Writes from one account                   | 60 a minute                                                |
 | Joins and failed secrets from one address | 10 an hour, then a pause of an hour                        |
 | Live room connections                     | 50 per group                                               |
-| Audit log                                 | 1,000 entries per group, or 1 year                         |
+| Each log                                  | 1,000 entries (the group's: per group), or 1 year          |
 
-### The audit log (OWASP: logging)
+### Two logs, kept apart (OWASP: logging)
 
-- **What is appended:** joins, names claimed or freed, role changes, invite changes,
-  handovers, deletions and every admin action. Each entry records who, what and when.
-- **What is never recorded:** a secret, a token, or the content of a hidden entry.
-- The owner and admins read it; nobody edits it.
+**The group's log,** for its owner and admins:
+
+- **What is appended:** joins, nicknames claimed or freed, role changes, a new invite link, people added or
+  taken out, a group that passed on, and the settings a project adds. Each entry records who, what and when.
+- Who is a member's id, never a nickname: the site shows the nickname the member has now. Once the member is
+  deleted the line stays with no id and no nickname.
+- The group's log goes with the group.
+
+**The site admin's log,** on the admin's page (the owner, 2026-12-27):
+
+- The act and its time, and nothing else: no nickname, no member's or group's id, no account code, not even of
+  the admin who did it. Someone deleted on request must not go on in the record of the deletion.
+
+In both, a secret, a token, a message's words and the content of a hidden entry are never recorded, and nobody
+edits them.
 
 ### Errors and use
 
@@ -426,20 +437,18 @@ What the site's owner needs to look after it from a phone, in this order. Only a
 
 1. **What the project itself needs** (results to enter, say), if anything.
 2. **The site in numbers:** one small card, not a card for each number: a line for the site (groups,
-   accounts) and a line for what is on now. Totals only, never a name or who is in which group.
+   accounts) and a line for what is on now. Sums of everything together and nothing else: never a name, a
+   list of groups or accounts, nor who is in which group.
 3. **A message to everyone:** one line of up to 120 characters at the top of the site, in Hebrew and,
    if wanted, in English, for a day, 3, 7 or 30. It goes by itself, and can be taken down sooner.
 4. **Health:** the versions of the site and of the server and when each was published, how much of the
    free database is used, and the errors on the server and on visitors' devices, or that there were none.
-5. **The admin's log:** what admins did here, newest first, opened by a button.
+5. **The admin's log:** what was done here and when, newest first, opened by a button (above, "Two logs").
 6. **Dangerous actions,** folded away and marked in red, each with what it does and what goes on as usual:
-   - stopping new groups, and stopping sign-in. Whoever is signed in goes on, and an admin can always
-     sign in;
-   - handing a group that lost its owner to one of its members, by the group's link and that member's
-     account code. The last owner stays as a player.
+   stopping new groups, and stopping sign-in. Whoever is signed in goes on, and an admin can always sign in.
+   A group is never handed over from here: it passes on by itself ("Roles").
 
-Everything done here is written to the log. A site leaves out only what it has nothing for: with no
-groups there is nothing to hand over.
+Everything done here is written to the log. A site leaves out only what it has nothing for.
 
 The template has all of it but what is about groups, which comes with them: `src/server/admin/`,
 `shared/admin.ts`, `worker/src/{admin,site,adminLog}.ts`. A project adds what it needs first on the page, its own

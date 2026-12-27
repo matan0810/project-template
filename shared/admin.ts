@@ -78,15 +78,16 @@ export const parseSite = parsed(
 /** What `POST /admin/pause` takes. */
 export const parsePause = parsed(shape<{ paused: boolean }>({ paused: bool }, {}));
 
-/** What an admin can do to the site, as the log names it. A project adds its own. */
+/**
+ * What an admin can do to the site, as the log names it: the act and its time alone, never a
+ * nickname, a member's id or whose account did it. A project adds its own.
+ */
 export const ADMIN_ACTS = ['message', 'message-down', 'stop', 'resume', 'error-done'] as const;
 export type AdminAct = (typeof ADMIN_ACTS)[number];
 export interface AdminLogLine {
   id: number;
   at: number;
   act: AdminAct;
-  /** The account that did it, by its code; null once that account is deleted. */
-  by: string | null;
 }
 /** The newest lines the page lists. */
 export const ADMIN_LOG_MAX = 50;
@@ -130,13 +131,9 @@ export const parseAdminOverview = parsed(
         ),
         { max: ADMIN_FAILURES_MAX },
       ),
-      log: list(
-        shape<AdminLogLine>(
-          { id: whole, at: whole, act: oneOf(ADMIN_ACTS), by: orNull(str({ max: 20 })) },
-          {},
-        ),
-        { max: ADMIN_LOG_MAX },
-      ),
+      log: list(shape<AdminLogLine>({ id: whole, at: whole, act: oneOf(ADMIN_ACTS) }, {}), {
+        max: ADMIN_LOG_MAX,
+      }),
     },
     {},
   ),
