@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useI18n } from '../../i18n/context';
-import { Ask } from './Ask';
+import { Ask } from '../Ask';
 import type { Run } from './useOverview';
 import styles from './Admin.module.css';
 

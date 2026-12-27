@@ -1,21 +1,11 @@
-.note {
-  color: var(--muted);
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.danger {
-  composes: button from global;
-  border-color: var(--danger);
-  color: var(--danger);
-}
-
-.confirm {
+/* Deleting the account is last, apart from the rest. */
+.end {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 12px;
+  width: 100%;
+  margin-block-start: 12px;
+  padding-block-start: 20px;
+  border-block-start: 1px solid var(--line);
 }

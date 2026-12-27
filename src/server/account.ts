@@ -87,13 +87,14 @@ export async function signOut(): Promise<void> {
   forgetDrafts();
 }
 
-/**
- * Deletes the account with everything it has, on every device. False when the server could not
- * be reached: nothing was deleted.
- */
-export async function deleteAccount(): Promise<boolean> {
+/** How deleting ended: `failed` deleted nothing, and `signed-out` had no session to delete by. */
+export type Deleted = 'done' | 'failed' | 'signed-out';
+
+/** Deletes the account with everything it has, and signs every device out. */
+export async function deleteAccount(): Promise<Deleted> {
   const answer = await callAsAccount('DELETE', '/me');
-  if (answer?.status !== 204) return false;
+  if (answer?.status !== 204) return answer?.status === 401 ? 'signed-out' : 'failed';
   saveAccount(undefined);
-  return true;
+  forgetDrafts();
+  return 'done';
 }

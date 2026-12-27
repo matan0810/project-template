@@ -272,6 +272,23 @@ account; what happens to its groups is under "Roles".
 the settings, and a link to the privacy page (what is kept, for how long, how to delete it) in
 the footer: the shared one below, or a large site's own.
 
+**Deleting an account, the same on every site** (the owner, 2026-12-25). The working example is
+`src/server/DeleteAccount.tsx`:
+
+1. _Delete account_ is the last thing in the account's settings, red, and apart from the rest.
+2. A window says what is deleted, what stays, and that it cannot be undone. Both lists are the site's own and
+   are checked against the code: a change to what `DELETE /me` leaves changes them too. A line of a group's log
+   left with nobody in it is nothing of the person's, and is not mentioned (the owner, 2026-12-27).
+3. Cancel has the focus. The red button stays off until the word is typed (מחיקה, _delete_); spaces around it
+   and capitals do not matter.
+4. It is done at once, in one batch on the server, and every device is signed out. When it did not work nothing
+   is deleted, and the window says so. When the session had already ended (401), it says to sign in again.
+5. Then the site says _The account was deleted_.
+6. The owner of a group others are in deletes the group first ("Roles").
+
+The account's id is a keyed hash of Google's, so whoever deletes and signs in again has the same code, and an
+admin is an admin again: the window promises nothing else.
+
 **The privacy page carries no date** (the owner, 2026-12-27): nothing to keep up on every edit; what changed is in
 the git history.
 

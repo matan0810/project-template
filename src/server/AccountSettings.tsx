@@ -1,38 +1,48 @@
 import { useState } from 'react';
 import { IDLE_YEARS } from '../../shared/account';
 import { useI18n } from '../i18n/context';
-import { deleteAccount, signInHref, signOut } from './account';
-import { useAccount } from './session';
+import { signInHref, signOut } from './account';
 import styles from './AccountSettings.module.css';
+import { DeleteAccount } from './DeleteAccount';
+import { useAccount, type Account } from './session';
+import ui from './ui.module.css';
 
-/** The settings' account section: signing in and out, the account's code, deleting it. */
+/** The settings' account section: signing in and out, the account's code, and last, deleting it. */
 export function AccountSettings() {
-  const { t } = useI18n();
   const account = useAccount();
-  const [asking, setAsking] = useState(false);
-  const [failed, setFailed] = useState(false);
+  // Outside the account's own part, which is gone once the account is.
+  const [deleting, setDeleting] = useState(false);
+  return (
+    <>
+      {account ? <Mine account={account} onDelete={() => setDeleting(true)} /> : <Guest />}
+      {deleting && <DeleteAccount onClose={() => setDeleting(false)} />}
+    </>
+  );
+}
 
-  if (!account)
-    return (
-      <>
-        <p className={styles.note}>{t.signInNote}</p>
-        <a className="button" href={signInHref('/settings')}>
-          {t.signIn}
-        </a>
-      </>
-    );
+function Guest() {
+  const { t } = useI18n();
+  return (
+    <>
+      <p className={ui.muted}>{t.signInNote}</p>
+      <a className="button" href={signInHref('/settings')}>
+        {t.signIn}
+      </a>
+    </>
+  );
+}
 
-  const remove = async () => setFailed(!(await deleteAccount()));
+function Mine({ account, onDelete }: { account: Account; onDelete: () => void }) {
+  const { t } = useI18n();
   return (
     <>
       <p>{t.signedInAs(account.name)}</p>
       {account.code && (
-        <p className={styles.note}>
+        <p className={ui.muted}>
           {t.accountCode} <code dir="ltr">{account.code}</code>
         </p>
       )}
-      <p className={styles.note}>{t.accountIdle(IDLE_YEARS)}</p>
-      <div className={styles.row}>
+      <div className={ui.row}>
         <button type="button" className="button" onClick={() => void signOut()}>
           {t.signOut}
         </button>
@@ -41,26 +51,13 @@ export function AccountSettings() {
             {t.admin.title}
           </a>
         )}
-        {!asking && (
-          <button type="button" className={styles.danger} onClick={() => setAsking(true)}>
-            {t.deleteAccount}
-          </button>
-        )}
       </div>
-      {asking && (
-        <div className={styles.confirm} role="group" aria-label={t.deleteAccount}>
-          <p>{t.deleteAccountAsk}</p>
-          <div className={styles.row}>
-            <button type="button" className={styles.danger} onClick={() => void remove()}>
-              {t.deleteAccountYes}
-            </button>
-            <button type="button" className="button" onClick={() => setAsking(false)}>
-              {t.cancel}
-            </button>
-          </div>
-          {failed && <p role="alert">{t.serverDown}</p>}
-        </div>
-      )}
+      <div className={styles.end}>
+        <p className={ui.muted}>{t.accountIdle(IDLE_YEARS)}</p>
+        <button type="button" className={ui.red} onClick={onDelete}>
+          {t.deleteAccount}
+        </button>
+      </div>
     </>
   );
 }

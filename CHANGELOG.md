@@ -32,6 +32,7 @@ All changes a user or the owner would notice are recorded here. The format follo
 
 ### Changed
 
+- Deleting an account asks for a word to be typed, and says what is deleted, what stays, and then that it is gone.
 - Limits by address are Cloudflare's own rate limiters: they count in memory for a minute, and the database no
   longer keeps a hash of any address. A test holds the deployed limits to those in the code.
 - The language is chosen in the settings, and no longer in the header.
