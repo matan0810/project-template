@@ -37,12 +37,24 @@ describe('the server', () => {
 describe('the admin addresses', () => {
   it.each([
     ['GET', '/admin'],
+    ['POST', '/admin/message', { he: 'שלום', en: null, days: 1 }],
+    ['DELETE', '/admin/message'],
+    ['POST', '/admin/pause', { paused: false }],
     ['DELETE', '/admin/errors/1'],
-  ])('%s %s refuses a guest and an account that is not an admin', async (method, path) => {
-    expect((await call(method, path)).status).toBe(401);
+  ])('%s %s refuses a guest and an account that is not an admin', async (method, path, body?) => {
+    expect((await call(method, path, { body })).status).toBe(401);
     const { token } = await account();
-    expect((await call(method, path, { token })).status).toBe(403);
-    expect([200, 204]).toContain((await call(method, path, { token: await admin() })).status);
+    expect((await call(method, path, { token, body })).status).toBe(403);
+    expect((await call(method, path, { token: await admin(), body })).status).toBe(200);
+  });
+
+  it('are all in the list above', () => {
+    const app = readFileSync('worker/src/app.ts', 'utf8');
+    const mine = readFileSync('worker/test/app.test.ts', 'utf8');
+    const routes = [...app.matchAll(/\['(\w+)', '(\/admin[^']*)'/g)];
+    expect(routes.length).toBeGreaterThan(4);
+    for (const [, method, path] of routes)
+      expect(mine).toContain(`['${method}', '${path?.replace(':id', '1')}'`);
   });
 
   it('tells an account its code, and whether it is an admin', async () => {

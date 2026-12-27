@@ -54,10 +54,14 @@ export function finishSignIn(code: string): Promise<string | undefined> {
 }
 
 /** A call as the account signed in. A session that ended elsewhere signs this device out. */
-export async function callAsAccount(method: string, path: string): Promise<Response | undefined> {
+export async function callAsAccount(
+  method: string,
+  path: string,
+  body?: unknown,
+): Promise<Response | undefined> {
   const account = readAccount();
   if (!account) return undefined;
-  const answer = await callApi(method, path, { token: account.token });
+  const answer = await callApi(method, path, { body, token: account.token });
   if (answer?.status === 401 && readAccount()?.token === account.token) saveAccount(undefined);
   return answer;
 }

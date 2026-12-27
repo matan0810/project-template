@@ -7,11 +7,13 @@ import {
   parseErrorReport,
   type AdminError,
 } from '../../shared/errorReport';
+import { readAdmin } from './admin';
+import { logged } from './adminLog';
 import { adminOf } from './admins';
 import type { Env } from './env';
 import { HttpError, json, readJson } from './http';
 import { address, hit } from './rate';
-import { int, rowId, rows, text, type Row } from './sql';
+import { first, int, rowId, rows, text, type Row } from './sql';
 
 /**
  * POST /errors: an error a visitor's device met. The same error in the same version is one
@@ -76,7 +78,12 @@ export const listErrors = async (env: Env): Promise<AdminError[]> =>
 
 /** DELETE /admin/errors/<id>: an error dealt with; met again, it comes back. */
 export async function deleteError(request: Request, env: Env, id: string): Promise<Response> {
-  await adminOf(request, env);
-  await env.DB.prepare('DELETE FROM errors WHERE id = ?1').bind(rowId(id)).run();
-  return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+  const user = await adminOf(request, env);
+  const found = rowId(id);
+  if (await first(env.DB.prepare('SELECT id FROM errors WHERE id = ?1').bind(found)))
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM errors WHERE id = ?1').bind(found),
+      logged(env, user, 'error-done'),
+    ]);
+  return readAdmin(request, env);
 }

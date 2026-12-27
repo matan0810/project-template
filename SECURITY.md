@@ -10,7 +10,7 @@ sites share one origin and so one storage.
 
 | Name         | What                                                                                          |
 | ------------ | --------------------------------------------------------------------------------------------- |
-| `language`   | The language chosen in the header                                                             |
+| `language`   | The language chosen in the settings                                                           |
 | `theme`      | Light or dark, once chosen; else the device decides                                           |
 | `account`    | Signed in: the session's token, the first name, the account's code and whether it is an admin |
 | `signIn`     | A sign-in under way: a random secret that proves it began in this browser                     |
@@ -23,16 +23,18 @@ Every value read back is parsed and checked (`src/hooks/storage.ts`), never cast
 
 For a site with a server (`worker/migrations/`); everything goes on time (`worker/src/cleanup.ts`).
 
-| What                   | Holds                                                                                   | Until                                                    |
-| ---------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Account                | A keyed hash (HMAC-SHA256) of Google's id; when it was made and last used               | Deleted on request, or 8 years unused (an admin's stays) |
-| Session                | The keyed hash of its token                                                             | Signing out, or a year                                   |
-| Sign-in under way      | Keyed hashes, the PKCE verifier, the place to come back to, the browser's hashed secret | 10 minutes; its one-time code, 2                         |
-| Rate-limit counters    | The keyed hash of an internet address                                                   | The end of the window: an hour                           |
-| Errors on devices      | The cleaned message, its place in the code, the screen, version and browser; a count    | 90 days                                                  |
-| Failures of the server | The address as the code writes it, with no id or query, and the error's class; a count  | 90 days from the last                                    |
-| Refusals               | For each day, how many requests passed a limit                                          | 30 days                                                  |
-| Use                    | For each day and thing counted, how many devices                                        | 400 days                                                 |
+| What                   | Holds                                                                                            | Until                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| Account                | A keyed hash (HMAC-SHA256) of Google's id; when it was made and last used                        | Deleted on request, or 8 years unused (an admin's stays) |
+| Session                | The keyed hash of its token                                                                      | Signing out, or a year                                   |
+| Sign-in under way      | Keyed hashes, the PKCE verifier, the place to come back to, the browser's hashed secret          | 10 minutes; its one-time code, 2                         |
+| Rate-limit counters    | The keyed hash of an internet address                                                            | The end of the window: an hour                           |
+| Errors on devices      | The cleaned message, its place in the code, the screen, version and browser; a count             | 90 days                                                  |
+| Failures of the server | The address as the code writes it, with no id or query, and the error's class; a count           | 90 days from the last                                    |
+| Refusals               | For each day, how many requests passed a limit                                                   | 30 days                                                  |
+| Use                    | For each day and thing counted, how many devices                                                 | 400 days                                                 |
+| Message to everyone    | What an admin wrote for all to read                                                              | The time chosen: up to 30 days                           |
+| Admins' log            | What an admin did to the site, when, and the code of their account; never the words of a message | A year, or 1,000 lines; the code goes with the account   |
 
 ## Hosts
 
@@ -52,6 +54,7 @@ reason, a change to the policy and a line here.
 | A forged or replayed sign-in            | PKCE, a one-time state, a nonce, and every claim of Google's token checked             | unit (`accounts.test.ts`)                                   |
 | A leaked database                       | No name, email, address or token in it; hashes are keyed by a secret kept elsewhere    | unit (`accounts.test.ts`, `uses.test.ts`)                   |
 | An admin address called by others       | The admin is checked before anything else                                              | unit (`app.test.ts`)                                        |
+| An attack through sign-in               | An admin stops signing in for everyone else; whoever is in goes on                     | unit (`accounts.test.ts`), e2e                              |
 | A flood of errors, counts or sign-ins   | Limits by address and for everyone; bodies capped                                      | unit (`errors.test.ts`, `uses.test.ts`, `accounts.test.ts`) |
 | Personal details in an error            | Cleaned on the device and again on the server                                          | unit (`errorReport.test.ts`, `errors.test.ts`)              |
 | Details in a public issue or log        | Alerts are made of fixed words and numbers alone                                       | unit (`daily.test.ts`, `uptime.test.ts`)                    |

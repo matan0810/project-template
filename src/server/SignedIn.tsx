@@ -24,6 +24,7 @@ export function SignedIn({ code, params }: { code: string; params: URLSearchPara
   return (
     <>
       <h1>{t.signInFailed}</h1>
+      {params.get('error') === 'paused' && <p>{t.signInPaused}</p>}
       <p>
         <a href={signInHref(back)}>{t.signInAgain}</a>
       </p>

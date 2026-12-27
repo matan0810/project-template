@@ -133,6 +133,7 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(version),
     __SITE_NAME__: JSON.stringify(name),
     // server:start
+    __BUILT_AT__: String(Date.now()),
     __API_ORIGIN__: JSON.stringify(API_ORIGIN),
     // server:end
   },

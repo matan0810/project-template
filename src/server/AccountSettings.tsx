@@ -37,8 +37,8 @@ export function AccountSettings() {
           {t.signOut}
         </button>
         {account.admin && (
-          <a className="button" href="#/report">
-            {t.report}
+          <a className="button" href="#/admin">
+            {t.admin.title}
           </a>
         )}
         {!asking && (

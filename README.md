@@ -32,7 +32,8 @@ documents a project keeps. Everything works on the first push.
 2. In `package.json`: `name` = the repository's name, `description`, `homepage`.
    - **No server** (no accounts, nothing shared between people): `npm run no-server` takes out
      the Worker, the sign-in, the privacy page and their tests, once and for good.
-   - **A server:** the same name goes in `worker/wrangler.jsonc` (a test checks that they agree).
+   - **A server:** the same name goes in `worker/wrangler.jsonc` (a test checks that they agree),
+     and `READ_LIMITER` there gets a `namespace_id` no other site of the owner's has.
      `api` in `package.json` stays empty until the server is first deployed ("Turning the server
      on", below); until then the site shows nothing of accounts.
 
@@ -60,7 +61,7 @@ time, errors from visitors' devices, daily counts of use, and a page for the adm
 2. A release: **Deploy Worker** creates the database and deploys. Its summary shows the address.
 3. That address goes in `package.json`'s `api`, and in the next release the site has accounts.
 4. The owner signs in, and the account code from the settings goes in the Actions variable
-   `ADMIN_USERS`; after another run of Deploy Worker the settings show "Site report".
+   `ADMIN_USERS`; after another run of Deploy Worker the settings show "Admin".
 5. The words of the privacy page (`src/i18n/privacy.ts`) are approved by the owner before the
    release that shows it, and again whenever what is stored changes.
 

@@ -86,7 +86,7 @@ copy and a queue of pending changes; that is not part of this standard.
 
 A working server, tested, for a project to build on: the sign-in of part 2 on both sides, the
 account's deletion, sessions, the rate limits, the deletions on time, errors from visitors'
-devices, the server's own failures, daily counts of use, the daily warnings (below), the admin check and page, the first migration, the tests and the
+devices, the server's own failures, daily counts of use, the daily warnings (below), the admin's page (part 2), the first migration, the tests and the
 deploy. A project adds its own tables, endpoints and roles.
 
 Not there, because only some projects need them: live rooms (Durable Objects), groups with their
@@ -436,7 +436,11 @@ What the site's owner needs to look after it from a phone, in this order. Only a
      account code. The last owner stays as a player.
 
 Everything done here is written to the log. A site leaves out only what it has nothing for: with no
-groups there is nothing to hand over. The working example is `src/screens/admin/`, `shared/site.ts`,
+groups there is nothing to hand over.
+
+The template has all of it but what is about groups, which comes with them: `src/server/admin/`,
+`shared/admin.ts`, `worker/src/{admin,site,adminLog}.ts`. A project adds what it needs first on the page, its own
+totals and its own acts. The working example with groups is `src/screens/admin/`, `shared/site.ts`,
 `worker/src/site.ts` and `worker/src/admin.ts` in `matan0810/douze`.
 
 ### When the owner is away

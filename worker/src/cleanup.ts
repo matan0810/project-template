@@ -1,5 +1,10 @@
 import { IDLE_YEARS } from '../../shared/account';
-import { FAILURE_KEEP_DAYS, REFUSAL_KEEP_DAYS } from '../../shared/admin';
+import {
+  FAILURE_KEEP_DAYS,
+  LOG_KEEP_DAYS,
+  LOG_KEEP_LINES,
+  REFUSAL_KEEP_DAYS,
+} from '../../shared/admin';
 import { ERROR_KEEP_DAYS } from '../../shared/errorReport';
 import { USE_KEEP_DAYS, dayOfUse } from '../../shared/usage';
 import { adminCodes } from './admins';
@@ -16,7 +21,7 @@ export const IDLE_ACCOUNT_MS = IDLE_YEARS * 365.25 * DAY_MS;
 /**
  * Deletes everything whose time is up, on the Worker's schedule (`wrangler.jsonc`, every ten
  * minutes), so nothing waits on a request to go and nobody has to remember it: errors, the
- * server's failures, a day's use and refusals, rate-limit counters (the keyed hash of an address) once their window ends,
+ * server's failures, a day's use and refusals, a message to everyone, the admins' log, rate-limit counters (the keyed hash of an address) once their window ends,
  * expired sessions, unfinished sign-ins, unused sign-in codes and idle
  * accounts, except an admin's.
  */
@@ -31,6 +36,12 @@ export async function cleanUp(env: Env, now: number = Date.now()): Promise<void>
     sql
       .prepare('DELETE FROM refusals WHERE day < ?1')
       .bind(dayOfUse(now - REFUSAL_KEEP_DAYS * DAY_MS)),
+    sql.prepare('DELETE FROM site_state WHERE until < ?1').bind(now),
+    sql
+      .prepare(
+        'DELETE FROM admin_log WHERE at < ?1 OR id <= (SELECT coalesce(max(id), 0) FROM admin_log) - ?2',
+      )
+      .bind(now - LOG_KEEP_DAYS * DAY_MS, LOG_KEEP_LINES),
     sql.prepare('DELETE FROM counters WHERE until < ?1').bind(now),
     sql.prepare('DELETE FROM sessions WHERE expires_at < ?1').bind(now),
     sql.prepare('DELETE FROM sign_ins WHERE created_at < ?1').bind(now - SIGN_IN_MS),

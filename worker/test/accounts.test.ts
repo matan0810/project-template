@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SIGN_IN_CODE } from '../../shared/account';
+import { accountCode, SIGN_IN_CODE } from '../../shared/account';
 import { hmac, sha256 } from '../../shared/hash';
 import { CODE_MS } from '../src/session';
 import { account, call, env } from './client';
@@ -182,6 +182,26 @@ describe('signing in with Google', () => {
 
   it('lands only on a path of the site', async () => {
     expect((await session({}, '//evil.example')).back).toBe('/');
+  });
+
+  it('can be stopped, for all but the admins, and whoever is in stays in', async () => {
+    const { user, token } = await account('google-admin');
+    env.ADMIN_USERS = accountCode(user);
+    const inside = await session();
+    const pause = (paused: unknown) => call('POST', '/admin/pause', { token, body: { paused } });
+    expect((await pause('yes')).status).toBe(400);
+    await pause(true);
+    await pause(true);
+    const { params, code } = await signIn({ sub: 'another' });
+    expect(params.get('error')).toBe('paused');
+    expect(code).toBe('');
+    expect(count('users'), 'no account was made').toBe(2);
+    expect((await call('GET', '/me', { token: inside.token })).status).toBe(200);
+    expect((await signIn({ sub: 'google-admin' })).code).toMatch(SIGN_IN_CODE);
+    await pause(false);
+    expect((await signIn({ sub: 'another' })).code).toMatch(SIGN_IN_CODE);
+    const { log } = await (await call('GET', '/admin', { token })).json();
+    expect(log.map((line: { act: string }) => line.act)).toEqual(['resume', 'stop']);
   });
 
   it('is off, and says so, without the secret key', async () => {

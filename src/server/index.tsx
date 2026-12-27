@@ -3,7 +3,8 @@ import type { Strings } from '../i18n/strings';
 import type { Route } from '../router/route';
 import { refreshAccount } from './account';
 import { HAS_SERVER } from './api';
-import { Privacy, Report } from './later';
+import { Admin, Privacy } from './later';
+import { askMessage } from './messageStore';
 import { sendError } from './sendError';
 import { SignedIn } from './SignedIn';
 import { SignIn } from './SignIn';
@@ -23,7 +24,7 @@ export function serverPages(
   const later = (page: ReactNode) => <Suspense>{page}</Suspense>;
   return {
     privacy: { title: t.privacy, page: later(<Privacy />) },
-    report: { title: t.report, page: later(<Report />) },
+    admin: { title: t.admin.title, page: later(<Admin />) },
     'sign-in': { title: t.signIn, page: <SignIn back={params.get('back') ?? '/'} /> },
     'signed-in': { title: t.signIn, page: <SignedIn code={parts[1] ?? ''} params={params} /> },
   };
@@ -35,11 +36,13 @@ export function listenForErrors(): void {
   window.addEventListener('unhandledrejection', (e) => sendError(e.reason));
 }
 
-/** Once, when the site opens: the account is asked for afresh, and the visit is counted. */
+/** Once, when the site opens: the account and the message to everyone are asked for, and the visit is counted. */
 export function useServer(): void {
   const signedIn = useAccount() !== undefined;
   useEffect(() => {
-    if (HAS_SERVER) void refreshAccount();
+    if (!HAS_SERVER) return;
+    void refreshAccount();
+    void askMessage();
   }, []);
   useCounted('visit');
   useCounted('account', signedIn);

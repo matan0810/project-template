@@ -8,6 +8,7 @@ import { signOut, startSession } from './session';
 import { deleteAccount, readMe } from './me';
 import { readAdmin } from './admin';
 import { health } from './health';
+import { clearMessage, readSite, setMessage, setPause } from './site';
 
 type Handler = (request: Request, env: Env, param: string) => Promise<Response>;
 
@@ -17,6 +18,7 @@ type Handler = (request: Request, env: Env, param: string) => Promise<Response>;
  */
 const ROUTES: [method: string, path: string, run: Handler][] = [
   ['GET', '/health', health],
+  ['GET', '/site', readSite],
   ['POST', '/errors', createError],
   ['POST', '/uses', countUses],
   ['GET', '/auth/google', startSignIn],
@@ -26,6 +28,9 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
   ['GET', '/me', readMe],
   ['DELETE', '/me', deleteAccount],
   ['GET', '/admin', readAdmin],
+  ['POST', '/admin/message', setMessage],
+  ['DELETE', '/admin/message', clearMessage],
+  ['POST', '/admin/pause', setPause],
   ['DELETE', '/admin/errors/:id', deleteError],
 ];
 

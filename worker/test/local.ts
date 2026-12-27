@@ -8,6 +8,7 @@ export const localEnv = (): Env & { DB: ReturnType<typeof testDatabase> } => ({
   GOOGLE_CLIENT_ID: 'client.apps.googleusercontent.com',
   GOOGLE_CLIENT_SECRET: 'secret',
   ACCOUNT_PEPPER: 'test-pepper-0123456789abcdef0123456789',
+  READ_LIMITER: { limit: async () => ({ success: true }) },
   DB: testDatabase(),
 });
 

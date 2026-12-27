@@ -8,6 +8,7 @@ import { useRoute } from './router/route';
 // server:start
 import { serverPages, useServer } from './server';
 import { HAS_SERVER } from './server/api';
+import { SiteMessage } from './server/SiteMessage';
 // server:end
 
 /** The brand's name, as the build wrote it in the page's title (vite.config.ts). */
@@ -15,7 +16,7 @@ const BRAND_TITLE = document.title;
 
 /** The header, the screen the address names, and the footer. */
 export function App() {
-  const { t, language, setLanguage } = useI18n();
+  const { t } = useI18n();
   const route = useRoute();
   const screen = route.parts[0] ?? '';
   const pages: Record<string, { title: string; page: React.ReactNode }> = {
@@ -52,18 +53,13 @@ export function App() {
         <a href="#/" className={styles.brand}>
           {t.brand}
         </a>
-        <button
-          type="button"
-          className="button"
-          lang={language === 'he' ? 'en' : 'he'}
-          onClick={() => setLanguage(language === 'he' ? 'en' : 'he')}
-        >
-          {t.switchLanguage}
-        </button>
         <a href="#/settings" className="button">
           {t.settings}
         </a>
       </header>
+      {/* server:start */}
+      <SiteMessage />
+      {/* server:end */}
       <main ref={main} tabIndex={-1} className={styles.main}>
         {here ? here.page : <Home />}
       </main>

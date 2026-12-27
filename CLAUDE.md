@@ -191,8 +191,9 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
   waits for a typed word. The working example is `src/ui/AskProvider.tsx` in
   `matan0810/douze`.
 - **What is personal is under the person's circle** (the owner, 2026-12-26), in one order in every site
-  with sign-in: how to play or use, the settings, the language, about, the admin's page for an admin, and
-  signing out, last and apart. The working example is `src/layout/AccountMenu.tsx` in `matan0810/douze`.
+  with sign-in: how to play or use, the settings, about, the admin's page for an admin, and
+  signing out, last and apart. The language is not there but in the settings, each by its own name (the
+  owner, 2026-12-27). The working example is `src/layout/AccountMenu.tsx` in `matan0810/douze`.
 - **Taking the data home, in every project that keeps people's data** (the owner, 2026-12-25): a
   visible "Download the data" offers two files, a spreadsheet (`.xlsx`: a table on each sheet, headings
   that stay in sight, right to left in Hebrew) and JSON (the same data, for a backup or another

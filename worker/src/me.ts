@@ -26,6 +26,13 @@ export async function deleteAccount(request: Request, env: Env): Promise<Respons
 export function forgetUsers(sql: Sql, where: string, ...values: Value[]): Statement[] {
   const picked = `SELECT id FROM users WHERE ${where}`;
   return [
+    // The log stays, without the code of whoever is gone (`accountCode`: a stored id's beginning).
+    sql
+      .prepare(
+        `UPDATE admin_log SET by_code = NULL WHERE by_code IS NOT NULL AND replace(by_code, '-', '') IN
+           (SELECT substr(id, 1, 12) FROM users WHERE ${where})`,
+      )
+      .bind(...values),
     sql.prepare(`DELETE FROM sign_in_codes WHERE user IN (${picked})`).bind(...values),
     sql.prepare(`DELETE FROM sessions WHERE user IN (${picked})`).bind(...values),
     sql.prepare(`DELETE FROM users WHERE ${where}`).bind(...values),

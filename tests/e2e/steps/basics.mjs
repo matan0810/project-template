@@ -31,6 +31,7 @@ export async function run({ url, open, step }) {
   await page.getByRole('main').getByText(version).waitFor();
   step('about: the version, from every page');
 
+  await page.getByRole('link', { name: 'הגדרות' }).click();
   await page.getByRole('button', { name: 'English' }).click();
   await page.waitForFunction(() => document.documentElement.dir === 'ltr');
   await page.reload();

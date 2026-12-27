@@ -66,20 +66,60 @@ export async function run({ url, open, step, worker }) {
 
   await worker.until("SELECT SUM(devices) AS n FROM uses WHERE event = 'account'", 2);
   const owner = await device('admin', 'owner');
+  const { page } = owner;
+  const fits = async (where) => {
+    for (const width of [1280, 390, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await noOverflow(page, `${where}, ${width}px`);
+    }
+    await accessible(page, where);
+  };
   await signIn(owner);
-  await owner.page.getByRole('link', { name: 'דוח האתר' }).click();
-  await owner.page.getByRole('rowheader', { name: 'כניסות', exact: true }).waitFor();
+  await page.getByRole('link', { name: 'מסך אדמין' }).click();
+  await page.getByRole('heading', { level: 1, name: 'מסך אדמין' }).waitFor();
+  await page.getByRole('term').filter({ hasText: 'ביקורים' }).waitFor();
   // The error the crash step made, once it is there (crash.mjs).
   await worker.until('SELECT COUNT(*) AS n FROM errors', 1);
-  await owner.page.getByText('אין תקלות בשרת.').waitFor();
   worker.run("INSERT INTO server_errors VALUES ('GET /admin/errors/:id', 'TypeError', 3, 5, 9)");
-  await owner.page.reload();
-  await owner.page.getByText('TypeError: e2e crash').waitFor();
-  await owner.page.getByText('GET /admin/errors/:id · TypeError').waitFor();
-  await noOverflow(owner.page, 'report');
-  await accessible(owner.page, 'report');
+  await page.reload();
+  await page.getByText('TypeError: e2e crash').waitFor();
+  await page.getByText('GET /admin/errors/:id · TypeError').waitFor();
+  await fits("the admin's page");
   await owner.button('טופל').click();
-  await owner.page.getByText('אין תקלות.', { exact: true }).waitFor();
-  await owner.context.close();
-  step("the admin's page shows the use and the errors, and clears one");
+  await page.getByText('TypeError: e2e crash').waitFor({ state: 'detached' });
+  step("the admin's page shows the use, the health and the errors, and clears one");
+
+  const everyone = page.getByRole('complementary', { name: 'הודעה לכולם' });
+  await page.getByLabel('בעברית').fill('  האתר יעודכן   הערב ');
+  await owner.button('3 ימים').click();
+  await owner.button('פרסום ההודעה').click();
+  await everyone.getByText('האתר יעודכן הערב').waitFor();
+  await fits('a message to everyone');
+  const guest = await device('guest', 'guest');
+  await guest.page.getByRole('complementary').getByText('האתר יעודכן הערב').waitFor();
+  await owner.button('הורדת ההודעה').click();
+  await everyone.waitFor({ state: 'detached' });
+  step('a message to everyone is seen by a guest, and is taken down');
+
+  await page.getByText('פעולות מסוכנות').click();
+  await owner.button('עצירת הכניסה לאתר').click();
+  const ask = page.getByRole('dialog', { name: 'עצירת הכניסה לאתר' });
+  const cancel = ask.getByRole('button', { name: 'ביטול' });
+  await cancel.and(page.locator(':focus')).waitFor();
+  await fits('the question before stopping');
+  await cancel.click();
+  await ask.waitFor({ state: 'detached' });
+  await owner.button('עצירת הכניסה לאתר').click();
+  await ask.getByRole('button', { name: 'עצירת הכניסה לאתר' }).click();
+  await page.getByText('הכניסה לאתר עצורה. רק האדמין יכול להיכנס.').waitFor();
+  await guest.page.getByRole('link', { name: 'התחברות עם Google' }).click();
+  await guest.page.getByText('הכניסה לאתר עצורה כרגע. נסו שוב מאוחר יותר.').waitFor();
+  await owner.button('להחזיר את הכניסה').click();
+  await owner.button('הצגת היומן').click();
+  const log = page.getByRole('list', { name: 'יומן הפעולות' }).getByRole('listitem');
+  await log.getByText('הכניסה לאתר חזרה לפעול').waitFor();
+  assert.equal(await log.count(), 5);
+  await fits('the log');
+  step('signing in is stopped and allowed again, and the log says so');
+  await Promise.all([owner.context.close(), guest.context.close()]);
 }

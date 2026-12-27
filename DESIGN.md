@@ -26,6 +26,13 @@ step and why it earned a place.
 
 **How to play, or how to use:** a page, or none? The owner's decision (`CLAUDE.md`, section 5): {{GUIDE_DECISION}}
 
+### The admin's page
+
+With a server, `#/admin`, in the order `SERVER.md` sets ("The admin's page"), linked from the settings of an
+admin alone. What the project itself needs goes first, its totals join the numbers, and its acts the log
+(`shared/admin.ts`). A message is one line of up to 120 characters, for a day, 3, 7 or 30; the log is kept for a
+year, a thousand lines at most.
+
 ### Light and dark
 
 The site follows the device until the visitor chooses light or dark in the settings; the choice
@@ -40,7 +47,7 @@ Every screen has its own address. List them here.
 | --------------------------------- | ---------------------------------------------------------------- |
 | `#/`                              | The first screen; an address the site does not know opens it too |
 | `#/about`                         | About: what the site is, the version, privacy                    |
-| `#/settings`                      | Settings: the theme, and with a server the account               |
+| `#/settings`                      | Settings: the language, the theme, and with a server the account |
 | `#/privacy`                       | With a server: the privacy page                                  |
-| `#/report`                        | With a server: use and errors, for the admin                     |
+| `#/admin`                         | With a server: the admin's page                                  |
 | `#/sign-in`, `#/signed-in/<code>` | With a server: the steps to Google's sign-in and back            |

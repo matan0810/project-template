@@ -4,6 +4,11 @@ import type { Sql } from './sql';
 export interface Env {
   /** The origins allowed to call the API from a browser, comma separated. */
   ALLOWED_ORIGINS: string;
+  /** Cloudflare's counter of reads from one address (`wrangler.jsonc`); it keeps nothing of ours. */
+  READ_LIMITER: { limit(options: { key: string }): Promise<{ success: boolean }> };
+  /** The site's version and the time in milliseconds, as the deploy hands them. */
+  VERSION?: string;
+  DEPLOYED_AT?: string;
   /** The D1 database (`worker/migrations/`). */
   DB: Sql;
   /** The site's address, where a sign-in comes back to (its hash addresses follow). */

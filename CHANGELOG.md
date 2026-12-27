@@ -23,10 +23,13 @@ All changes a user or the owner would notice are recorded here. The format follo
   page. `npm run no-server` takes it all out of a project that has none.
 - A daily check of the server: new failures, and coming close to what is free (the database at 50% and 80% of
   500 MB), told in a GitHub issue. What failed on the server is on the admin's page.
+- The admin's page, as in every site of the owner's: the site in numbers, a message to everyone, health, the log of
+  what admins did, and stopping sign-in when something goes wrong.
 - A privacy page in Hebrew and English, in the wording approved for Pastpaper.
 
 ### Changed
 
+- The language is chosen in the settings, and no longer in the header.
 - The standard for groups: every admin can share the invitation, add someone by a nickname and take a
   player out; a name is claimed by one person only. A group is not handed over: it passes on by itself
   when its owner's account is deleted for being idle.

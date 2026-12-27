@@ -11,6 +11,9 @@ export const env = localEnv();
 beforeEach(() => {
   env.DB = testDatabase();
   delete env.ADMIN_USERS;
+  delete env.VERSION;
+  delete env.DEPLOYED_AT;
+  env.READ_LIMITER = { limit: async () => ({ success: true }) };
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });

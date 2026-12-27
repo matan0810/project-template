@@ -12,7 +12,7 @@ export interface Statement {
   first(): Promise<unknown>;
   run(): Promise<unknown>;
   /** Every row: D1 hands them in `results`. */
-  all(): Promise<{ results: unknown[] }>;
+  all(): Promise<{ results: unknown[]; meta?: unknown }>;
 }
 
 export interface Sql {
@@ -24,7 +24,7 @@ export interface Sql {
 /** A row read back is checked like any outside data: a bad one is a server error. */
 export type Row = Record<string, unknown>;
 
-function asRow(value: unknown): Row | undefined {
+export function asRow(value: unknown): Row | undefined {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
     ? Object.fromEntries(Object.entries(value))
     : undefined;

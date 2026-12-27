@@ -1,18 +1,45 @@
 import type { AdminOverview } from '../../shared/admin';
+import { listLog } from './adminLog';
 import { adminOf } from './admins';
 import type { Env } from './env';
 import { listErrors } from './errors';
 import { listFailures } from './failures';
 import { json } from './http';
+import { isPaused, messageNow } from './site';
+import { asRow, int } from './sql';
 import { listUses } from './uses';
 
-/** GET /admin: what the admin's page shows. */
+/** How many accounts there are, and the size of the database, which D1 tells with any answer. */
+async function totals(env: Env) {
+  const { results, meta } = await env.DB.prepare('SELECT COUNT(*) AS n FROM users').all();
+  const bytes = asRow(meta)?.size_after;
+  return {
+    accounts: int(asRow(results[0]) ?? {}, 'n'),
+    bytes: typeof bytes === 'number' ? bytes : null,
+  };
+}
+
+/** GET /admin: what the admin's page shows, and what every act on it answers. */
 export async function readAdmin(request: Request, env: Env): Promise<Response> {
   await adminOf(request, env);
-  const [errors, failures, uses] = await Promise.all([
+  const [message, paused, counted, uses, errors, failures, log] = await Promise.all([
+    messageNow(env),
+    isPaused(env),
+    totals(env),
+    listUses(env),
     listErrors(env),
     listFailures(env),
-    listUses(env),
+    listLog(env),
   ]);
-  return json({ errors, failures, uses } satisfies AdminOverview);
+  return json({
+    message,
+    paused,
+    ...counted,
+    uses,
+    version: env.VERSION ?? null,
+    deployedAt: Number(env.DEPLOYED_AT) || null,
+    errors,
+    failures,
+    log,
+  } satisfies AdminOverview);
 }
