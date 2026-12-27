@@ -63,10 +63,15 @@ export async function callAsAccount(
   method: string,
   path: string,
   body?: unknown,
+  invite?: string,
 ): Promise<Response | undefined> {
   const account = readAccount();
   if (!account) return undefined;
-  const answer = await callApi(method, path, { body, token: account.token });
+  const answer = await callApi(method, path, {
+    body,
+    token: account.token,
+    ...(invite ? { invite } : {}),
+  });
   if (answer?.status === 401 && readAccount()?.token === account.token) saveAccount(undefined);
   return answer;
 }
@@ -91,13 +96,18 @@ export async function signOut(): Promise<void> {
   forgetDrafts();
 }
 
-/** How deleting ended: `failed` deleted nothing, and `signed-out` had no session to delete by. */
-export type Deleted = 'done' | 'failed' | 'signed-out';
+/**
+ * How deleting ended: `failed` deleted nothing, `signed-out` had no session to delete by, and
+ * `owner-stays` owns a group others are in.
+ */
+export type Deleted = 'done' | 'failed' | 'signed-out' | 'owner-stays';
 
 /** Deletes the account with everything it has, and signs every device out. */
 export async function deleteAccount(): Promise<Deleted> {
   const answer = await callAsAccount('DELETE', '/me');
-  if (answer?.status !== 204) return answer?.status === 401 ? 'signed-out' : 'failed';
+  if (answer?.status === 401) return 'signed-out';
+  if (answer?.status === 409) return 'owner-stays';
+  if (answer?.status !== 204) return 'failed';
   saveAccount(undefined);
   forgetDrafts();
   return 'done';

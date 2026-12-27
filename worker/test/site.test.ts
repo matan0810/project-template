@@ -68,8 +68,11 @@ describe('the numbers and the health', () => {
     await account('another');
     expect(await overview(token)).toEqual({
       message: null,
-      paused: false,
+      stopped: [],
       accounts: 2,
+      // groups:start
+      groups: 0,
+      // groups:end
       uses: [],
       version: null,
       deployedAt: null,

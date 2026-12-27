@@ -10,6 +10,9 @@ import { REPORT_KEEP_DAYS } from '../../shared/reports';
 import { USE_KEEP_DAYS, dayOfUse } from '../../shared/usage';
 import { adminCodes } from './admins';
 import { SIGN_IN_MS } from './auth';
+// groups:start
+import { cleanGroups } from './groups/forget';
+// groups:end
 import { forgetUsers } from './me';
 import { CODE_MS } from './session';
 import type { Env } from './env';
@@ -23,7 +26,7 @@ export const IDLE_ACCOUNT_MS = IDLE_YEARS * 365.25 * DAY_MS;
  * Deletes everything whose time is up, on the Worker's schedule (`wrangler.jsonc`, every ten
  * minutes), so nothing waits on a request to go and nobody has to remember it: errors, reports, the
  * server's failures, a day's use and refusals, a message to everyone, the admins' log, the sums behind the daily limits once their window ends,
- * expired sessions, unfinished sign-ins, unused sign-in codes and idle
+ * expired sessions, unfinished sign-ins, unused sign-in codes, whoever has long been out of a group, old lines of the groups' logs and idle
  * accounts, except an admin's.
  */
 export async function cleanUp(env: Env, now: number = Date.now()): Promise<void> {
@@ -51,6 +54,9 @@ export async function cleanUp(env: Env, now: number = Date.now()): Promise<void>
     sql.prepare('DELETE FROM sessions WHERE expires_at < ?1').bind(now),
     sql.prepare('DELETE FROM sign_ins WHERE created_at < ?1').bind(now - SIGN_IN_MS),
     sql.prepare('DELETE FROM sign_in_codes WHERE created_at < ?1').bind(now - CODE_MS),
+    // groups:start
+    ...cleanGroups(sql, now),
+    // groups:end
     // A user's id begins with their code (`accountCode`), without its dashes.
     ...forgetUsers(
       sql,

@@ -6,13 +6,19 @@ export const HAS_SERVER = API_ORIGIN !== '';
 export async function callApi(
   method: string,
   path: string,
-  { body, token, keepalive }: { body?: unknown; token?: string; keepalive?: boolean } = {},
+  {
+    body,
+    token,
+    invite,
+    keepalive,
+  }: { body?: unknown; token?: string; invite?: string; keepalive?: boolean } = {},
 ): Promise<Response | undefined> {
   try {
     return await fetch(`${API_ORIGIN}${path}`, {
       method,
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(invite ? { 'X-Invite': invite } : {}),
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),

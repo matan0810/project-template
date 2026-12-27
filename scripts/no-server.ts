@@ -4,7 +4,8 @@
  *   npm run no-server
  *
  * Deletes everything that exists only for a server, and the pieces between `server:start` and
- * `server:end` marks in the files that stay. Afterwards `npm install`, `npm run format` and the
+ * `server:end` marks in the files that stay. A site with a server and no groups runs
+ * `npm run no-groups` instead (no-groups.ts). Afterwards `npm install`, `npm run format` and the
  * checks; the documents are Claude's to trim (README.md, "Starting a project").
  */
 import { globSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -15,6 +16,9 @@ export const SERVER_ONLY = [
   'worker',
   'shared',
   'src/server',
+  // groups:start
+  'src/i18n/groups.ts',
+  // groups:end
   'src/i18n/privacy.ts',
   'src/i18n/privacy.test.ts',
   'tests/e2e/server.mjs',
@@ -22,6 +26,10 @@ export const SERVER_ONLY = [
   'tests/e2e/steps/account.mjs',
   'tests/e2e/steps/admin.mjs',
   'tests/e2e/steps/dropped.mjs',
+  // groups:start
+  'tests/e2e/steps/groups.mjs',
+  'tests/worker',
+  // groups:end
   'tests/e2e/steps/shipped.mjs',
   'scripts/ensure-d1.ts',
   'scripts/watch.ts',
@@ -29,6 +37,9 @@ export const SERVER_ONLY = [
   'scripts/failures.ts',
   'scripts/daily.test.ts',
   'scripts/no-server.ts',
+  // groups:start
+  'scripts/no-groups.ts',
+  // groups:end
   'scripts/no-server.test.ts',
   '.github/workflows/deploy-worker.yml',
   '.github/workflows/daily.yml',
@@ -41,30 +52,33 @@ export const markedFiles = (): string[] =>
     (file) => !SERVER_ONLY.some((path) => file === path || file.startsWith(`${path}/`)),
   );
 
-/** A file's text without its marked pieces; throws when a mark has no pair. */
-export function withoutServer(text: string): string {
+/** A file's text without its pieces marked `part`; throws when a mark has no pair. */
+export function without(part: 'server' | 'groups', text: string): string {
+  const marks = new RegExp(`^\\s*(?://|#|\\{/\\*) ${part}:(start|end)(?: \\*/\\})?$`);
   let inside = false;
   const kept = text.split('\n').filter((line) => {
-    const mark = /^\s*(?:\/\/|#|\{\/\*) server:(start|end)(?: \*\/\})?$/.exec(line)?.[1];
+    const mark = marks.exec(line)?.[1];
     if (!mark) return !inside;
-    if (inside === (mark === 'start')) throw new Error(`server:${mark} has no pair`);
+    if (inside === (mark === 'start')) throw new Error(`${part}:${mark} has no pair`);
     inside = mark === 'start';
     return false;
   });
-  if (inside) throw new Error('server:start has no pair');
+  if (inside) throw new Error(`${part}:start has no pair`);
   return kept.join('\n');
 }
 
 function main() {
   for (const file of markedFiles()) {
     const text = readFileSync(file, 'utf8');
-    const kept = withoutServer(text);
+    const kept = without('server', text);
     if (kept !== text) writeFileSync(file, kept);
   }
   const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
   delete pkg.api;
   delete pkg.scripts['worker:build'];
+  delete pkg.scripts['worker:test'];
   delete pkg.scripts['no-server'];
+  delete pkg.scripts['no-groups'];
   delete pkg.devDependencies.wrangler;
   writeFileSync('package.json', `${JSON.stringify(pkg, null, 2)}\n`);
   for (const path of SERVER_ONLY) rmSync(path, { recursive: true });

@@ -59,6 +59,7 @@ export function DeleteAccount({ onClose }: { onClose: () => void }) {
           />
         </label>
         {state === 'failed' && <p role="alert">{words.failed}</p>}
+        {state === 'owner-stays' && <p role="alert">{words.ownerStays}</p>}
         <div className={ui.row}>
           <button type="button" className="button" data-first onClick={onClose}>
             {t.cancel}

@@ -54,9 +54,20 @@ export function App() {
         <a href="#/" className={styles.brand}>
           {t.brand}
         </a>
-        <a href="#/settings" className="button">
-          {t.settings}
-        </a>
+        <nav className={styles.nav}>
+          {/* server:start */}
+          {/* groups:start */}
+          {HAS_SERVER && (
+            <a href="#/groups" className="button">
+              {t.groups}
+            </a>
+          )}
+          {/* groups:end */}
+          {/* server:end */}
+          <a href="#/settings" className="button">
+            {t.settings}
+          </a>
+        </nav>
       </header>
       {/* server:start */}
       <SiteMessage />

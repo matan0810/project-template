@@ -2,6 +2,33 @@ import assert from 'node:assert/strict';
 import { accessible, noOverflow } from '../lib.mjs';
 import { device, signIn } from '../people.mjs';
 
+// What the admin does here, as the log counts it.
+let ACTS = 6;
+// groups:start
+ACTS += 1;
+
+// Someone asked by email to be deleted from a group.
+async function deletePerson({ page, button }, url) {
+  await page.goto(`${url}#/groups`);
+  await page.getByLabel('שם הקבוצה').fill('חברים');
+  await page.getByLabel('הכינוי שלך').fill('מיכל');
+  await button('פתיחת הקבוצה').click();
+  await page.getByLabel('הוספה לפי כינוי').fill('רון');
+  await button('הוספה', { exact: true }).click();
+  await button('פעולות: רון').waitFor();
+  await page.goto(`${url}#/admin`);
+  await page.getByText('מחיקה של אדם אחד מקבוצה').first().click();
+  await page.getByLabel('שם הקבוצה').fill('חברים');
+  await page.getByLabel('הכינוי').fill('רון');
+  await button('חיפוש').click();
+  await button('מחיקה לתמיד').click();
+  await accessible(page, 'deleting a person');
+  await page.getByRole('dialog').getByRole('button', { name: 'מחיקה לתמיד' }).click();
+  await page.getByText('המחיקה בוצעה.').waitFor();
+  await page.reload();
+}
+// groups:end
+
 // Telling of a problem, and the admin's page, where it is read.
 export async function run(site) {
   const { url, step, worker } = site;
@@ -42,6 +69,9 @@ export async function run(site) {
   await page.reload();
   await page.getByText('TypeError: e2e crash').waitFor();
   await page.getByText('GET /admin/errors/:id · TypeError').waitFor();
+  // groups:start
+  await deletePerson(owner, url);
+  // groups:end
   await page.getByText('הכפתור לא עובד', { exact: true }).waitFor();
   await page.getByText('settings · v').waitFor();
   await fits("the admin's page");
@@ -82,7 +112,7 @@ export async function run(site) {
   await owner.button('הצגת היומן').click();
   const log = page.getByRole('list', { name: 'יומן הפעולות' }).getByRole('listitem');
   await log.getByText('הכניסה לאתר חזרה לפעול').waitFor();
-  assert.equal(await log.count(), 6);
+  assert.equal(await log.count(), ACTS);
   await fits('the log');
   step('signing in is stopped and allowed again, and the log says so');
   await Promise.all([owner.context.close(), guest.context.close()]);

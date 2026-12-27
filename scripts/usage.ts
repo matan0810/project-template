@@ -1,5 +1,8 @@
 import { pathToFileURL } from 'node:url';
 import { FREE } from '../shared/free.ts';
+// groups:start
+import { GROUP_LIMITS } from '../shared/groups/limits.ts';
+// groups:end
 import { isJson, numberAt, numbersOnly, setUp, type Alert, type Told } from './watch.ts';
 
 /**
@@ -14,6 +17,10 @@ export interface Usage {
   databaseBytes: number;
   /** Requests refused yesterday (UTC) for passing a limit of ours: many may be abuse. */
   refusals: number;
+  // groups:start
+  groups?: number;
+  members?: number;
+  // groups:end
   /** Yesterday (UTC); undefined where the token may not read it. */
   day?: { requests: number; rowsRead: number; rowsWritten: number } | undefined;
 }
@@ -32,8 +39,44 @@ export const REFUSALS = `
   SELECT coalesce(sum(count), 0) AS refusals FROM refusals
   WHERE day = date(?1 / 1000, 'unixepoch', '-1 day')`;
 
+// groups:start
+/** The groups' own lines, on the way to the most there may be (shared/groups/limits.ts). */
+const GROUP_LINES = [100, 250, 500, 1000, 1500, 1600, 1700, 1800, 1900, GROUP_LIMITS.total];
+const MEMBER_LINES = [1000, 5000, 10000];
+
+/** How many groups there are, and nicknames in them. */
+export const GROUPS = `
+  SELECT (SELECT COUNT(*) FROM groups) AS groups, (SELECT COUNT(*) FROM members) AS members`;
+
+function groupLines({ groups = 0, members = 0 }: Usage): Crossed[] {
+  const at = (lines: number[], count: number) => lines.filter((line) => count >= line).at(-1);
+  const [ofGroups, ofMembers] = [at(GROUP_LINES, groups), at(MEMBER_LINES, members)];
+  return [
+    ...(ofGroups
+      ? [
+          {
+            title: numbersOnly`Groups passed ${ofGroups}`,
+            body: numbersOnly`${groups} of ${GROUP_LIMITS.total}.`,
+            once: true,
+          },
+        ]
+      : []),
+    ...(ofMembers
+      ? [
+          {
+            title: numbersOnly`Members passed ${ofMembers}`,
+            body: numbersOnly`${members} in all.`,
+            once: true,
+          },
+        ]
+      : []),
+  ];
+}
+// groups:end
+
 /** Every line crossed now, the highest of each measure alone. */
-export function crossed({ databaseBytes, refusals, day }: Usage): Crossed[] {
+export function crossed(usage: Usage): Crossed[] {
+  const { databaseBytes, refusals, day } = usage;
   const line = (used: number, free: number) =>
     LINES.filter((percent) => used * 100 >= free * percent).at(-1);
   const measure = (
@@ -47,6 +90,9 @@ export function crossed({ databaseBytes, refusals, day }: Usage): Crossed[] {
     return [{ title: title(percent), body: numbersOnly`${used} of ${free}.`, once }];
   };
   return [
+    // groups:start
+    ...groupLines(usage),
+    // groups:end
     ...measure(
       databaseBytes,
       FREE.databaseBytes,
@@ -138,8 +184,15 @@ async function main() {
   };
   const refusals = numberAt(await cloud.row(REFUSALS, [Date.now()]), 'refusals');
   if (refusals === undefined) throw new Error('No numbers in the answer');
+  // groups:start
+  const counts = await cloud.row(GROUPS, []);
+  // groups:end
   const usage: Usage = {
     refusals,
+    // groups:start
+    groups: numberAt(counts, 'groups') ?? 0,
+    members: numberAt(counts, 'members') ?? 0,
+    // groups:end
     databaseBytes: await cloud.databaseBytes(),
     day: await cloud
       .analytics(DAY_QUERY, variables)

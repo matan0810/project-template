@@ -26,10 +26,12 @@ export function call(
     from = '10.0.0.1',
     origin,
     token,
-  }: { body?: unknown; from?: string; origin?: string; token?: string } = {},
+    invite,
+  }: { body?: unknown; from?: string; origin?: string; token?: string; invite?: string } = {},
 ) {
   const headers: Record<string, string> = { 'CF-Connecting-IP': from };
   if (token) headers.Authorization = `Bearer ${token}`;
+  if (invite) headers['X-Invite'] = invite;
   if (origin) headers.Origin = origin;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   return handle(

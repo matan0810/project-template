@@ -1,5 +1,5 @@
 // server:start
-import type { AdminAct } from '../../shared/admin';
+import type { AdminAct, Stop } from '../../shared/admin';
 // server:end
 
 export const LANGUAGES = ['he', 'en'] as const;
@@ -42,17 +42,28 @@ const he = {
     intro: 'המחיקה מיידית ואי אפשר לשחזר.',
     goes: {
       title: 'מה נמחק',
-      list: ['החשבון, עם כל ההתחברויות שלו בכל המכשירים'],
+      list: [
+        'החשבון, עם כל ההתחברויות שלו בכל המכשירים',
+        // groups:start
+        'הכינוי שלך בכל הקבוצות',
+        'קבוצה שאין בה עוד מישהו עם חשבון',
+        // groups:end
+      ],
     },
     stays: {
       title: 'מה נשאר',
       list: [
         'דיווחים על תקלות ששלחתם: הם לא מקושרים לחשבון, ונמחקים בתוך 90 יום',
+        // groups:start
+        'כינוי בקבוצה שיצאת ממנה בעבר: הוא נמחק מעצמו אחרי שנה מהיציאה',
+        // groups:end
         'השפה והמראה שנבחרו במכשיר הזה',
       ],
     },
     typeWord: (word: string) => `כדי למחוק, כתבו: ${word}`,
     failed: 'המחיקה לא הצליחה, ושום דבר לא נמחק. אפשר לנסות שוב.',
+    ownerStays:
+      'פתחת קבוצה שיש בה עוד משתתפים, ולכן שום דבר לא נמחק. קודם מוחקים את הקבוצה בעמוד שלה, ואז את החשבון.',
     signedOut: 'ההתחברות כבר הסתיימה, ושום דבר לא נמחק. כדי למחוק, התחברו שוב.',
     done: 'החשבון נמחק',
     doneText: 'יצאת מהחשבון בכל המכשירים.',
@@ -75,6 +86,11 @@ const he = {
     handledText: 'הדיווח יימחק. אי אפשר לשחזר אותו.',
     handledYes: 'מחיקת הדיווח',
   },
+  // groups:start
+  /** The rest of the groups' words come with their screens (src/i18n/groups.ts). */
+  groups: 'קבוצות',
+  joinGroup: 'הצטרפות לקבוצה',
+  // groups:end
   uses: { visit: 'ביקורים', account: 'מהם של מחוברים' },
   admin: {
     title: 'מסך אדמין',
@@ -115,13 +131,29 @@ const he = {
       resume: 'הכניסה לאתר חזרה לפעול',
       'error-done': 'תקלה במכשיר סומנה כטופלה',
       'report-done': 'דיווח על תקלה סומן כטופל',
+      // groups:start
+      'stop-groups': 'פתיחת קבוצות נעצרה',
+      'resume-groups': 'פתיחת קבוצות חזרה לפעול',
+      person: 'מחיקה של אדם אחד מקבוצה',
+      // groups:end
     } satisfies Record<AdminAct, string>,
     danger: 'פעולות מסוכנות',
-    stop: 'עצירת הכניסה לאתר',
-    stopText:
-      'אף אחד חוץ מהאדמין לא יוכל להיכנס לחשבון. מי שכבר מחובר ממשיך כרגיל, וכל האתר נשאר פתוח לצפייה.',
-    stopped: 'הכניסה לאתר עצורה. רק האדמין יכול להיכנס.',
-    resume: 'להחזיר את הכניסה',
+    stops: {
+      'sign-in': {
+        stop: 'עצירת הכניסה לאתר',
+        text: 'אף אחד חוץ מהאדמין לא יוכל להיכנס לחשבון. מי שכבר מחובר ממשיך כרגיל, וכל האתר נשאר פתוח לצפייה.',
+        stopped: 'הכניסה לאתר עצורה. רק האדמין יכול להיכנס.',
+        resume: 'להחזיר את הכניסה',
+      },
+      // groups:start
+      groups: {
+        stop: 'עצירת פתיחת קבוצות',
+        text: 'אי אפשר יהיה לפתוח קבוצות חדשות. הקבוצות שכבר קיימות ממשיכות כרגיל, וגם ההצטרפות אליהן.',
+        stopped: 'פתיחת קבוצות עצורה. הקבוצות הקיימות פועלות כרגיל.',
+        resume: 'להחזיר את פתיחת הקבוצות',
+      },
+      // groups:end
+    } satisfies Record<Stop, Record<'stop' | 'text' | 'stopped' | 'resume', string>>,
   },
   // server:end
 };
@@ -163,17 +195,28 @@ const en: Strings = {
     intro: 'It is deleted at once, and cannot be brought back.',
     goes: {
       title: 'What is deleted',
-      list: ['The account, and every sign-in of it on every device'],
+      list: [
+        'The account, and every sign-in of it on every device',
+        // groups:start
+        'Your nickname in every group',
+        'A group with nobody else in it who has an account',
+        // groups:end
+      ],
     },
     stays: {
       title: 'What stays',
       list: [
         'Problems you reported: they are not linked to the account, and are deleted within 90 days',
+        // groups:start
+        'A nickname in a group you left before: it is deleted by itself a year after you left',
+        // groups:end
         'The language and appearance chosen on this device',
       ],
     },
     typeWord: (word) => `To delete, type: ${word}`,
     failed: 'That did not work, and nothing was deleted. Try again.',
+    ownerStays:
+      'You opened a group that others are in, so nothing was deleted. Delete the group on its page first, and then the account.',
     signedOut: 'The sign-in had already ended, and nothing was deleted. Sign in again to delete.',
     done: 'The account was deleted',
     doneText: 'You are signed out on every device.',
@@ -196,6 +239,10 @@ const en: Strings = {
     handledText: 'The report will be deleted. It cannot be brought back.',
     handledYes: 'Delete the report',
   },
+  // groups:start
+  groups: 'Groups',
+  joinGroup: 'Join a group',
+  // groups:end
   uses: { visit: 'Visits', account: 'Of them signed in' },
   admin: {
     title: 'Admin',
@@ -236,13 +283,29 @@ const en: Strings = {
       resume: 'Signing in was allowed again',
       'error-done': 'An error on devices was dealt with',
       'report-done': 'A problem report was dealt with',
+      // groups:start
+      'stop-groups': 'Opening groups was stopped',
+      'resume-groups': 'Opening groups was allowed again',
+      person: 'One person was deleted from a group',
+      // groups:end
     },
     danger: 'Dangerous actions',
-    stop: 'Stop signing in',
-    stopText:
-      'Nobody but the admin will be able to sign in. Whoever is signed in goes on as usual, and the whole site stays open to look at.',
-    stopped: 'Signing in is stopped. Only the admin can sign in.',
-    resume: 'Allow signing in again',
+    stops: {
+      'sign-in': {
+        stop: 'Stop signing in',
+        text: 'Nobody but the admin will be able to sign in. Whoever is signed in goes on as usual, and the whole site stays open to look at.',
+        stopped: 'Signing in is stopped. Only the admin can sign in.',
+        resume: 'Allow signing in again',
+      },
+      // groups:start
+      groups: {
+        stop: 'Stop new groups',
+        text: 'Nobody will be able to open a new group. The groups there are go on as usual, and so does joining them.',
+        stopped: 'Opening groups is stopped. The groups there are go on as usual.',
+        resume: 'Allow new groups again',
+      },
+      // groups:end
+    },
   },
   // server:end
 };

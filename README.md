@@ -37,6 +37,8 @@ documents a project keeps. Everything works on the first push.
      `api` in `package.json` stays empty until the server is first deployed ("Turning the server
      on", below); until then the site shows nothing of accounts.
 
+   - **A server without groups:** `npm run no-groups` takes out the groups, their screens and tests, once.
+
    Then `npm install`, to bring `package-lock.json` in step.
 
 3. In `CLAUDE.md`: replace every `{{PLACEHOLDER}}`, fill section 13, delete what does not
@@ -55,7 +57,7 @@ documents a project keeps. Everything works on the first push.
 
 ### Turning the server on
 
-The server is ready as it is: sign-in with Google, deleting an account, rate limits, deletions on
+The server is ready as it is: sign-in with Google, deleting an account, groups with roles and invitations, rate limits, deletions on
 time, errors from visitors' devices, daily counts of use, and a page for the admin.
 
 1. The owner, once, in a browser: the steps of `SERVER.md`, part 2, "What the owner sets up".
@@ -65,7 +67,7 @@ time, errors from visitors' devices, daily counts of use, and a page for the adm
    `ADMIN_USERS`; after another run of Deploy Worker the settings show "Admin".
 5. The words of the privacy page (`src/i18n/privacy.ts`) are approved by the owner before the
    release that shows it, and again whenever what is stored changes. They do not speak yet of what a site
-   may keep beyond an account: problems people report. `SECURITY.md` has the facts; the words are the owner's.
+   may keep beyond an account: problems people report, and groups with their nicknames and log. `SECURITY.md` has the facts; the words are the owner's.
 
 ## What is in it
 
@@ -90,8 +92,9 @@ time, errors from visitors' devices, daily counts of use, and a page for the adm
 - `npm run dev`: the site with instant reload.
 - `npm run check`: types, lint, format, unit tests. Must pass before any push.
 - `npm run build && npm run e2e`: the browser test. `npm run size`: the size budget.
-- `npm run no-server`: takes the server out, once. `npm run worker:build`: bundles the Worker,
-  sending nothing.
+- `npm run no-server`: takes the server out, once. `npm run no-groups`: takes the groups alone.
+- `npm run worker:build`: bundles the Worker, sending nothing. `npm run worker:test`: a group on Cloudflare's own
+  engine, on this machine.
 - `npm run bump -- patch|minor|major`: prepare a release.
 
 ## Improving the template

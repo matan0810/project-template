@@ -1,6 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { markedFiles, SERVER_ONLY, withoutServer } from './no-server';
+// groups:start
+import { groupFiles, GROUPS_ONLY } from './no-groups';
+// groups:end
+import { markedFiles, SERVER_ONLY, without } from './no-server';
+
+const withoutServer = (text: string) => without('server', text);
 
 describe('taking the server out', () => {
   it('cuts the marked pieces, marks and all', () => {
@@ -25,3 +30,15 @@ describe('taking the server out', () => {
     }
   });
 });
+
+// groups:start
+it('takes the groups alone out, and leaves no trace of them in the files that stay', () => {
+  for (const path of GROUPS_ONLY) expect(existsSync(path), path).toBe(true);
+  const files = groupFiles();
+  expect(files.length).toBeGreaterThan(50);
+  for (const file of files) {
+    const kept = without('groups', readFileSync(file, 'utf8'));
+    if (file !== 'scripts/no-server.ts') expect(kept, file).not.toMatch(/groups\/|INVITE_LIMITER/);
+  }
+});
+// groups:end

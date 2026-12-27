@@ -5,7 +5,7 @@ import { hasPepper, keyed } from './pepper';
 import { address, limited } from './rate';
 import { base64url, fromBase64url } from './seal';
 import { giveCode, randomToken } from './session';
-import { isPaused } from './site';
+import { isStopped } from './site';
 import { first } from './sql';
 
 // Sign-in with Google (SERVER.md, "Sign-in"): the authorization-code flow with PKCE, run
@@ -141,7 +141,7 @@ export async function finishSignIn(request: Request, env: Env): Promise<Response
   const who = readIdToken(idToken, env.GOOGLE_CLIENT_ID, await nonceOf(env, state), now);
   if (!who) return redirect(toSite(env, '/signed-in', { error: 'failed', back }));
   const user = await keyed(env, `google:${who.sub}`);
-  if (!isAdmin(env, user) && (await isPaused(env)))
+  if (!isAdmin(env, user) && (await isStopped(env, 'sign-in')))
     return redirect(toSite(env, '/signed-in', { error: 'paused', back }));
   return redirect(
     toSite(

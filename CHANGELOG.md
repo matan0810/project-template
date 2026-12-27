@@ -27,6 +27,11 @@ All changes a user or the owner would notice are recorded here. The format follo
   what admins did, and stopping sign-in when something goes wrong.
 - A privacy page in Hebrew and English, in the wording approved for Pastpaper.
 
+- Groups, for a site that has them: opening one, an invitation to send at any time, joining by a nickname, roles, adding
+  and taking out, a log, and an end that is typed. Someone out of a group can be brought back for a year. The site's
+  admin can stop new groups and delete one person on request, and is told as groups grow.
+  `npm run no-groups` takes it all out.
+- When two change the same thing, the second is told what it is now, keeps what they typed, and can save over it.
 - _Report a problem_, in every screen's footer: a few words, sent by someone signed in with no link to their account,
   read by the admin and deleted once handled or within 90 days.
 - Every stored picture is held to what its name says, by its content, and every SVG to having nothing active.

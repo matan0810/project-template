@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ERROR_BODY_MAX } from '../../shared/errorReport';
+import { ROUTES } from '../src/app';
 import { account, admin, call, env } from './client';
 
 describe('the server', () => {
@@ -40,23 +41,28 @@ describe('the admin addresses', () => {
     ['GET', '/admin'],
     ['POST', '/admin/message', { he: 'שלום', en: null, days: 1 }],
     ['DELETE', '/admin/message'],
-    ['POST', '/admin/pause', { paused: false }],
+    ['POST', '/admin/pause', { what: 'sign-in', paused: false }],
     ['DELETE', '/admin/errors/1'],
     ['DELETE', '/admin/reports/1'],
+    // groups:start
+    ['POST', '/admin/people', { group: 'הטיול', nickname: 'דנה' }],
+    ['DELETE', '/admin/people/1', { nickname: 'דנה' }],
+    // groups:end
   ])('%s %s refuses a guest and an account that is not an admin', async (method, path, body?) => {
     expect((await call(method, path, { body })).status).toBe(401);
     const { token } = await account();
     expect((await call(method, path, { token, body })).status).toBe(403);
-    expect((await call(method, path, { token: await admin(), body })).status).toBe(200);
+    // Let in: there is no such person to delete, and the rest is done.
+    const answer = await call(method, path, { token: await admin(), body });
+    expect(answer.status).toBe(path === '/admin/people/1' ? 404 : 200);
   });
 
   it('are all in the list above', () => {
-    const app = readFileSync('worker/src/app.ts', 'utf8');
     const mine = readFileSync('worker/test/app.test.ts', 'utf8');
-    const routes = [...app.matchAll(/\['(\w+)', '(\/admin[^']*)'/g)];
+    const routes = ROUTES.filter(([, path]) => path.startsWith('/admin'));
     expect(routes.length).toBeGreaterThan(4);
-    for (const [, method, path] of routes)
-      expect(mine).toContain(`['${method}', '${path?.replace(':id', '1')}'`);
+    for (const [method, path] of routes)
+      expect(mine).toContain(`['${method}', '${path.replace(':id', '1')}'`);
   });
 
   it('tells an account its code, and whether it is an admin', async () => {

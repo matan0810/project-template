@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { isRecord } from '../../shared/check';
 import { SAVED } from '../saved';
 
@@ -61,10 +61,18 @@ export function forgetDrafts(): void {
  */
 export function useDraft<K extends string>(form: string, empty: Readonly<Record<K, string>>) {
   const [draft, setDraft] = useState(() => parseDraft(read(form), empty));
-  const put = (next: Record<K, string>) => {
-    keep(form, next);
-    setDraft(next);
+  const set = useCallback(
+    (field: K, text: string) =>
+      setDraft((now) => {
+        const next = { ...now, [field]: text };
+        keep(form, next);
+        return next;
+      }),
+    [form],
+  );
+  const clear = () => {
+    keep(form, empty);
+    setDraft({ ...empty });
   };
-  const set = (field: K, text: string) => put({ ...draft, [field]: text });
-  return [draft, set, () => put({ ...empty })] as const;
+  return [draft, set, clear] as const;
 }

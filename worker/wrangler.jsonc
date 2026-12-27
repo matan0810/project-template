@@ -21,6 +21,9 @@
     { "name": "ERROR_LIMITER", "namespace_id": "6003", "simple": { "limit": 10, "period": 60 } },
     { "name": "USE_LIMITER", "namespace_id": "6004", "simple": { "limit": 60, "period": 60 } },
     { "name": "WRITE_LIMITER", "namespace_id": "6005", "simple": { "limit": 60, "period": 60 } },
+    // groups:start
+    { "name": "INVITE_LIMITER", "namespace_id": "6006", "simple": { "limit": 30, "period": 60 } },
+    // groups:end
   ],
   // Every ten minutes the Worker deletes what has had its time (src/cleanup.ts).
   "triggers": { "crons": ["*/10 * * * *"] },

@@ -1,10 +1,13 @@
 import { useI18n } from '../../i18n/context';
+// groups:start
+import { DeletePerson } from '../groups/DeletePerson';
+// groups:end
 import { AdminLog } from './AdminLog';
 import { Health } from './Health';
 import { MessageForm } from './MessageForm';
 import { Numbers } from './Numbers';
 import { Reports } from './Reports';
-import { StopSignIn } from './StopSignIn';
+import { Stops } from './Stops';
 import { useOverview } from './useOverview';
 import styles from './Admin.module.css';
 
@@ -27,7 +30,10 @@ export default function Admin() {
           <MessageForm now={overview.message} busy={busy} run={run} />
           <Health overview={overview} busy={busy} run={run} />
           <AdminLog lines={overview.log} />
-          <StopSignIn paused={overview.paused} busy={busy} run={run} />
+          {/* groups:start */}
+          <DeletePerson />
+          {/* groups:end */}
+          <Stops stopped={overview.stopped} busy={busy} run={run} />
         </>
       )}
     </div>

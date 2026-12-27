@@ -5,6 +5,9 @@ import { accessible, noOverflow } from '../lib.mjs';
 const SCREENS = ['', '#/about', '#/settings'];
 // server:start
 SCREENS.push('#/privacy', '#/report', '#/signed-in?error=failed');
+// groups:start
+SCREENS.push('#/groups', '#/group/none', '#/join/none');
+// groups:end
 // server:end
 
 // Nothing in the bar is cut by its edge, and nothing covers anything else.

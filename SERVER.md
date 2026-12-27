@@ -89,8 +89,8 @@ account's deletion, sessions, the rate limits, the deletions on time, errors fro
 devices, the server's own failures, daily counts of use, the daily warnings (below), the admin's page (part 2), the first migration, the tests and the
 deploy. A project adds its own tables, endpoints and roles.
 
-Not there, because only some projects need them: live rooms (Durable Objects), groups with their
-roles, invites, phases and audit log (part 2), and the sync of
+Not there, because only some projects need them: live rooms (Durable Objects), the phases of
+a game (part 2), and the sync of
 a person's data between devices. **A backup of the database** is not there either, and is an open
 question on every site: Cloudflare's D1 can go back in time for a limited number of days, and
 nothing is kept outside it.
@@ -141,7 +141,7 @@ What failed is read on the admin's page.
 
 A line of the database's size is told once. One of a day's numbers is told again only a month later, once its
 issue is closed. The free plan's numbers are in `shared/free.ts`, and the lines in `scripts/usage.ts`. The lines
-for groups and members belong to a site that has groups, which adds them there.
+for groups and members go with the groups (`npm run no-groups`).
 
 ## Part 2. People and access
 
@@ -198,10 +198,13 @@ Rules:
 - The site's admin can delete either of them for good at once, for a request that comes by email, and also
   someone who never signed in: found by the group's name and the nickname, both in full, with no list of groups and
   none of what anyone wrote. A place in past games and a line in the log stay, without the name. The working
-  example is `worker/src/people.ts` in `matan0810/family-bingo`.
+  example is `worker/src/groups/people.ts`.
 - The page of privacy says what stays, for how long, and how to ask for removal.
 
-The working example, tests included, is `worker/src/{groups,idle,account}.ts` in `matan0810/douze`.
+The template has all of it: `shared/groups/`, `worker/src/groups/`, `src/server/groups/`, and the tests in
+`worker/test/groups/`. In it, whoever leaves and whoever is taken out are both hidden, and deleted after a year; a
+project with entries that must stay in sight says so in its `DESIGN.md`. A site without groups runs
+`npm run no-groups`, once.
 
 ### Sign-in: one method for every site (the owner, 2026-12-20)
 
@@ -374,7 +377,9 @@ Like WhatsApp or Discord:
 - Every admin can share the link at any time, from any device (the owner, 2026-12-26). So beside the hash that
   a join is checked against, the secret is kept encrypted: AES-GCM with a new random nonce each time, and a key
   derived for each group from the Worker's pepper. The database alone opens nothing, and a deleted group
-  leaves no link. The working example is `worker/src/{invites,seal}.ts` in `matan0810/douze`.
+  leaves no link. The working example is `worker/src/groups/invites.ts`.
+- The secret leaves the address once the link is opened, so it is not in the browser's history nor in the way
+  back from the sign-in, which passes through the server. It waits in the tab (`src/server/groups/JoinScreen.tsx`).
 - Only the owner makes a new link, and the old one stops working at once; the members already in stay in.
 - A link does not expire and has no maximum of uses unless a project needs it.
 - An optional "an admin approves each new member" is off by default for friends.
@@ -401,22 +406,25 @@ Like WhatsApp or Discord:
   test holds the deployed ones to them. What anyone may send and is written down also has a daily limit for
   everyone together, a plain sum in the database.
 - A save made on something that changed meanwhile is refused with `409`: the request says what it was made on
-  (`from`), and the site shows what is there now and keeps what was typed, to be saved over it knowingly.
+  (`from`), and the site shows what is there now and keeps what was typed, to be saved over it knowingly. The working example is the group's name:
+  `renameGroup` in `worker/src/groups/groups.ts` and `src/server/groups/GroupName.tsx`.
 
 ### Limits (defaults; a project may lower them, and raises one only with a reason)
 
-| What                                      | Limit                                                      |
-| ----------------------------------------- | ---------------------------------------------------------- |
-| Request body                              | 32 KB                                                      |
-| Names (member, group)                     | 1 to 40 characters, cleaned of control and direction marks |
-| Members in a group                        | 40                                                         |
-| Groups one account owns                   | 10                                                         |
-| Sign-ins started from one address         | 10 a minute                                                |
-| Groups in all                             | 2,000, with the warnings of part 1                         |
-| Writes from one account                   | 60 a minute                                                |
-| Joins and failed secrets from one address | 10 a minute (a secret is 256 random bits)                  |
-| Live room connections                     | 50 per group                                               |
-| Each log                                  | 1,000 entries (the group's: per group), or 1 year          |
+| What                                          | Limit                                                                   |
+| --------------------------------------------- | ----------------------------------------------------------------------- |
+| Request body                                  | 32 KB                                                                   |
+| Names (member, group)                         | 1 to 40 characters, cleaned of control and direction marks              |
+| Members in a group                            | 40                                                                      |
+| Groups one account owns                       | 10                                                                      |
+| Sign-ins started from one address             | 10 a minute                                                             |
+| Groups in all                                 | 2,000, with the warnings of part 1                                      |
+| Writes from one account                       | 60 a minute                                                             |
+| Invitations shown from one address            | 30 a minute (a family joins from one home; a secret is 256 random bits) |
+| Groups opened in a day, by everyone           | 100                                                                     |
+| Those out of a group, kept to be brought back | 1 year, and 80 nicknames in a group with those in it                    |
+| Live room connections                         | 50 per group                                                            |
+| Each log                                      | 1,000 entries (the group's: per group), or 1 year                       |
 
 ### Two logs, kept apart (OWASP: logging)
 
@@ -481,10 +489,8 @@ What the site's owner needs to look after it from a phone, in this order. Only a
 
 Everything done here is written to the log. A site leaves out only what it has nothing for.
 
-The template has all of it but what is about groups, which comes with them: `src/server/admin/`,
-`shared/admin.ts`, `worker/src/{admin,site,adminLog}.ts`. A project adds what it needs first on the page, its own
-totals and its own acts. The working example with groups is `src/screens/admin/`, `shared/site.ts`,
-`worker/src/site.ts` and `worker/src/admin.ts` in `matan0810/douze`.
+The template has all of it: `src/server/admin/`, `shared/admin.ts`, `worker/src/{admin,site,adminLog}.ts`. A project adds what it needs first on the page, its own
+totals and its own acts.
 
 ### When the owner is away
 

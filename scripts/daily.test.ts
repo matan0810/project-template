@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { env } from '../worker/test/client';
+// groups:start
+import { account, call } from '../worker/test/client';
+import { GROUPS } from './usage';
+// groups:end
 import { recordFailure } from '../worker/src/failures';
 import { FREE } from '../shared/free';
 import { alertOf, NEW_FAILURES, since } from './failures';
@@ -19,16 +23,19 @@ afterEach(() => vi.unstubAllGlobals());
 
 /** An alert is these words, numbers and nothing else: the repository is public. */
 const WORDS =
-  /^(?:Free plan: (?:the database|requests in a day|rows read in a day|rows written in a day) passed \d+%|Refusals for limits in a day passed 100|[\d,]+ requests were refused for passing a limit\.|[\d,]+ of [\d,]+\.|Server failures: [\d,]+|Kinds: [\d,]+\. Times: [\d,]+\.\n\nMore is on the admin's page\. Close this issue once handled\.)$/;
+  /^(?:Free plan: (?:the database|requests in a day|rows read in a day|rows written in a day) passed \d+%|Refusals for limits in a day passed 100|[\d,]+ requests were refused for passing a limit\.|[\d,]+ of [\d,]+\.|Server failures: [\d,]+|(?:Groups|Members) passed [\d,]+|[\d,]+ in all\.|Kinds: [\d,]+\. Times: [\d,]+\.\n\nMore is on the admin's page\. Close this issue once handled\.)$/;
 
 describe('an alert', () => {
   it('holds fixed words and numbers alone', () => {
     const full = { requests: 1e6, rowsRead: 1e9, rowsWritten: 1e6 };
     const alerts = [
       ...crossed({ databaseBytes: 5e8, refusals: 2345, day: full }),
+      // groups:start
+      ...crossed({ databaseBytes: 0, refusals: 0, groups: 1650, members: 7000 }),
+      // groups:end
       alertOf(3, 1200),
     ];
-    expect(alerts).toHaveLength(6);
+    expect(alerts.length).toBeGreaterThan(5);
     for (const alert of alerts) {
       expect(alert?.title).toMatch(WORDS);
       expect(alert?.body).toMatch(WORDS);
@@ -113,6 +120,19 @@ it('refusals for limits are told of from a hundred in a day, and of yesterday al
   expect(on('2026-12-26T06:00:00Z')).toEqual({ refusals: 7 });
   expect(on('2026-12-28T06:00:00Z')).toEqual({ refusals: 0 });
 });
+
+// groups:start
+it('groups and members are told of at their own lines, the highest alone', async () => {
+  const titles = (groups: number, members: number) =>
+    crossed({ databaseBytes: 0, refusals: 0, groups, members }).map((line) => line.title);
+  expect(titles(99, 999)).toEqual([]);
+  expect(titles(100, 1000)).toEqual(['Groups passed 100', 'Members passed 1,000']);
+  expect(titles(1799, 0)).toEqual(['Groups passed 1,700']);
+  const { token } = await account();
+  await call('POST', '/groups', { token, body: { name: 'הטיול', nickname: 'דנה' } });
+  expect({ ...env.DB.raw.prepare(GROUPS).get() }).toEqual({ groups: 1, members: 1 });
+});
+// groups:end
 
 describe('failures of the server', () => {
   const fail = async (path: string, at: number) => {

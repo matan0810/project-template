@@ -275,7 +275,7 @@ production can never drift apart. A new check belongs there.
 
 | Job                                    | What it proves                                                                                                                                           |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Types, lint, format, audit, unit tests | `npm audit --omit=dev --audit-level=high`, `npm run check`, `npm run worker:build`                                                                       |
+| Types, lint, format, audit, unit tests | `npm audit --omit=dev --audit-level=high`, `npm run check`, `npm run worker:build`, `npm run worker:test`                                                |
 | Browser smoke test                     | `npm run size`: the first download stays within its budget; `npm run e2e`: every screen on desktop and phone, every language, both themes, accessibility |
 
 ## 8. Versions

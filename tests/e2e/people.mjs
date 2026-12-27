@@ -9,7 +9,11 @@ export async function device({ open, url }, tag, person, options = {}) {
     ...options,
   });
   await page.goto(`${url}#/settings`);
-  return { context, page, button: (name) => page.getByRole('button', { name }) };
+  return {
+    context,
+    page,
+    button: (name, options) => page.getByRole('button', { name, ...options }),
+  };
 }
 
 export async function signIn({ page }) {

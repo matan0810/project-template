@@ -1,4 +1,11 @@
-import { parseMessage, parseNewMessage, parsePause, type SiteMessage } from '../../shared/admin';
+import {
+  parseMessage,
+  parseNewMessage,
+  parsePause,
+  type AdminAct,
+  type SiteMessage,
+  type Stop,
+} from '../../shared/admin';
 import { readAdmin } from './admin';
 import { logged } from './adminLog';
 import { adminOf } from './admins';
@@ -8,10 +15,11 @@ import { address, limited } from './rate';
 import { first, int, text } from './sql';
 
 // What an admin sets for the whole site (SERVER.md, "The admin's page"): a message to everyone,
-// and signing in being stopped.
+// and what is stopped.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const BODY_MAX = 2048;
+type Key = 'message' | 'pause' | 'pause-groups';
 
 /** The message on the site now, and when it goes by itself. */
 export async function messageNow(env: Env): Promise<(SiteMessage & { until: number }) | null> {
@@ -24,9 +32,19 @@ export async function messageNow(env: Env): Promise<(SiteMessage & { until: numb
   return message ? { ...message, until: int(row, 'until') } : null;
 }
 
-/** Whether signing in is stopped, for all but the admins (auth.ts). */
-export const isPaused = async (env: Env): Promise<boolean> =>
-  (await first(env.DB.prepare("SELECT key FROM site_state WHERE key = 'pause'"))) !== undefined;
+/** What each is kept under, and what the log calls stopping it and allowing it again. */
+const PAUSES: Record<Stop, { key: Key; acts: [AdminAct, AdminAct] }> = {
+  'sign-in': { key: 'pause', acts: ['stop', 'resume'] },
+  // groups:start
+  groups: { key: 'pause-groups', acts: ['stop-groups', 'resume-groups'] },
+  // groups:end
+};
+
+/** Whether an admin stopped it. */
+export const isStopped = async (env: Env, what: Stop): Promise<boolean> =>
+  (await first(
+    env.DB.prepare('SELECT key FROM site_state WHERE key = ?1').bind(PAUSES[what].key),
+  )) !== undefined;
 
 /**
  * GET /site: what everyone is told, signed in or not. Asked at every visit, so it is limited by
@@ -38,12 +56,12 @@ export async function readSite(request: Request, env: Env): Promise<Response> {
   return json({ message: now && { he: now.he, en: now.en } });
 }
 
-const put = (env: Env, key: 'message' | 'pause', body: unknown, until: number | null) =>
+const put = (env: Env, key: Key, body: unknown, until: number | null) =>
   env.DB.prepare(
     `INSERT INTO site_state (key, body, until) VALUES (?1, ?2, ?3)
      ON CONFLICT (key) DO UPDATE SET body = excluded.body, until = excluded.until`,
   ).bind(key, JSON.stringify(body), until);
-const clear = (env: Env, key: 'message' | 'pause') =>
+const clear = (env: Env, key: Key) =>
   env.DB.prepare('DELETE FROM site_state WHERE key = ?1').bind(key);
 
 /** POST /admin/message {he, en, days}: one line at the top of the site, for that long. */
@@ -67,15 +85,17 @@ export async function clearMessage(request: Request, env: Env): Promise<Response
   return readAdmin(request, env);
 }
 
-/** POST /admin/pause {paused}: stops signing in for all but the admins, or allows it again. */
+/** POST /admin/pause {what, paused}: stops one thing for all but the admins, or allows it again. */
 export async function setPause(request: Request, env: Env): Promise<Response> {
   await adminOf(request, env);
   const asked = parsePause(await readJson(request, BODY_MAX));
   if (!asked) throw new HttpError(400, 'Not a choice');
-  if (asked.paused !== (await isPaused(env)))
+  const { what, paused } = asked;
+  const { key, acts } = PAUSES[what];
+  if (paused !== (await isStopped(env, what)))
     await env.DB.batch([
-      asked.paused ? put(env, 'pause', true, null) : clear(env, 'pause'),
-      logged(env, asked.paused ? 'stop' : 'resume'),
+      paused ? put(env, key, true, null) : clear(env, key),
+      logged(env, acts[paused ? 0 : 1]),
     ]);
   return readAdmin(request, env);
 }

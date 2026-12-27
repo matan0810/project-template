@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LIMITER_SECONDS, PER_MINUTE } from '../../shared/limits';
 import { accountCode, SIGN_IN_CODE } from '../../shared/account';
@@ -195,7 +194,8 @@ describe('signing in with Google', () => {
     const { user, token } = await account('google-admin');
     env.ADMIN_USERS = accountCode(user);
     const inside = await session();
-    const pause = (paused: unknown) => call('POST', '/admin/pause', { token, body: { paused } });
+    const pause = (paused: unknown) =>
+      call('POST', '/admin/pause', { token, body: { what: 'sign-in', paused } });
     expect((await pause('yes')).status).toBe(400);
     await pause(true);
     await pause(true);
@@ -262,16 +262,30 @@ describe('an account', () => {
     expect([count('users'), count('sessions'), count('sign_in_codes')]).toEqual([1, 1, 0]);
   });
 
-  it('leaves nothing behind: every table that refers to an account is emptied with it', () => {
+  it('leaves nothing behind: no table that refers to accounts has a row of theirs', async () => {
+    const { user, token } = await account();
     const tables = env.DB.raw
       .prepare(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND sql LIKE '%REFERENCES users%'",
       )
       .all()
       .map((row) => String(row.name));
-    expect(tables.length).toBeGreaterThan(0);
-    const code = readFileSync('worker/src/me.ts', 'utf8');
-    for (const table of tables) expect(code, table).toContain(`DELETE FROM ${table} `);
+    // A row of theirs in each. A new table that refers to accounts gets one here.
+    const rows: Record<string, () => unknown> = {
+      sessions: () => undefined,
+      sign_in_codes: () =>
+        env.DB.raw
+          .prepare('INSERT INTO sign_in_codes VALUES (?,?,?,?,?)')
+          .run('c', user, '/', 'd', 1),
+      // groups:start
+      members: () => call('POST', '/groups', { token, body: { name: 'הטיול', nickname: 'דנה' } }),
+      // groups:end
+    };
+    expect(Object.keys(rows).sort()).toEqual(tables.sort());
+    for (const add of Object.values(rows)) await add();
+    for (const table of tables) expect(count(table), table).toBe(1);
+    expect((await call('DELETE', '/me', { token })).status).toBe(204);
+    for (const table of tables) expect(count(table), table).toBe(0);
   });
 
   it('is marked as seen on every signed-in call', async () => {

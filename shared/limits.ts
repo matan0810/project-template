@@ -18,5 +18,9 @@ export const PER_MINUTE = {
   /** A whole campus may share one address. */
   USE_LIMITER: 60,
   WRITE_LIMITER: 60,
+  // groups:start
+  /** Invitations shown, right or wrong. A family joins together, from one address. */
+  INVITE_LIMITER: 30,
+  // groups:end
 } as const;
 export type Limiter = keyof typeof PER_MINUTE;

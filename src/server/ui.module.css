@@ -55,7 +55,9 @@
 .dialog[open],
 .dialog form {
   display: grid;
+  justify-items: start;
   gap: 16px;
+  width: 100%;
 }
 
 .dialog::backdrop {
@@ -70,4 +72,62 @@
 .dialog ul {
   margin: 0;
   padding-inline-start: 20px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+
+.frame {
+  width: 100%;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.list {
+  composes: frame;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding-block: 12px;
+  border-block-end: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.list li:last-child {
+  border-block-end: 0;
+}
+
+/* What cannot be undone, folded away. */
+.danger {
+  padding: 16px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+}
+
+.danger > p {
+  color: var(--muted);
+}
+
+.danger summary {
+  color: var(--danger);
+  font-size: 1.15rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.danger > :not(summary, dialog) {
+  margin-block-start: 12px;
 }

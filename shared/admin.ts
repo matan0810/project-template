@@ -76,8 +76,18 @@ export const parseMessage = parsed(shape<SiteMessage>(words, {}));
 export const parseSite = parsed(
   shape<{ message: SiteMessage | null }>({ message: orNull(shape<SiteMessage>(words, {})) }, {}),
 );
+/** What an admin may stop, each by itself. Whoever is in goes on, and an admin is never stopped. */
+export const STOPS = [
+  'sign-in',
+  // groups:start
+  'groups',
+  // groups:end
+] as const;
+export type Stop = (typeof STOPS)[number];
 /** What `POST /admin/pause` takes. */
-export const parsePause = parsed(shape<{ paused: boolean }>({ paused: bool }, {}));
+export const parsePause = parsed(
+  shape<{ what: Stop; paused: boolean }>({ what: oneOf(STOPS), paused: bool }, {}),
+);
 
 /**
  * What an admin can do to the site, as the log names it: the act and its time alone, never a
@@ -90,6 +100,11 @@ export const ADMIN_ACTS = [
   'resume',
   'error-done',
   'report-done',
+  // groups:start
+  'stop-groups',
+  'resume-groups',
+  'person',
+  // groups:end
 ] as const;
 export type AdminAct = (typeof ADMIN_ACTS)[number];
 export interface AdminLogLine {
@@ -106,9 +121,12 @@ export const LOG_KEEP_LINES = 1000;
 /** What the admin's page shows (`GET /admin`): totals only, never a name. */
 export interface AdminOverview {
   message: (SiteMessage & { until: number }) | null;
-  /** Signing in is stopped, for all but the admins. */
-  paused: boolean;
+  /** What is stopped now, for all but the admins. */
+  stopped: Stop[];
   accounts: number;
+  // groups:start
+  groups: number;
+  // groups:end
   uses: AdminUse[];
   /** The server's version, and when it was deployed; null for one that was not (a local run). */
   version: string | null;
@@ -126,8 +144,11 @@ export const parseAdminOverview = parsed(
   shape<AdminOverview>(
     {
       message: orNull(shape<SiteMessage & { until: number }>({ ...words, until: whole }, {})),
-      paused: bool,
+      stopped: list(oneOf(STOPS), { max: STOPS.length }),
       accounts: whole,
+      // groups:start
+      groups: whole,
+      // groups:end
       uses: list(readAdminUse, { max: USES.length }),
       version: orNull(str({ max: 20, pattern: /^\d+\.\d+\.\d+$/ })),
       deployedAt: orNull(whole),

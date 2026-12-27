@@ -20,6 +20,9 @@ export function localLimiters(most: (name: Limiter) => number): Record<Limiter, 
     ERROR_LIMITER: limiter('ERROR_LIMITER'),
     USE_LIMITER: limiter('USE_LIMITER'),
     WRITE_LIMITER: limiter('WRITE_LIMITER'),
+    // groups:start
+    INVITE_LIMITER: limiter('INVITE_LIMITER'),
+    // groups:end
   };
 }
 /** The limits as they are deployed, for one test's minute. */

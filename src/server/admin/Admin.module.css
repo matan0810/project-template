@@ -13,8 +13,7 @@
   gap: 12px;
 }
 
-.page h2,
-.danger summary {
+.page h2 {
   font-size: 1.15rem;
   font-weight: 600;
 }
@@ -23,8 +22,7 @@
   font-size: 1rem;
 }
 
-.page section > p,
-.danger p {
+.page section > p {
   color: var(--muted);
 }
 
@@ -34,25 +32,20 @@
   overflow-wrap: anywhere;
 }
 
-.facts,
-.list {
-  width: 100%;
-  margin: 0;
-  padding: 0 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  list-style: none;
+.facts {
+  composes: frame from '../ui.module.css';
 }
 
-.facts div,
-.list li {
+.list {
+  composes: list from '../ui.module.css';
+}
+
+.facts div {
   padding-block: 12px;
   border-block-end: 1px solid var(--line);
 }
 
-.facts div:last-child,
-.list li:last-child {
+.facts div:last-child {
   border-block-end: 0;
 }
 
@@ -72,31 +65,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-.list li {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  overflow-wrap: anywhere;
-}
-
 .list small {
   color: var(--muted);
 }
 
 .danger {
-  padding: 16px;
-  border: 1px solid var(--danger);
-  border-radius: var(--radius);
-}
-
-.danger summary ~ * {
-  margin-block-start: 12px;
-}
-
-.danger summary {
-  color: var(--danger);
-  cursor: pointer;
+  composes: danger from '../ui.module.css';
 }
 
 .field {
@@ -109,4 +83,12 @@
 
 .row {
   composes: row from '../ui.module.css';
+}
+
+.stop {
+  composes: stack from '../ui.module.css';
+}
+
+.stop p {
+  color: var(--muted);
 }

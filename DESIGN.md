@@ -33,6 +33,13 @@ admin alone. What the project itself needs goes first, its totals join the numbe
 (`shared/admin.ts`). A message is one line of up to 120 characters, for a day, 3, 7 or 30; the log is kept for a
 year, a thousand lines at most.
 
+### Groups
+
+For a site that has them (`SERVER.md`, "Roles" and "Invites"; the numbers are in `shared/groups/limits.ts`). An
+admin adds and takes out members, frees a nickname, sends the invitation and changes the name; the owner alone
+names admins, renews the link and deletes the group. Whoever leaves or is taken out is hidden, can be brought
+back by an admin for a year, and is then deleted. {{WHAT_A_GROUP_IS_FOR}}
+
 ### Light and dark
 
 The site follows the device until the visitor chooses light or dark in the settings; the choice
@@ -43,12 +50,14 @@ never flashes white.
 
 Every screen has its own address. List them here.
 
-| Address                           | Screen                                                           |
-| --------------------------------- | ---------------------------------------------------------------- |
-| `#/`                              | The first screen; an address the site does not know opens it too |
-| `#/about`                         | About: what the site is, the version, privacy                    |
-| `#/settings`                      | Settings: the language, the theme, and with a server the account |
-| `#/privacy`                       | With a server: the privacy page                                  |
-| `#/report?from=<screen>`          | With a server: telling of a problem                              |
-| `#/admin`                         | With a server: the admin's page                                  |
-| `#/sign-in`, `#/signed-in/<code>` | With a server: the steps to Google's sign-in and back            |
+| Address                           | Screen                                                            |
+| --------------------------------- | ----------------------------------------------------------------- |
+| `#/`                              | The first screen; an address the site does not know opens it too  |
+| `#/about`                         | About: what the site is, the version, privacy                     |
+| `#/settings`                      | Settings: the language, the theme, and with a server the account  |
+| `#/privacy`                       | With a server: the privacy page                                   |
+| `#/report?from=<screen>`          | With a server: telling of a problem                               |
+| `#/groups`, `#/group/<id>`        | With groups: the account's groups, and one of them                |
+| `#/join/<id>/<secret>`            | With groups: an invitation; the secret leaves the address at once |
+| `#/admin`                         | With a server: the admin's page                                   |
+| `#/sign-in`, `#/signed-in/<code>` | With a server: the steps to Google's sign-in and back             |

@@ -9,15 +9,28 @@ import { signOut, startSession } from './session';
 import { deleteAccount, readMe } from './me';
 import { readAdmin } from './admin';
 import { health } from './health';
+// groups:start
+import {
+  deleteGroup,
+  openGroup,
+  readGroup,
+  readGroups,
+  readLog,
+  renameGroup,
+} from './groups/groups';
+import { readInvite, readLink, rotateInvite } from './groups/invites';
+import { addMember, join, leave, releaseName, removeMember, setRole } from './groups/members';
+import { deletePerson, findPeople } from './groups/people';
+// groups:end
 import { clearMessage, readSite, setMessage, setPause } from './site';
 
-type Handler = (request: Request, env: Env, param: string) => Promise<Response>;
+type Handler = (request: Request, env: Env, ...ids: string[]) => Promise<Response>;
 
 /**
- * Every address the API answers; anything else is a 404: deny by default. A path ending in
- * `/:id` takes one more segment, handed to the handler as it is (each checks its own).
+ * Every address the API answers; anything else is a 404: deny by default. Each `:id` in a path is
+ * handed to the handler as it is (each checks its own), and the first that fits is taken.
  */
-const ROUTES: [method: string, path: string, run: Handler][] = [
+export const ROUTES: [method: string, path: string, run: Handler][] = [
   ['GET', '/health', health],
   ['GET', '/site', readSite],
   ['POST', '/errors', createError],
@@ -35,23 +48,42 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
   ['POST', '/admin/pause', setPause],
   ['DELETE', '/admin/errors/:id', deleteError],
   ['DELETE', '/admin/reports/:id', deleteReport],
+  // groups:start
+  ['POST', '/admin/people', findPeople],
+  ['DELETE', '/admin/people/:id', deletePerson],
+  ['GET', '/groups', readGroups],
+  ['POST', '/groups', openGroup],
+  ['GET', '/groups/:id', readGroup],
+  ['DELETE', '/groups/:id', deleteGroup],
+  ['POST', '/groups/:id/name', renameGroup],
+  ['GET', '/groups/:id/audit', readLog],
+  ['GET', '/groups/:id/link', readLink],
+  ['GET', '/groups/:id/invite', readInvite],
+  ['POST', '/groups/:id/invite', rotateInvite],
+  ['POST', '/groups/:id/names', addMember],
+  ['POST', '/groups/:id/members', join],
+  ['DELETE', '/groups/:id/members/me', leave],
+  ['DELETE', '/groups/:id/members/:id', removeMember],
+  ['POST', '/groups/:id/members/:id/release', releaseName],
+  ['POST', '/groups/:id/members/:id/role', setRole],
+  // groups:end
 ];
 
-/** The route a path is for, and its last segment when the route takes one. */
-function match(pathname: string, path: string): string | undefined {
-  if (!path.endsWith('/:id')) return path === pathname ? '' : undefined;
-  const base = path.slice(0, -':id'.length);
-  const rest = pathname.startsWith(base) ? pathname.slice(base.length) : '';
-  return rest && !rest.includes('/') ? rest : undefined;
+/** What stands in a path where a route has `:id`, or undefined when the path is not the route's. */
+function match(pathname: string, path: string): string[] | undefined {
+  const [here, there] = [pathname.split('/'), path.split('/')];
+  if (here.length !== there.length) return undefined;
+  if (there.some((part, i) => (part === ':id' ? !here[i] : part !== here[i]))) return undefined;
+  return here.filter((_, i) => there[i] === ':id');
 }
 
 async function route(request: Request, env: Env, pathname: string): Promise<Response> {
   const here = ROUTES.flatMap(([method, path, run]) => {
-    const param = match(pathname, path);
-    return param === undefined ? [] : [{ method, run, param }];
+    const ids = match(pathname, path);
+    return ids ? [{ method, run, ids }] : [];
   });
   const hit = here.find(({ method }) => method === request.method);
-  if (hit) return hit.run(request, env, hit.param);
+  if (hit) return hit.run(request, env, ...hit.ids);
   throw here.length ? new HttpError(405, 'Method not allowed') : new HttpError(404, 'Not found');
 }
 
@@ -62,7 +94,7 @@ async function route(request: Request, env: Env, pathname: string): Promise<Resp
 export async function handle(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
   const cors = corsHeaders(request, env);
-  const known = ROUTES.find(([, path]) => match(pathname, path) !== undefined)?.[1] ?? '(other)';
+  const known = ROUTES.find(([, path]) => match(pathname, path))?.[1] ?? '(other)';
   const answer =
     request.method === 'OPTIONS'
       ? new Response(null, { status: 204, headers: cors })

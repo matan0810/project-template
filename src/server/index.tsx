@@ -4,6 +4,9 @@ import type { Route } from '../router/route';
 import { refreshAccount } from './account';
 import { HAS_SERVER } from './api';
 import { Admin, Privacy, ReportForm } from './later';
+// groups:start
+import { GroupScreen, GroupsScreen, JoinScreen } from './later';
+// groups:end
 import { askMessage } from './messageStore';
 import { sendError } from './sendError';
 import { SignedIn } from './SignedIn';
@@ -24,6 +27,11 @@ export function serverPages(
   return {
     privacy: { title: t.privacy, page: <Privacy /> },
     report: { title: t.report.title, page: <ReportForm /> },
+    // groups:start
+    groups: { title: t.groups, page: <GroupsScreen /> },
+    group: { title: t.groups, page: <GroupScreen /> },
+    join: { title: t.joinGroup, page: <JoinScreen /> },
+    // groups:end
     admin: { title: t.admin.title, page: <Admin /> },
     'sign-in': { title: t.signIn, page: <SignIn back={params.get('back') ?? '/'} /> },
     'signed-in': { title: t.signIn, page: <SignedIn code={parts[1] ?? ''} params={params} /> },
