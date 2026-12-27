@@ -22,7 +22,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export async function countUses(request: Request, env: Env): Promise<Response> {
   const now = Date.now();
   await limited(env, 'USE_LIMITER', address(request));
-  await capped(env, 'uses', USES_PER_DAY, 24 * 60 * 60, now);
+  await capped(env, 'uses', USES_PER_DAY, now);
   const uses = parseUses(await readJson(request, USE_BODY_MAX));
   if (!uses) throw new HttpError(400, 'Not a use');
   await env.DB.batch(

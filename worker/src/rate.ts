@@ -5,6 +5,8 @@ import { HttpError, kindOf } from './http';
 import { hasPepper, keyed } from './pepper';
 import { first, int, type Sql } from './sql';
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 /** One more refusal today, for the daily check (scripts/usage.ts): a sum, with nothing of who. */
 async function countRefusal(sql: Sql, now: number): Promise<void> {
   try {
@@ -56,18 +58,13 @@ export async function limited(
 }
 
 /**
- * At most `limit` of something from everyone together in a window, counted in the database: a sum
- * with nothing of who. For what is open to anyone and written down, so that however many addresses
- * a flood comes from, it cannot use up the free plan's day.
+ * At most `limit` of something in a day (by UTC), counted in the database. For what is written down:
+ * however many addresses a flood comes from, it cannot use up the free plan's day. `what` names
+ * everyone's together, or one account's by a keyed hash of its own. It ends with the day, not a
+ * day after the first one, so it does not tell when that was.
  */
-export async function capped(
-  env: Env,
-  what: string,
-  limit: number,
-  windowSeconds: number,
-  now: number,
-): Promise<void> {
-  const until = now + windowSeconds * 1000;
+export async function capped(env: Env, what: string, limit: number, now: number): Promise<void> {
+  const until = (Math.floor(now / DAY_MS) + 1) * DAY_MS;
   const row = await first(
     env.DB.prepare(
       `INSERT INTO counters (key, until, count) VALUES (?1, ?2, 1)

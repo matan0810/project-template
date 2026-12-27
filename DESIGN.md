@@ -49,5 +49,6 @@ Every screen has its own address. List them here.
 | `#/about`                         | About: what the site is, the version, privacy                    |
 | `#/settings`                      | Settings: the language, the theme, and with a server the account |
 | `#/privacy`                       | With a server: the privacy page                                  |
+| `#/report?from=<screen>`          | With a server: telling of a problem                              |
 | `#/admin`                         | With a server: the admin's page                                  |
 | `#/sign-in`, `#/signed-in/<code>` | With a server: the steps to Google's sign-in and back            |

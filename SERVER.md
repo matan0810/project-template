@@ -447,18 +447,26 @@ edits them.
   device and kept as a day's sum, 400 days. No identifier and no session goes with it; a browser that
   asks not to be followed, and the admin, are not counted. A project adds only what answers a
   question the owner has.
+- **Problems people tell of** (`POST /reports`, `shared/reports.ts`, the owner, 2026-12-27): up to 300 characters
+  of their own words, with the name of the screen and the version. From someone signed in only, five a day, and
+  a note beside the field asks for nothing personal and says that nobody can be answered. The report has no
+  link to the account: none is written beside it, it holds the day and not the time, and the count of an
+  account's day is a keyed hash in another table that ends with the day. So deleting an account cannot find its
+  reports, and the window that deletes says they stay. Deleted once handled, and in any case within 90 days. Whether
+  a site has it is asked of the owner (README.md, "Starting a project").
 - **Failures of the server** (`worker/src/failures.ts`): the address as the code writes it
   (`/admin/errors/:id`) and the error's class, counted, for 90 days after the last one. Never an id, a query, a
   message or who met it.
 - Requests refused for passing a limit: a day's sum, 30 days.
-- All but the last are read on the admin's page (below), and the privacy page names errors and use.
+- All but the refusals are read on the admin's page (below), and the privacy page names errors and use.
 
 ### The admin's page: one for every site with a server (the owner, 2026-12-25)
 
 What the site's owner needs to look after it from a phone, in this order. Only an account named in
 `ADMIN_USERS` sees it or its link, and each address behind it checks that first.
 
-1. **What the project itself needs** (results to enter, say), if anything.
+1. **What waits for the admin:** the problems people told of, and what the project itself needs (results to
+   enter, say), if anything.
 2. **The site in numbers:** one small card, not a card for each number: a line for the site (groups,
    accounts) and a line for what is on now. Sums of everything together and nothing else: never a name, a
    list of groups or accounts, nor who is in which group.

@@ -26,18 +26,19 @@ Every value read back is parsed and checked (`src/hooks/storage.ts`), never cast
 
 For a site with a server (`worker/migrations/`); everything goes on time (`worker/src/cleanup.ts`).
 
-| What                   | Holds                                                                                   | Until                                                    |
-| ---------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Account                | A keyed hash (HMAC-SHA256) of Google's id; when it was made and last used               | Deleted on request, or 8 years unused (an admin's stays) |
-| Session                | The keyed hash of its token                                                             | Signing out, or a year                                   |
-| Sign-in under way      | Keyed hashes, the PKCE verifier, the place to come back to, the browser's hashed secret | 10 minutes; its one-time code, 2                         |
-| Daily limits           | How many errors and uses came from everyone together; nothing of who                    | A day                                                    |
-| Errors on devices      | The cleaned message, its place in the code, the screen, version and browser; a count    | 90 days                                                  |
-| Failures of the server | The address as the code writes it, with no id or query, and the error's class; a count  | 90 days from the last                                    |
-| Refusals               | For each day, how many requests passed a limit                                          | 30 days                                                  |
-| Use                    | For each day and thing counted, how many devices                                        | 400 days                                                 |
-| Message to everyone    | What an admin wrote for all to read                                                     | The time chosen: up to 30 days                           |
-| Admins' log            | What was done to the site, and when; never by whom, to whom, or a message's words       | A year, or 1,000 lines                                   |
+| What                    | Holds                                                                                                                | Until                                                    |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Account                 | A keyed hash (HMAC-SHA256) of Google's id; when it was made and last used                                            | Deleted on request, or 8 years unused (an admin's stays) |
+| Session                 | The keyed hash of its token                                                                                          | Signing out, or a year                                   |
+| Sign-in under way       | Keyed hashes, the PKCE verifier, the place to come back to, the browser's hashed secret                              | 10 minutes; its one-time code, 2                         |
+| Daily limits            | How many errors, uses and reports came from everyone together, and how many reports from an account, by a keyed hash | The end of the day                                       |
+| Errors on devices       | The cleaned message, its place in the code, the screen, version and browser; a count                                 | 90 days                                                  |
+| Problems people told of | Up to 300 characters of their words, the screen, the version and the day; nothing of whose they are                  | Handled, or 90 days                                      |
+| Failures of the server  | The address as the code writes it, with no id or query, and the error's class; a count                               | 90 days from the last                                    |
+| Refusals                | For each day, how many requests passed a limit                                                                       | 30 days                                                  |
+| Use                     | For each day and thing counted, how many devices                                                                     | 400 days                                                 |
+| Message to everyone     | What an admin wrote for all to read                                                                                  | The time chosen: up to 30 days                           |
+| Admins' log             | What was done to the site, and when; never by whom, to whom, or a message's words                                    | A year, or 1,000 lines                                   |
 
 ## Hosts
 
@@ -48,25 +49,26 @@ reason, a change to the policy and a line here.
 
 ## Threats and what answers them
 
-| Threat                                  | Answer                                                                                 | Checked by                                                                    |
-| --------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Script injection (XSS)                  | Text is rendered as React text; CSP allows only the site's own files; Trusted Types on | e2e: CSP present, no violations                                               |
-| Tampered saved choices                  | Parsed and checked; a bad value means the default                                      | unit (`storage.test.ts`)                                                      |
-| Another site's saved values             | Every saved name starts with the site's own                                            | unit (`saved.test.ts`), e2e                                                   |
-| Someone else's account opened by a link | A sign-in ends only in the browser that began it; the code works once, for two minutes | unit (`accounts.test.ts`)                                                     |
-| A forged or replayed sign-in            | PKCE, a one-time state, a nonce, and every claim of Google's token checked             | unit (`accounts.test.ts`)                                                     |
-| A leaked database                       | No name, email, address or token in it; hashes are keyed by a secret kept elsewhere    | unit (`accounts.test.ts`, `uses.test.ts`)                                     |
-| An admin address called by others       | The admin is checked before anything else                                              | unit (`app.test.ts`)                                                          |
-| An attack through sign-in               | An admin stops signing in for everyone else; whoever is in goes on                     | unit (`accounts.test.ts`), e2e                                                |
-| A flood of errors, counts or sign-ins   | Limits by address and for everyone; bodies capped                                      | unit (`errors.test.ts`, `uses.test.ts`, `accounts.test.ts`, `limits.test.ts`) |
-| Addresses gathered by the limits        | Cloudflare counts in memory, by a keyed hash, for a minute; the database holds none    | unit (`rate.test.ts`)                                                         |
-| A picture that is a page or a script    | Every stored one is held to its type by content; an SVG to nothing active              | unit (`images.test.ts`)                                                       |
-| Personal details in an error            | Cleaned on the device and again on the server                                          | unit (`errorReport.test.ts`, `errors.test.ts`)                                |
-| Details in a public issue or log        | Alerts are made of fixed words and numbers alone                                       | unit (`daily.test.ts`, `uptime.test.ts`)                                      |
-| Personal details in a server failure    | Only the address in the code and the error's class are kept                            | unit (`failures.test.ts`)                                                     |
-| A compromised dependency                | Few runtime dependencies; `npm audit` blocks high advisories; no install scripts       | CI                                                                            |
-| A compromised workflow step             | Read-only permissions by default; checkouts keep no token                              | review                                                                        |
-| A forged release                        | Releases only from the deploy workflow; version, commit and date checked               | unit (`changelog.test.ts`)                                                    |
+| Threat                                  | Answer                                                                                    | Checked by                                                                    |
+| --------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Script injection (XSS)                  | Text is rendered as React text; CSP allows only the site's own files; Trusted Types on    | e2e: CSP present, no violations                                               |
+| Tampered saved choices                  | Parsed and checked; a bad value means the default                                         | unit (`storage.test.ts`)                                                      |
+| Another site's saved values             | Every saved name starts with the site's own                                               | unit (`saved.test.ts`), e2e                                                   |
+| Someone else's account opened by a link | A sign-in ends only in the browser that began it; the code works once, for two minutes    | unit (`accounts.test.ts`)                                                     |
+| A forged or replayed sign-in            | PKCE, a one-time state, a nonce, and every claim of Google's token checked                | unit (`accounts.test.ts`)                                                     |
+| A leaked database                       | No name, email, address or token in it; hashes are keyed by a secret kept elsewhere       | unit (`accounts.test.ts`, `uses.test.ts`)                                     |
+| An admin address called by others       | The admin is checked before anything else                                                 | unit (`app.test.ts`)                                                          |
+| An attack through sign-in               | An admin stops signing in for everyone else; whoever is in goes on                        | unit (`accounts.test.ts`), e2e                                                |
+| A flood of errors, counts or sign-ins   | Limits by address and for everyone; bodies capped                                         | unit (`errors.test.ts`, `uses.test.ts`, `accounts.test.ts`, `limits.test.ts`) |
+| Addresses gathered by the limits        | Cloudflare counts in memory, by a keyed hash, for a minute; the database holds none       | unit (`rate.test.ts`)                                                         |
+| A picture that is a page or a script    | Every stored one is held to its type by content; an SVG to nothing active                 | unit (`images.test.ts`)                                                       |
+| Personal details in an error            | Cleaned on the device and again on the server                                             | unit (`errorReport.test.ts`, `errors.test.ts`)                                |
+| A report traced to who wrote it         | No account beside it, the day alone, its count under a hash of its own until the day ends | unit (`reports.test.ts`)                                                      |
+| Details in a public issue or log        | Alerts are made of fixed words and numbers alone                                          | unit (`daily.test.ts`, `uptime.test.ts`)                                      |
+| Personal details in a server failure    | Only the address in the code and the error's class are kept                               | unit (`failures.test.ts`)                                                     |
+| A compromised dependency                | Few runtime dependencies; `npm audit` blocks high advisories; no install scripts          | CI                                                                            |
+| A compromised workflow step             | Read-only permissions by default; checkouts keep no token                                 | review                                                                        |
+| A forged release                        | Releases only from the deploy workflow; version, commit and date checked                  | unit (`changelog.test.ts`)                                                    |
 
 ## Known limits, accepted
 

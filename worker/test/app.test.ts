@@ -42,6 +42,7 @@ describe('the admin addresses', () => {
     ['DELETE', '/admin/message'],
     ['POST', '/admin/pause', { paused: false }],
     ['DELETE', '/admin/errors/1'],
+    ['DELETE', '/admin/reports/1'],
   ])('%s %s refuses a guest and an account that is not an admin', async (method, path, body?) => {
     expect((await call(method, path, { body })).status).toBe(401);
     const { token } = await account();

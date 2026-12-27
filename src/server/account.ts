@@ -16,6 +16,10 @@ export const safeBack = (back: unknown): string =>
 /** The link of a sign-in button: the site's own step on the way to Google (SignIn.tsx). */
 export const signInHref = (back: string): string => `#/sign-in?back=${encodeURIComponent(back)}`;
 
+/** The form for telling of a problem, which goes with the name of the screen it was met on. */
+export const reportHref = (screen: string): string =>
+  `#/report?from=${encodeURIComponent(screen || 'home')}`;
+
 /**
  * The address that signs in with Google and comes back to `back`. It carries the hash of a
  * secret kept in this browser, which `finishSignIn` must show: a link with someone else's code

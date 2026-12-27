@@ -27,6 +27,8 @@ All changes a user or the owner would notice are recorded here. The format follo
   what admins did, and stopping sign-in when something goes wrong.
 - A privacy page in Hebrew and English, in the wording approved for Pastpaper.
 
+- _Report a problem_, in every screen's footer: a few words, sent by someone signed in with no link to their account,
+  read by the admin and deleted once handled or within 90 days.
 - Every stored picture is held to what its name says, by its content, and every SVG to having nothing active.
 - What was typed and not sent yet waits in its tab, through a session that ended or a refresh.
 

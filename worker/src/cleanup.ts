@@ -6,6 +6,7 @@ import {
   REFUSAL_KEEP_DAYS,
 } from '../../shared/admin';
 import { ERROR_KEEP_DAYS } from '../../shared/errorReport';
+import { REPORT_KEEP_DAYS } from '../../shared/reports';
 import { USE_KEEP_DAYS, dayOfUse } from '../../shared/usage';
 import { adminCodes } from './admins';
 import { SIGN_IN_MS } from './auth';
@@ -20,7 +21,7 @@ export const IDLE_ACCOUNT_MS = IDLE_YEARS * 365.25 * DAY_MS;
 
 /**
  * Deletes everything whose time is up, on the Worker's schedule (`wrangler.jsonc`, every ten
- * minutes), so nothing waits on a request to go and nobody has to remember it: errors, the
+ * minutes), so nothing waits on a request to go and nobody has to remember it: errors, reports, the
  * server's failures, a day's use and refusals, a message to everyone, the admins' log, the sums behind the daily limits once their window ends,
  * expired sessions, unfinished sign-ins, unused sign-in codes and idle
  * accounts, except an admin's.
@@ -36,6 +37,10 @@ export async function cleanUp(env: Env, now: number = Date.now()): Promise<void>
     sql
       .prepare('DELETE FROM refusals WHERE day < ?1')
       .bind(dayOfUse(now - REFUSAL_KEEP_DAYS * DAY_MS)),
+    // The day it is from is one of them, so none is kept longer.
+    sql
+      .prepare('DELETE FROM reports WHERE day <= ?1')
+      .bind(dayOfUse(now - REPORT_KEEP_DAYS * DAY_MS)),
     sql.prepare('DELETE FROM site_state WHERE until < ?1').bind(now),
     sql
       .prepare(

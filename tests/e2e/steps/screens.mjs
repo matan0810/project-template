@@ -4,7 +4,7 @@ import { accessible, noOverflow } from '../lib.mjs';
 // Every screen, by its address: add each new one here.
 const SCREENS = ['', '#/about', '#/settings'];
 // server:start
-SCREENS.push('#/privacy', '#/signed-in?error=failed');
+SCREENS.push('#/privacy', '#/report', '#/signed-in?error=failed');
 // server:end
 
 // Nothing in the bar is cut by its edge, and nothing covers anything else.

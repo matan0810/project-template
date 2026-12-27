@@ -44,7 +44,7 @@ CREATE TABLE sign_in_codes (
 CREATE INDEX sign_in_codes_user ON sign_in_codes (user);
 
 CREATE TABLE counters (
-  -- What is counted, of everyone together: never whose.
+  -- What is counted: of everyone together, or by the keyed hash of an account (rate.ts).
   key TEXT PRIMARY KEY,
   until INTEGER NOT NULL,
   count INTEGER NOT NULL

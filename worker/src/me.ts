@@ -2,6 +2,7 @@ import { accountCode } from '../../shared/account';
 import { isAdmin } from './admins';
 import type { Env } from './env';
 import { json } from './http';
+import { forgetReporter } from './reports';
 import { userOf } from './session';
 import type { Sql, Statement, Value } from './sql';
 
@@ -14,7 +15,7 @@ export async function readMe(request: Request, env: Env): Promise<Response> {
 /** DELETE /me: the account and everything it has, on every device, in one batch. */
 export async function deleteAccount(request: Request, env: Env): Promise<Response> {
   const user = await userOf(request, env);
-  await env.DB.batch(forgetUsers(env.DB, 'id = ?1', user));
+  await env.DB.batch([await forgetReporter(env, user), ...forgetUsers(env.DB, 'id = ?1', user)]);
   return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
 }
 

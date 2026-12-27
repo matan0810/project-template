@@ -2,6 +2,7 @@ import type { Env } from './env';
 import { corsHeaders, guard, HttpError } from './http';
 import { createError, deleteError } from './errors';
 import { recordFailure } from './failures';
+import { createReport, deleteReport } from './reports';
 import { countUses } from './uses';
 import { finishSignIn, startSignIn } from './auth';
 import { signOut, startSession } from './session';
@@ -21,6 +22,7 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
   ['GET', '/site', readSite],
   ['POST', '/errors', createError],
   ['POST', '/uses', countUses],
+  ['POST', '/reports', createReport],
   ['GET', '/auth/google', startSignIn],
   ['GET', '/auth/google/callback', finishSignIn],
   ['POST', '/auth/session', startSession],
@@ -32,6 +34,7 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
   ['DELETE', '/admin/message', clearMessage],
   ['POST', '/admin/pause', setPause],
   ['DELETE', '/admin/errors/:id', deleteError],
+  ['DELETE', '/admin/reports/:id', deleteReport],
 ];
 
 /** The route a path is for, and its last segment when the route takes one. */

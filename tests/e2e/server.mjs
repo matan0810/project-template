@@ -76,6 +76,8 @@ export async function startServer() {
       env.SITE_URL = url;
       env.ALLOWED_ORIGINS = new URL(url).origin;
     },
+    /** The id the server keeps for whoever Google names so. */
+    userOf: (person) => hmac(env.ACCOUNT_PEPPER, `google:${person}`),
     count: (query) => Number(env.DB.raw.prepare(query).get().n),
     run: (query) => env.DB.raw.exec(query),
     /** Waits until a count in the database is `n`: the site tells the server in its own time. */

@@ -75,6 +75,7 @@ describe('the numbers and the health', () => {
       deployedAt: null,
       bytes: null,
       errors: [],
+      reports: [],
       failures: [],
       log: [],
     });

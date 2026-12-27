@@ -1,5 +1,6 @@
 import { bool, DataError, list, num, shape, str, type Read } from './check.ts';
 import { ADMIN_ERRORS_MAX, readAdminError, type AdminError } from './errorReport.ts';
+import { ADMIN_REPORTS_MAX, readAdminReport, type AdminReport } from './reports.ts';
 import { readAdminUse, USES, type AdminUse } from './usage.ts';
 
 /** A failure of the server's own: the address as the code writes it and the kind of error. */
@@ -82,7 +83,14 @@ export const parsePause = parsed(shape<{ paused: boolean }>({ paused: bool }, {}
  * What an admin can do to the site, as the log names it: the act and its time alone, never a
  * nickname, a member's id or whose account did it. A project adds its own.
  */
-export const ADMIN_ACTS = ['message', 'message-down', 'stop', 'resume', 'error-done'] as const;
+export const ADMIN_ACTS = [
+  'message',
+  'message-down',
+  'stop',
+  'resume',
+  'error-done',
+  'report-done',
+] as const;
 export type AdminAct = (typeof ADMIN_ACTS)[number];
 export interface AdminLogLine {
   id: number;
@@ -108,6 +116,7 @@ export interface AdminOverview {
   /** The size of the database; null where the server cannot tell. */
   bytes: number | null;
   errors: AdminError[];
+  reports: AdminReport[];
   failures: AdminFailure[];
   log: AdminLogLine[];
 }
@@ -124,6 +133,7 @@ export const parseAdminOverview = parsed(
       deployedAt: orNull(whole),
       bytes: orNull(whole),
       errors: list(readAdminError, { max: ADMIN_ERRORS_MAX }),
+      reports: list(readAdminReport, { max: ADMIN_REPORTS_MAX }),
       failures: list(
         shape<AdminFailure>(
           { path: str({ max: 200 }), kind: str({ max: 40 }), count: whole, lastAt: whole },

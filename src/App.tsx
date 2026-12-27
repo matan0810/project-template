@@ -8,6 +8,7 @@ import { useRoute } from './router/route';
 // server:start
 import { serverPages, useServer } from './server';
 import { HAS_SERVER } from './server/api';
+import { reportHref } from './server/account';
 import { SiteMessage } from './server/SiteMessage';
 // server:end
 
@@ -68,6 +69,7 @@ export function App() {
         <a href="#/about">{t.about}</a>
         {/* server:start */}
         {HAS_SERVER && screen !== 'about' && <a href="#/privacy">{t.privacy}</a>}
+        {HAS_SERVER && screen !== 'report' && <a href={reportHref(screen)}>{t.report.title}</a>}
         {/* server:end */}
       </footer>
     </>
