@@ -12,6 +12,8 @@ jobs:
   code:
     name: Types, lint, format, audit, unit tests
     runs-on: ubuntu-latest
+    # A step that hangs, such as a download, would otherwise hold a release for six hours.
+    timeout-minutes: 15
     steps:
       # The token is not left in .git/config, where any package run later could read it.
       - uses: actions/checkout@v7
@@ -44,6 +46,7 @@ jobs:
   browser:
     name: Browser smoke test (desktop and phone, Hebrew and English)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:

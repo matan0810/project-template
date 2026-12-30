@@ -26,6 +26,8 @@ jobs:
       artifact: github-pages-${{ github.run_attempt }}
     needs: checks
     runs-on: ubuntu-latest
+    # A step that hangs, such as a download, would otherwise hold a release for six hours.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -45,6 +47,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       pages: write
       id-token: write
@@ -60,6 +63,7 @@ jobs:
   release:
     needs: deploy
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     env:
