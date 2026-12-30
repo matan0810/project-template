@@ -15,6 +15,8 @@ import { first } from './sql';
 
 const GOOGLE_AUTH = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN = 'https://oauth2.googleapis.com/token';
+/** How long Google has to answer. */
+const ANSWER_MS = 8000;
 const GOOGLE_ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
 export const SIGN_IN_MS = 10 * 60 * 1000;
 
@@ -102,6 +104,27 @@ function readIdToken(token: unknown, clientId: string, nonce: string, now: numbe
 }
 
 /**
+ * The ID token Google gives for a code, or undefined when it gives none: with no answer the person
+ * goes back to the site, which says so, and does not stay on the Worker's address.
+ */
+async function exchange(fields: Record<string, string>): Promise<unknown> {
+  try {
+    const answer = await fetch(GOOGLE_TOKEN, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ ...fields, grant_type: 'authorization_code' }),
+      signal: AbortSignal.timeout(ANSWER_MS),
+    });
+    const body: unknown = answer.ok ? await answer.json() : null;
+    return typeof body === 'object' && body !== null && 'id_token' in body
+      ? body.id_token
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * GET /auth/google/callback: Google's answer. The code is exchanged for an ID token straight
  * from Google over TLS, which OpenID Connect lets a server trust without checking its
  * signature; its issuer, audience, nonce and expiry are checked all the same.
@@ -123,21 +146,13 @@ export async function finishSignIn(request: Request, env: Env): Promise<Response
   const code = params.get('code');
   if (!code || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET)
     return redirect(toSite(env, '/signed-in', { error: 'cancelled', back }));
-  const answer = await fetch(GOOGLE_TOKEN, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      code,
-      client_id: env.GOOGLE_CLIENT_ID,
-      client_secret: env.GOOGLE_CLIENT_SECRET,
-      redirect_uri: callbackUrl(request),
-      grant_type: 'authorization_code',
-      code_verifier: String(started.verifier),
-    }),
+  const idToken = await exchange({
+    code,
+    client_id: env.GOOGLE_CLIENT_ID,
+    client_secret: env.GOOGLE_CLIENT_SECRET,
+    redirect_uri: callbackUrl(request),
+    code_verifier: String(started.verifier),
   });
-  const body: unknown = answer.ok ? await answer.json().catch(() => null) : null;
-  const idToken =
-    typeof body === 'object' && body !== null && 'id_token' in body ? body.id_token : undefined;
   const who = readIdToken(idToken, env.GOOGLE_CLIENT_ID, await nonceOf(env, state), now);
   if (!who) return redirect(toSite(env, '/signed-in', { error: 'failed', back }));
   const user = await keyed(env, `google:${who.sub}`);

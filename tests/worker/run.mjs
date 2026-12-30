@@ -68,6 +68,7 @@ async function call(name, method, path, body, invite) {
   const answer = await fetch(base + path, {
     method,
     headers: {
+      'Content-Type': 'application/json',
       Authorization: `Bearer ${tokenOf(name)}`,
       ...(invite ? { 'X-Invite': invite } : {}),
     },

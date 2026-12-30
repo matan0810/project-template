@@ -27,13 +27,21 @@ export function call(
     origin,
     token,
     invite,
-  }: { body?: unknown; from?: string; origin?: string; token?: string; invite?: string } = {},
+    type = 'application/json',
+  }: {
+    body?: unknown;
+    from?: string;
+    origin?: string;
+    token?: string;
+    invite?: string;
+    type?: string;
+  } = {},
 ) {
   const headers: Record<string, string> = { 'CF-Connecting-IP': from };
   if (token) headers.Authorization = `Bearer ${token}`;
   if (invite) headers['X-Invite'] = invite;
   if (origin) headers.Origin = origin;
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (body !== undefined) headers['Content-Type'] = type;
   return handle(
     new Request(`https://api.test${path}`, {
       method,

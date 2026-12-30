@@ -122,6 +122,15 @@ describe('signing in with Google', () => {
     expect(await (await trade(`${mine}.${other}`)).json()).toMatchObject({ name: '' });
   });
 
+  it('leads back to the site when Google does not answer', async () => {
+    const started = await start('/settings');
+    const state = new URL(started.headers.get('Location') ?? '').searchParams.get('state') ?? '';
+    google().mockRejectedValue(new TypeError('no network'));
+    const answer = await call('GET', `/auth/google/callback?code=abc&state=${state}`);
+    expect(answer.status).toBe(302);
+    expect(siteParams(answer).get('error')).toBe('failed');
+  });
+
   it('refuses a request with anything more in it', async () => {
     const { code } = await signIn();
     const body = { code, secret: SECRET, admin: true };

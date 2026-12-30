@@ -6,6 +6,18 @@ All changes a user or the owner would notice are recorded here. The format follo
 
 ## [Unreleased]
 
+### Fixed
+
+- A sign-in in which Google does not answer leads back to the site, which says so, instead of an error on the
+  server's own address.
+
+### Security
+
+- The server takes a body only when it says that it is JSON. Any other gets `415`.
+- Build tools updated past known advisories (`cross-spawn`, `minimatch`). Neither is part of a site.
+- The Google secrets go to the Worker with no file of them left on the way.
+- Every job of the workflows has a time limit.
+
 ### Added
 
 - The first screen, in Hebrew and English, with the version in the header.
