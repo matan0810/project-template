@@ -44,7 +44,7 @@ Built on these professional references:
 | Awake on the free plan               | Always                                        | Always                                  | Sleeps; about 30 s to wake |
 | Sign-in with Google                  | Our own code (about a day's work)             | Built in                                | Our own code               |
 | Works with no reception, syncs later | Our own code                                  | Built in                                | Our own code               |
-| Already used by                      | OnAir (`live-video`)                          | family-bingo                            | kavoom                     |
+| Used when this was decided           | OnAir (`live-video`)                          | family-bingo                            | kavoom                     |
 
 ### The drawbacks, side by side
 
@@ -73,14 +73,17 @@ cell marked in a tunnel is sent later. The owner decided that this is not needed
 so family-bingo moves to Cloudflare too. A project that ever needs offline play adds a local
 copy and a queue of pending changes; that is not part of this standard.
 
-### Moving the existing servers
+### The servers today
 
-| Project      | Today                    | Plan                                                                        |
-| ------------ | ------------------------ | --------------------------------------------------------------------------- |
-| OnAir        | Cloudflare Worker and KV | Stays; adopts part 2 when it gains users                                    |
-| Douze        | No server                | Built on Cloudflare from the start                                          |
-| kavoom       | Node on Render           | Each room becomes a Durable Object; the site moves to Workers static assets |
-| family-bingo | Firebase                 | Moves to Cloudflare: D1 for the game, the access model of part 2            |
+All of them are on Cloudflare.
+
+| Project                             | What runs there                                                                             |
+| ----------------------------------- | ------------------------------------------------------------------------------------------- |
+| OnAir (`live-video`)                | A Worker with D1 and KV; the site on GitHub Pages                                           |
+| Douze (`douze`)                     | A Worker with D1; the site on GitHub Pages                                                  |
+| KAVOOM (`kavoom`)                   | One Worker that serves the site too; each room is a Durable Object, in memory only          |
+| Family bingo (`family-bingo`)       | A Worker with D1, and a Durable Object for the live game; the site on GitHub Pages          |
+| Hall of Fame (`fantazy-statistics`) | A Worker with D1; the site on Workers static assets, at an address and an origin of its own |
 
 ### What the template already has
 
@@ -115,7 +118,11 @@ time to go in `worker/src/cleanup.ts`, its line in `SECURITY.md` and its words o
 - **Secrets:** a Cloudflare account API token of the project's own (part 2, "What the owner sets
   up"), and the account id, are kept in the repository's secrets. Runtime secrets are set
   with `wrangler secret`. Nothing is in the repository.
-- **The site** stays on GitHub Pages. The CSP's `connect-src` gains the Worker's host, and only
+- **The site** is on GitHub Pages, or on Cloudflare too, as Workers static assets, still free: at
+  `https://<site>.mey-apps.workers.dev` it has an origin of its own, so no other site reads what it saves, and it
+  sends real security headers (`frame-ancestors` among them). The working example is `hosting/` in
+  `matan0810/fantazy-statistics`, with the page that sends people on from the old address. Which of the two is
+  asked of the owner. The CSP's `connect-src` gains the Worker's host, and only
   that; `SECURITY.md` lists it with the reason.
 
 ### Watching usage: warnings before trouble
@@ -232,7 +239,8 @@ script of Google's ever runs on a site, so the Content Security Policy stays clo
    exchanges the code (with the client secret and the verifier) at Google's token endpoint,
    and checks the ID token: issuer, audience, expiry, `nonce`, and `email_verified` when it
    asked for the email. Received straight from Google over TLS, its signature need not be
-   checked (OpenID Connect Core 3.1.3.7).
+   checked (OpenID Connect Core 3.1.3.7). Google has eight seconds to answer: when it does not, the person goes back
+   to the site, which says so, and is not left on the Worker's address.
 4. The Worker makes or finds the account and sends the browser to
    `<SITE_URL>#/signed-in/<code>`: a one-time code, valid two minutes and kept with
    `device`. **The session token never travels in an address.**
@@ -298,7 +306,7 @@ the git history.
 **The privacy page is a plain, direct link** (the owner, 2026-12-26): the page's full address in an `<a>`,
 never a window or a frame of the site over it. Google's review of the sign-in needs an address that opens the page
 itself, and a site that later gets a privacy page of its own changes the address and nothing else. The link is in
-the footer, once on a page: on _About_ it is a row there, and the footer leaves it out. The Content Security
+the footer, once on a page: on _About_, and in the settings where they have one, it is a row there, and the footer leaves it out. The Content Security
 Policy needs no `frame-src` for it.
 
 **Admins**, where a site has any beyond its groups' own roles: the account codes in the
@@ -365,8 +373,9 @@ it takes a domain of the owner's own. No logo is uploaded before then.
 
 **The known limit, the same on every site:** all the owner's sites on GitHub Pages share the
 origin `matan0810.github.io`, and with it `localStorage`. A script that got into one could read
-another's session. The answer is a domain of the owner's own, with each site on its own
-subdomain (its own origin); it costs money, so it waits for the owner's yes.
+another's session. A site served by Cloudflare has an origin of its own already (part 1); for the
+rest, the answer is a domain of the owner's own, with each site on its own subdomain; it costs
+money, so it waits for the owner's yes.
 
 ### Invites
 
@@ -394,7 +403,8 @@ Like WhatsApp or Discord:
 ### Requests (ASVS: API and web service)
 
 - CORS allows the site's own origin only.
-- Request bodies are JSON only, with a size cap, parsed by `shared/`.
+- Request bodies are JSON only and said to be (`Content-Type`, else `415`), so no other page can send one
+  without the browser asking first; with a size cap, and parsed by `shared/`.
 - An unknown field is refused, not ignored (OWASP: mass assignment).
 - Every id and country is checked against a closed list, and every length and number is capped.
 - Errors say what was wrong in general terms: no stack, no data, no hint that a secret was

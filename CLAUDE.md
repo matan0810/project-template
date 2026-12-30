@@ -170,6 +170,9 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
   `draggable={false}`, and a browser test drags it, also while it is still moving. Every other picture and
   link keeps the browser's own ways: saving, copying, dragging to another tab.
 - A screen that fails says so and offers a way back (`ErrorBoundary`), never a blank page.
+- **A part of the site downloaded only when it is opened** is asked for again by itself when it does not come,
+  and once more on the next visit to it, with no refresh; a browser test drops its file on the way. In the
+  template it is `later` (`src/server/loadAgain.tsx`).
 - No new runtime dependency without a reason in the commit body.
 - **About, in every project** (the owner, 2026-12-25; `src/pages/About.tsx`, `#/about`): what the
   site is in one sentence, its version, privacy, and credit to whoever's pictures, sounds or data it
@@ -241,9 +244,11 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
   hiding, and "delete" only for what is gone. The privacy page speaks of the automatic deletion only
   once it is live, and only in words the owner approved after seeing the facts.
 - Supply chain: `ignore-scripts=true` in `.npmrc`, `npm ci` from the lockfile, `npm audit`
-  blocks high advisories in runtime dependencies.
+  blocks high advisories in runtime dependencies. One in a build or test tool is a warning on every run: the
+  tool is updated as soon as a fixed version exists, and never taken down to an old major to silence it.
 - CI: read-only permissions by default, more only for the job that needs it; checkouts do
-  not keep the token (`persist-credentials: false`); no untrusted text in shell commands.
+  not keep the token (`persist-credentials: false`); no untrusted text in shell commands; every job has a time
+  limit (`timeout-minutes`), so that a step that hangs does not hold a release for hours.
 - `SECURITY.md` keeps the threat model: each threat, its answer and the test that proves it,
   plus the known limits that were accepted.
 
@@ -366,7 +371,8 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
 - **Stack:** React, TypeScript (strict), Vite, CSS Modules, Vitest, Playwright for the
   browser test. Node 22 (`.nvmrc`). The site ships React and nothing else.
 - **Hosting:** GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push to
-  `{{PROD}}`; the repository's name in `package.json` is the site's path.
+  `{{PROD}}`; the repository's name in `package.json` is the site's path. The other way, for a site that needs an
+  origin of its own, is Cloudflare (`SERVER.md`, "How a server project is laid out").
 - **Server:** a Cloudflare Worker with a D1 database (`worker/`, `SERVER.md`), deployed by
   `.github/workflows/deploy-worker.yml`; what the site and the Worker both check is in `shared/`,
   and the site's side in `src/server/`. Its address is `api` in `package.json`.
