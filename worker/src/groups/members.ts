@@ -87,7 +87,7 @@ export async function addMember(request: Request, env: Env, groupId: string): Pr
   const who = await writer(request, env, groupId, 'member.add');
   const { nickname } = await readBody(request, readNickname);
   const held = await named(env, groupId, nickname);
-  if (held && held.removed_at === null) throw refuse('name-taken');
+  if (held?.removed_at === null) throw refuse('name-taken');
   await roomFor(env, groupId, held !== undefined);
   const id = held ? text(held, 'id') : newId();
   await change(env, who, { log: [held ? 'member.back' : 'member.add', id] }, [

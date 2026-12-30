@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { useI18n } from '../i18n/context';
 import { deleteAccount, type Deleted } from './account';
 import { Dialog } from './Dialog';
@@ -15,7 +15,7 @@ export function DeleteAccount({ onClose }: { onClose: () => void }) {
   const [state, setState] = useState<Deleted | 'asking' | 'deleting'>('asking');
   const words = t.deleting;
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: SubmitEvent) => {
     event.preventDefault();
     if (state === 'deleting' || !isTyped(typed, t.deleteWord)) return;
     setState('deleting');

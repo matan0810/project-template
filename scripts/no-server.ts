@@ -10,6 +10,7 @@
  */
 import { globSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { objectIn, readJson } from './project.ts';
 
 /** What only a server needs. */
 export const SERVER_ONLY = [
@@ -56,13 +57,14 @@ export const markedFiles = (): string[] =>
 export function without(part: 'server' | 'groups', text: string): string {
   const marks = new RegExp(`^\\s*(?://|#|\\{/\\*) ${part}:(start|end)(?: \\*/\\})?$`);
   let inside = false;
-  const kept = text.split('\n').filter((line) => {
+  const kept: string[] = [];
+  for (const line of text.split('\n')) {
     const mark = marks.exec(line)?.[1];
-    if (!mark) return !inside;
-    if (inside === (mark === 'start')) throw new Error(`${part}:${mark} has no pair`);
-    inside = mark === 'start';
-    return false;
-  });
+    if (mark) {
+      if (inside === (mark === 'start')) throw new Error(`${part}:${mark} has no pair`);
+      inside = mark === 'start';
+    } else if (!inside) kept.push(line);
+  }
   if (inside) throw new Error(`${part}:start has no pair`);
   return kept.join('\n');
 }
@@ -73,14 +75,17 @@ function main() {
     const kept = without('server', text);
     if (kept !== text) writeFileSync(file, kept);
   }
-  const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+  const pkg = readJson('package.json');
+  const scripts = objectIn(pkg.scripts, 'package.json, scripts');
+  const devDependencies = objectIn(pkg.devDependencies, 'package.json, devDependencies');
   delete pkg.api;
-  delete pkg.scripts['worker:build'];
-  delete pkg.scripts['worker:test'];
-  delete pkg.scripts['no-server'];
-  delete pkg.scripts['no-groups'];
-  delete pkg.devDependencies.wrangler;
-  writeFileSync('package.json', `${JSON.stringify(pkg, null, 2)}\n`);
+  delete scripts['worker:build'];
+  delete scripts['worker:test'];
+  delete scripts['no-server'];
+  delete scripts['no-groups'];
+  delete devDependencies.wrangler;
+  const next = { ...pkg, scripts, devDependencies };
+  writeFileSync('package.json', `${JSON.stringify(next, null, 2)}\n`);
   for (const path of SERVER_ONLY) rmSync(path, { recursive: true });
   console.log('The server is out. Now: npm install, npm run format, npm run check.');
 }

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import type { GroupView } from '../../../shared/groups/view';
 import { Dialog } from '../Dialog';
 import { isTyped } from '../typedWord';
@@ -20,7 +20,7 @@ export function DeleteGroup({ group }: { group: GroupView }) {
     setAsking(false);
     setTyped('');
   };
-  const remove = (event: FormEvent) => {
+  const remove = (event: SubmitEvent) => {
     event.preventDefault();
     if (sure)
       void act(

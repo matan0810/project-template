@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { GROUP_LIMITS } from '../../../shared/groups/limits';
 import { cleanName } from '../../../shared/groups/requests';
 import type { GroupView } from '../../../shared/groups/view';
@@ -14,7 +14,7 @@ export function AddMember({ id, onChange }: { id: string; onChange: (group: Grou
   const { busy, error, act } = useAct();
   const [typed, setTyped] = useState('');
   const nickname = cleanName(typed);
-  const add = (event: FormEvent) => {
+  const add = (event: SubmitEvent) => {
     event.preventDefault();
     void act(
       () => groupsApi.addMember(id, nickname),

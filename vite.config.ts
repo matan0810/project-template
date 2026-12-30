@@ -1,22 +1,23 @@
 import react from '@vitejs/plugin-react';
-import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { CARD, CARD_SIZE, readBrand } from './scripts/brandFacts.ts';
+import { project } from './scripts/project.ts';
 // server:start
 import { serverOrigin } from './shared/origin.ts';
 // server:end
 
-const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
-const { name, version } = pkg;
+const facts = project();
+const { name, version } = facts;
 
 /** The outside hosts the page may talk to: none, or the Worker alone. */
 const HOSTS: string[] = [];
 // server:start
 // The Worker's origin: package.json's `api`, empty until the server is first deployed, or
 // API_URL for a build against another one (the browser test's local Worker).
-const API_ORIGIN = serverOrigin(process.env.API_URL ?? pkg.api) ?? '';
-if (pkg.api && !API_ORIGIN) throw new Error('package.json: api must be an https address or empty');
+const API_ORIGIN = serverOrigin(process.env.API_URL ?? facts.api) ?? '';
+if (facts.api && !API_ORIGIN)
+  throw new Error('package.json: api must be an https address or empty');
 if (API_ORIGIN) HOSTS.push(API_ORIGIN);
 // server:end
 

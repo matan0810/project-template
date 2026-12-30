@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { cleanWords, REPORT_MAX, REPORTS_PER_DAY } from '../../shared/reports';
 import { useI18n } from '../i18n/context';
 import { callAsAccount, signInHref } from './account';
@@ -24,7 +24,7 @@ export default function ReportForm() {
     errorScreen(`#/${new URLSearchParams(window.location.hash.split('?')[1]).get('from') ?? ''}`),
   );
 
-  const send = async (event: FormEvent) => {
+  const send = async (event: SubmitEvent) => {
     event.preventDefault();
     const report = { words: cleanWords(words), screen: from, version: __APP_VERSION__ };
     if (!report.words || state === 'sending') return;

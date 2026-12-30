@@ -46,7 +46,7 @@ export function readBrand(): Brand {
   if (typeof pkg !== 'object' || pkg === null || !('homepage' in pkg))
     throw new Error('package.json: expected a homepage');
   const homepage = text(pkg.homepage, 'homepage', 200).replace(/\/$/, '');
-  if (!/^https:\/\//.test(homepage)) throw new Error('package.json: homepage must be https');
+  if (!homepage.startsWith('https://')) throw new Error('package.json: homepage must be https');
   const css = read('src/styles/global.css');
   const field = (key: string) => (key in raw ? (raw as Record<string, unknown>)[key] : undefined);
   const locale = text(field('locale'), 'locale', 10);

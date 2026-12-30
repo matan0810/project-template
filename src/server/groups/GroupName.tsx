@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { GROUP_LIMITS } from '../../../shared/groups/limits';
 import { cleanName } from '../../../shared/groups/requests';
 import { can, type Role } from '../../../shared/groups/roles';
@@ -47,7 +47,7 @@ function Rename({ group, onChange, onClose }: Omit<Props, 'role'> & { onClose: (
   const [moved, setMoved] = useState(false);
   const name = cleanName(typed);
 
-  const save = async (event: FormEvent) => {
+  const save = async (event: SubmitEvent) => {
     event.preventDefault();
     setMoved(false);
     await act(

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { GROUP_LIMITS } from '../../../shared/groups/limits';
 import { cleanName } from '../../../shared/groups/requests';
 import type { FoundPerson } from '../../../shared/groups/view';
@@ -31,7 +31,7 @@ export function DeletePerson() {
     setFound(undefined);
     setDone(false);
   };
-  const find = (event: FormEvent) => {
+  const find = (event: SubmitEvent) => {
     event.preventDefault();
     void act(() => peopleApi.find(cleanName(group), who), setFound);
   };

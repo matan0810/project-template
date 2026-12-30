@@ -9,6 +9,7 @@
 import { globSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { without } from './no-server.ts';
+import { objectIn, readJson } from './project.ts';
 
 export const GROUPS_ONLY = [
   'shared/groups',
@@ -39,10 +40,11 @@ function main() {
     const kept = without('groups', text);
     if (kept !== text) writeFileSync(file, kept);
   }
-  const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
-  delete pkg.scripts['no-groups'];
-  delete pkg.scripts['worker:test'];
-  writeFileSync('package.json', `${JSON.stringify(pkg, null, 2)}\n`);
+  const pkg = readJson('package.json');
+  const scripts = objectIn(pkg.scripts, 'package.json, scripts');
+  delete scripts['no-groups'];
+  delete scripts['worker:test'];
+  writeFileSync('package.json', `${JSON.stringify({ ...pkg, scripts }, null, 2)}\n`);
   for (const path of GROUPS_ONLY) rmSync(path, { recursive: true });
   console.log('The groups are out. Now: npm run format, npm run check.');
 }

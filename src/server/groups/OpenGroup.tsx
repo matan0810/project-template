@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import { GROUP_LIMITS } from '../../../shared/groups/limits';
 import { cleanName } from '../../../shared/groups/requests';
 import { useDraft } from '../draft';
@@ -17,7 +17,7 @@ export function OpenGroup() {
   const { busy, error, act } = useAct();
   const [name, nickname] = [cleanName(draft.name), cleanName(draft.nickname)];
 
-  const open = (event: FormEvent) => {
+  const open = (event: SubmitEvent) => {
     event.preventDefault();
     void act(
       () => groupsApi.open(name, nickname),

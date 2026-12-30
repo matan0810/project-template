@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { GROUP_LIMITS } from '../../../shared/groups/limits';
 import { cleanName } from '../../../shared/groups/requests';
 import type { InviteView } from '../../../shared/groups/view';
@@ -27,7 +27,7 @@ export function ChooseNickname({ id, invite, members, typed, onType, onJoined }:
   const free = members.filter((member) => member.free);
   const nickname = mine ?? cleanName(typed);
 
-  const join = (event: FormEvent) => {
+  const join = (event: SubmitEvent) => {
     event.preventDefault();
     void act(
       () => groupsApi.join(id, invite, nickname, mine !== undefined),
