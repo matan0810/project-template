@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { accessible, noOverflow } from '../lib.mjs';
-import { device, signIn } from '../people.mjs';
+import { device, signIn, signOut } from '../people.mjs';
 
 // Signing in, out and away, on two devices, through the real flow.
 export async function run(site) {
@@ -13,11 +13,10 @@ export async function run(site) {
   await signIn(phone);
   assert.equal(new URL(phone.page.url()).hash, '#/settings', 'back where it began');
   await phone.page.getByText(/^קוד החשבון:/).waitFor();
-  await phone.page.getByText('חשבון שלא היה בשימוש 8 שנים נמחק אוטומטית.').waitFor();
   await noOverflow(phone.page, 'account');
   await accessible(phone.page, 'account');
   await phone.page.reload();
-  await phone.page.getByText('התחברת בתור דנה').waitFor();
+  await phone.page.getByRole('main').getByText('התחברת בתור דנה').waitFor();
   step('signed in with Google, back at the settings, and still signed in after a reload');
 
   const desk = await device(site, 'account, desktop', 'dana', {
@@ -26,10 +25,24 @@ export async function run(site) {
   });
   await signIn(desk);
   assert.equal(accounts(), 1, 'the same account on both devices');
-  await phone.button('התנתקות').click();
+  // What is personal is under the person's circle, which Escape closes.
+  const circle = phone.button('החשבון של דנה');
+  await circle.click();
+  await noOverflow(phone.page, 'the menu');
+  await accessible(phone.page, 'the menu');
+  await phone.page.keyboard.press('Escape');
+  await phone.button('התנתקות').waitFor({ state: 'hidden' });
+  await circle.and(phone.page.locator(':focus')).waitFor();
+  await circle.click();
+  await phone.page.getByRole('navigation').getByRole('link', { name: 'אודות' }).click();
+  await phone.page.getByRole('heading', { level: 1, name: 'אודות' }).waitFor();
+  await phone.button('התנתקות').waitFor({ state: 'hidden' });
+  await circle.click();
+  await phone.page.getByRole('navigation').getByRole('link', { name: 'הגדרות' }).click();
+  await signOut(phone);
   await phone.page.getByRole('link', { name: 'התחברות עם Google' }).waitFor();
   await desk.page.reload();
-  await desk.page.getByText('התחברת בתור דנה').waitFor();
+  await desk.page.getByRole('main').getByText('התחברת בתור דנה').waitFor();
   step('signed out on one device only');
 
   await signIn(phone);

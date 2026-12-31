@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { accessible, noOverflow } from '../lib.mjs';
-import { device, signIn } from '../people.mjs';
+import { device, signIn, signOut } from '../people.mjs';
 
 // What the admin does here, as the log counts it.
 let ACTS = 6;
@@ -46,7 +46,7 @@ export async function run(site) {
   await guest.button('שליחת הדיווח').click();
   await guest.page.getByText('הדיווח נשלח. תודה!').waitFor();
   await guest.page.goto(`${url}#/settings`);
-  await guest.button('התנתקות').click();
+  await signOut(guest);
   step('a problem is told of, and what was written waits through the sign-in');
 
   await worker.until("SELECT MIN(1, SUM(devices)) AS n FROM uses WHERE event = 'account'", 1);
@@ -60,6 +60,7 @@ export async function run(site) {
     await accessible(page, where);
   };
   await signIn(owner);
+  await owner.button('החשבון של דנה').click();
   await page.getByRole('link', { name: 'מסך אדמין' }).click();
   await page.getByRole('heading', { level: 1, name: 'מסך אדמין' }).waitFor();
   await page.getByRole('term').filter({ hasText: 'ביקורים' }).waitFor();

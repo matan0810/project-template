@@ -1,0 +1,63 @@
+/* The person's circle in the bar, and the menu it opens. */
+.circle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--action);
+  color: var(--action-text);
+  font-weight: 600;
+  transition: box-shadow 0.15s;
+}
+
+.circle:is(:hover, :active) {
+  box-shadow: 0 0 0 3px var(--line-strong);
+}
+
+.menu {
+  position: absolute;
+  inset: calc(var(--header) + 4px) auto auto;
+  inset-inline-end: var(--gutter);
+  width: min(260px, calc(100vw - 2 * var(--gutter)));
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+}
+
+.who {
+  padding: 12px 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.menu ul {
+  margin: 0;
+  padding: 6px;
+  border-block-start: 1px solid var(--line);
+  list-style: none;
+}
+
+.menu li > * {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--tap);
+  padding-inline: 10px;
+  border: 0;
+  border-radius: calc(var(--radius) - 4px);
+  background: transparent;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.menu li > :is(:hover, :active) {
+  background: var(--line);
+}

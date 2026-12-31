@@ -29,7 +29,8 @@ export async function start() {
   server = await serve(worker.outDir);
   worker.serves(server.resolvedUrls.local[0]);
   // server:end
-  const browser = await chromium.launch();
+  // Without a UTF-8 locale the browser gives a file with a Hebrew name another one.
+  const browser = await chromium.launch({ env: { ...process.env, LC_ALL: 'C.UTF-8' } });
   const problems = [];
 
   const open = async (tag, { expected, ...options } = {}) => {

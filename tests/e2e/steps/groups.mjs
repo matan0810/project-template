@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { accessible, noOverflow } from '../lib.mjs';
 import { device, signIn } from '../people.mjs';
 
@@ -123,6 +124,25 @@ export async function run(site) {
     await noOverflow(desk.page, `a group at ${width}px`);
     await accessible(desk.page, `a group, ${colorScheme}`);
   }
+
+  // The data goes home as it is seen: by nicknames, with the log for whoever may read it.
+  const taken = async (name) => {
+    const [file] = await Promise.all([
+      desk.page.waitForEvent('download'),
+      desk.button(name).click(),
+    ]);
+    return { name: file.suggestedFilename(), bytes: await readFile(await file.path()) };
+  };
+  const json = await taken('JSON, לגיבוי');
+  assert.match(json.name, /^טיול_ב_\d{4}-\d\d-\d\d\.json$/);
+  const data = JSON.parse(json.bytes);
+  assert.equal(data.name, 'טיול ב');
+  assert.deepEqual(data.members, [{ nickname: 'דני', role: 'owner', waiting: false }]);
+  assert.ok(data.log.some(({ what, who }) => what === 'member.remove' && who === 'דני'));
+  const sheet = await taken('גיליון (Excel)');
+  assert.match(sheet.name, /\.xlsx$/);
+  assert.equal(sheet.bytes.subarray(0, 2).toString(), 'PK');
+  step("the group's data is downloaded, as a spreadsheet and as JSON");
 
   await desk.page.getByText('פעולות מסוכנות').click();
   await desk.button('מחיקת הקבוצה').click();

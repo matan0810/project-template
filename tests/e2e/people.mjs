@@ -18,5 +18,10 @@ export async function device({ open, url }, tag, person, options = {}) {
 
 export async function signIn({ page }) {
   await page.getByRole('link', { name: 'התחברות עם Google' }).click();
-  await page.getByText('התחברת בתור דנה').waitFor();
+  await page.getByRole('main').getByText('התחברת בתור דנה').waitFor();
+}
+
+export async function signOut({ button }) {
+  await button('החשבון של דנה').click();
+  await button('התנתקות').click();
 }

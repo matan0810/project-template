@@ -9,6 +9,7 @@ import { useRoute } from './router/route';
 import { serverPages, useServer } from './server';
 import { HAS_SERVER } from './server/api';
 import { reportHref } from './server/account';
+import { AccountMenu } from './server/AccountMenu';
 import { SiteMessage } from './server/SiteMessage';
 // server:end
 
@@ -64,9 +65,15 @@ export function App() {
           )}
           {/* groups:end */}
           {/* server:end */}
-          <a href="#/settings" className="button">
-            {t.settings}
-          </a>
+          {/* server:start */}
+          <AccountMenu>
+            {/* server:end */}
+            <a href="#/settings" className="button">
+              {t.settings}
+            </a>
+            {/* server:start */}
+          </AccountMenu>
+          {/* server:end */}
         </nav>
       </header>
       {/* server:start */}
