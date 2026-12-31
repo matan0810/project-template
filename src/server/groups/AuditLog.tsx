@@ -1,5 +1,6 @@
 import type { AuditLine, GroupView } from '../../../shared/groups/view';
 import { groupsApi } from './api';
+import { actText, namedLine } from './groupData';
 import styles from './Groups.module.css';
 import { Problem } from './Problem';
 import { useAct } from './useAct';
@@ -12,11 +13,10 @@ export function AuditLog({ group }: { group: GroupView }) {
   const [lines, setLines] = useState<AuditLine[]>();
   const { busy, error, act } = useAct();
   const when = new Intl.DateTimeFormat(language, { dateStyle: 'short', timeStyle: 'short' });
-  const named = (id: string | null) =>
-    group.members.find((member) => member.id === id)?.nickname ?? g.gone;
-  /** Whom it was done to, for an act that is done to someone. */
-  const subject = ({ action, subject }: AuditLine) =>
-    ABOUT_SOMEONE.includes(action) ? `: ${named(subject)}` : '';
+  const by = (line: AuditLine) => {
+    const { byNobody, who } = namedLine(line, group);
+    return byNobody ? '' : `${who ?? g.gone} · `;
+  };
   return (
     <section aria-labelledby="audit">
       <h2 id="audit">{g.log}</h2>
@@ -35,12 +35,9 @@ export function AuditLog({ group }: { group: GroupView }) {
         <ul className={styles.list} aria-labelledby="audit">
           {lines.map((line) => (
             <li key={line.id}>
-              <span>
-                {g.acts[line.action]}
-                {subject(line)}
-              </span>
+              <span>{actText(line, group, g)}</span>
               <small>
-                {line.action !== 'owner.change' && `${named(line.actor)} · `}
+                {by(line)}
                 {when.format(line.at)}
               </small>
             </li>
@@ -50,13 +47,3 @@ export function AuditLog({ group }: { group: GroupView }) {
     </section>
   );
 }
-
-const ABOUT_SOMEONE: readonly AuditLine['action'][] = [
-  'member.add',
-  'member.back',
-  'member.remove',
-  'member.release',
-  'role.admin',
-  'role.member',
-  'owner.change',
-];

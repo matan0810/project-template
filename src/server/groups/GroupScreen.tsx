@@ -6,6 +6,7 @@ import { useAccount } from '../session';
 import { groupsApi } from './api';
 import { AuditLog } from './AuditLog';
 import { DeleteGroup } from './DeleteGroup';
+import { DownloadGroup } from './DownloadGroup';
 import { GroupName } from './GroupName';
 import styles from './Groups.module.css';
 import { InviteBox } from './InviteBox';
@@ -63,6 +64,7 @@ function Group({ group, onChange }: { group: GroupView; onChange: (group: GroupV
       {can(role, 'invite.read') && <InviteBox group={group} role={role} />}
       <MemberList group={group} role={role} onChange={onChange} />
       {can(role, 'audit.read') && <AuditLog group={group} />}
+      <DownloadGroup group={group} withLog={can(role, 'audit.read')} />
       {role === 'owner' ? <DeleteGroup group={group} /> : <LeaveGroup group={group} />}
     </>
   );
