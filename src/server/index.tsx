@@ -3,7 +3,7 @@ import type { Strings } from '../i18n/strings';
 import type { Route } from '../router/route';
 import { refreshAccount } from './account';
 import { HAS_SERVER } from './api';
-import { Admin, Privacy, ReportForm } from './later';
+import { Admin, OwnPrivacy, ReportForm } from './later';
 // groups:start
 import { GroupScreen, GroupsScreen, JoinScreen } from './later';
 // groups:end
@@ -25,7 +25,7 @@ export function serverPages(
 ): Record<string, { title: string; page: ReactNode }> {
   if (!HAS_SERVER) return {};
   return {
-    privacy: { title: t.privacy, page: <Privacy /> },
+    ...(OwnPrivacy ? { privacy: { title: t.privacy, page: <OwnPrivacy /> } } : {}),
     report: { title: t.report.title, page: <ReportForm /> },
     // groups:start
     groups: { title: t.groups, page: <GroupsScreen /> },

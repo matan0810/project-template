@@ -18,12 +18,13 @@ import * as dropped from './steps/dropped.mjs';
 // groups:start
 import * as groups from './steps/groups.mjs';
 // groups:end
+import * as privacy from './steps/privacy.mjs';
 import * as shipped from './steps/shipped.mjs';
 // server:end
 
 const steps = [basics, crash, screens];
 // server:start
-steps.push(account, admin, dropped, shipped);
+steps.push(account, admin, dropped, privacy, shipped);
 // groups:start
 steps.push(groups);
 // groups:end

@@ -7,16 +7,16 @@ export async function run({ url, open, step }) {
   const { context, page } = await open('dropped', {
     expected: /ERR_FAILED|dynamically imported module/,
   });
-  const link = page.getByRole('link', { name: 'מדיניות פרטיות' });
-  const title = page.getByRole('heading', { level: 1, name: 'מדיניות פרטיות' });
+  const link = page.getByRole('link', { name: 'דיווח על תקלה' });
+  const title = page.getByRole('heading', { level: 1, name: 'דיווח על תקלה' });
   let asked = [];
   let drops = (again) => !again;
-  await context.route(/\/assets\/Privacy-[^/]*\.js/, (route) => {
+  await context.route(/\/assets\/ReportForm-[^/]*\.js/, (route) => {
     const again = new URL(route.request().url()).search;
     asked.push(again);
     return drops(again) ? route.abort() : route.continue();
   });
-  await page.goto(`${url}#/privacy`);
+  await page.goto(`${url}#/report`);
   await title.waitFor();
   assert.equal(asked.at(-1), '?again=1');
 

@@ -4,7 +4,9 @@ import { defineConfig } from 'vitest/config';
 import { CARD, CARD_SIZE, readBrand } from './scripts/brandFacts.ts';
 import { hostingOf, project } from './scripts/project.ts';
 // server:start
+import { privacyOf } from './scripts/project.ts';
 import { serverOrigin } from './shared/origin.ts';
+import { SHARED_PRIVACY } from './shared/privacy.ts';
 // server:end
 
 const facts = project();
@@ -19,6 +21,8 @@ const API_ORIGIN = serverOrigin(process.env.API_URL ?? facts.api) ?? '';
 if (facts.api && !API_ORIGIN)
   throw new Error('package.json: api must be an https address or empty');
 if (API_ORIGIN) HOSTS.push(API_ORIGIN);
+// PRIVACY is for the browser test, which looks at both.
+const OWN_PRIVACY = privacyOf(process.env.PRIVACY ?? facts.privacy) === 'own';
 // server:end
 
 /**
@@ -158,6 +162,8 @@ export default defineConfig({
     // server:start
     __BUILT_AT__: String(Date.now()),
     __API_ORIGIN__: JSON.stringify(API_ORIGIN),
+    __OWN_PRIVACY__: String(OWN_PRIVACY),
+    __PRIVACY_IN_WINDOW__: String(new URL(homepage).origin === new URL(SHARED_PRIVACY).origin),
     // server:end
   },
   base: BASE,

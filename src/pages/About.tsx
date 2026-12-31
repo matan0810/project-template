@@ -1,6 +1,7 @@
 import { useI18n } from '../i18n/context';
 // server:start
 import { HAS_SERVER } from '../server/api';
+import { PrivacyLink } from '../server/privacy/PrivacyLink';
 // server:end
 import styles from './About.module.css';
 
@@ -19,7 +20,7 @@ export function About() {
         {/* server:start */}
         {HAS_SERVER && (
           <li>
-            <a href="#/privacy">{t.privacy}</a>
+            <PrivacyLink />
           </li>
         )}
         {/* server:end */}

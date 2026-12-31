@@ -61,7 +61,7 @@ Every screen has its own address. List them here.
 | `#/`                              | The first screen; an address the site does not know opens it too  |
 | `#/about`                         | About: what the site is, the version, privacy                     |
 | `#/settings`                      | Settings: the language, the theme, and with a server the account  |
-| `#/privacy`                       | With a server: the privacy page                                   |
+| `#/privacy`                       | A large site: its own privacy page                                |
 | `#/report?from=<screen>`          | With a server: telling of a problem                               |
 | `#/groups`, `#/group/<id>`        | With groups: the account's groups, and one of them                |
 | `#/join/<id>/<secret>`            | With groups: an invitation; the secret leaves the address at once |

@@ -27,6 +27,7 @@ export const SERVER_ONLY = [
   'tests/e2e/steps/account.mjs',
   'tests/e2e/steps/admin.mjs',
   'tests/e2e/steps/dropped.mjs',
+  'tests/e2e/steps/privacy.mjs',
   // groups:start
   'tests/e2e/steps/groups.mjs',
   'tests/worker',
@@ -79,6 +80,7 @@ function main() {
   const scripts = objectIn(pkg.scripts, 'package.json, scripts');
   const devDependencies = objectIn(pkg.devDependencies, 'package.json, devDependencies');
   delete pkg.api;
+  delete pkg.privacy;
   delete scripts['worker:build'];
   delete scripts['worker:test'];
   delete scripts['no-server'];

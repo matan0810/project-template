@@ -6,7 +6,7 @@ import { GROUP_LIMITS } from '../../shared/groups/limits';
 import { REPORT_KEEP_DAYS, REPORT_MAX } from '../../shared/reports';
 import { USE_KEEP_DAYS } from '../../shared/usage';
 import { IDLE_ACCOUNT_MS } from '../../worker/src/cleanup';
-import { richText } from '../server/richText';
+import { richText } from '../server/privacy/richText';
 import { PRIVACY } from './privacy';
 
 const texts = (page: (typeof PRIVACY)['he']): string[] => [

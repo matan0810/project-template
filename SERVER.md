@@ -309,8 +309,8 @@ the git history.
 **The shared privacy page opens in a window of the site** (the owner, 2026-12-31). The link keeps the page's full
 address in an `<a>`, so copying it, opening it in a new tab, and Google's review of the sign-in all get the page
 itself; a plain tap opens it in a window. The window reads the page from the site's own origin, so the text stays
-in one place, with no frame and no outside host, and where it cannot be read the window offers the link. The working
-example is `src/privacy/` in `matan0810/family-bingo`. A site with an origin of its own cannot read it so, and keeps
+in one place, with no frame and no outside host, and where it cannot be read the window offers the link. In the
+template it is `src/server/privacy/`. A site with an origin of its own cannot read it so, and keeps
 the plain link. Not checked yet: whether Google's reviewer accepts a tap that opens a window. The link is in
 the footer, once on a page: on _About_, and in the settings where they have one, it is a row there, and the footer leaves it out. The Content Security
 Policy needs no `frame-src` for it.
@@ -366,9 +366,10 @@ its section too.
 **A large site stands alone** (the owner, 2026-12-24). A site important enough has a Google Cloud
 project of its own, with its own consent screen, home page and privacy page, and the shared privacy
 page says it does not cover it. Today these are Pastpaper and OnAir. Which site is large is the
-owner's decision: ask before setting up sign-in. Everything else here is the same for it. The page in
-`src/server/Privacy.tsx` and `src/i18n/privacy.ts` is for a large site; any other site takes them out
-and links to the shared page.
+owner's decision: ask before setting up sign-in. Everything else here is the same for it. Which
+of the two pages a site leads to is `privacy` in `package.json`: `shared` unless it is changed to `own`, which shows
+the page in `src/server/privacy/OwnPrivacy.tsx` with the words of `src/i18n/privacy.ts`. Only the one that is chosen is
+in the build.
 
 **Brand verification, later and once.** Until Google verifies the brand, its screen shows the
 address people return to (`mey-apps.workers.dev`) instead of the name `Mey Apps`; sign-in works

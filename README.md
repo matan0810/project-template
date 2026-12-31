@@ -68,9 +68,11 @@ time, errors from visitors' devices, daily counts of use, and a page for the adm
 4. The owner signs in, and the account code from the settings goes in the Actions variable
    `ADMIN_USERS`; after another run of Deploy Worker the menu under the person's circle
    leads to the admin's page.
-5. The privacy page: most sites link to the shared one and take out the page that is here, which is for a large site
-   (`SERVER.md`, "A large site stands alone"). Its words (`src/i18n/privacy.ts`) are approved by the owner before the
-   release that shows it, and again whenever what is stored changes. `SECURITY.md` has the facts; the words are the owner's.
+5. The privacy page: a site links to the one the owner's sites share, which gets a section for what this site keeps,
+   in the owner's words, before that release. A large site (`SERVER.md`, "A large site stands alone") says
+   `"privacy": "own"` in `package.json` and shows the page that is here: its words (`src/i18n/privacy.ts`) are
+   approved by the owner before the release that shows it, and again whenever what is stored changes. `SECURITY.md`
+   has the facts; the words are the owner's.
 
 ## What is in it
 

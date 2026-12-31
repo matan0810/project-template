@@ -57,7 +57,15 @@
   display: grid;
   justify-items: start;
   gap: 16px;
+}
+
+.dialog form {
   width: 100%;
+}
+
+/* For something to read. */
+.wide {
+  width: min(680px, calc(100vw - 2 * var(--gutter)));
 }
 
 .dialog::backdrop {

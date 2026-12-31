@@ -9,4 +9,8 @@ declare const __SITE_NAME__: string;
 declare const __BUILT_AT__: number;
 /** The Worker's origin (package.json's `api`), or ''. */
 declare const __API_ORIGIN__: string;
+/** Whether the site has a privacy page of its own (package.json's `privacy`), or links to the shared one. */
+declare const __OWN_PRIVACY__: boolean;
+/** Whether the shared page is on the site's origin, and so can be read into a window. */
+declare const __PRIVACY_IN_WINDOW__: boolean;
 // server:end

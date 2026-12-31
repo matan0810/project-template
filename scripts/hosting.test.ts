@@ -1,6 +1,14 @@
 import { expect, it } from 'vitest';
 import { basePath, securityHeadersFile } from '../vite.config';
 import { hostingOf, project, readText } from './project';
+// server:start
+import { privacyOf } from './project';
+
+it('leads to one of two privacy pages, by a word that cannot be mistyped', () => {
+  expect(privacyOf('own')).toBe('own');
+  for (const bad of ['Own', '', undefined]) expect(() => privacyOf(bad)).toThrow('privacy');
+});
+// server:end
 
 it('is chosen by the address alone', () => {
   expect(hostingOf('https://matan0810.github.io/x')).toBe('pages');

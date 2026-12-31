@@ -25,6 +25,14 @@ export const readJson = (path: string): Json => objectIn(JSON.parse(readText(pat
 export const hostingOf = (homepage: string): 'cloudflare' | 'pages' =>
   new URL(homepage).hostname.endsWith('.workers.dev') ? 'cloudflare' : 'pages';
 
+// server:start
+/** Whose privacy page the site leads to: the owner's shared one, or a large site's own. */
+export function privacyOf(value: unknown): 'shared' | 'own' {
+  if (value === 'shared' || value === 'own') return value;
+  throw new Error('package.json: privacy must be "shared" or "own"');
+}
+// server:end
+
 /** What `package.json` says of the project. `api` is empty until a server is first deployed. */
 export function project() {
   const where = 'package.json';
@@ -34,6 +42,9 @@ export function project() {
     version: textIn(pkg, 'version', where),
     homepage: textIn(pkg, 'homepage', where),
     api: pkg.api === undefined || pkg.api === '' ? '' : textIn(pkg, 'api', where),
+    // server:start
+    privacy: privacyOf(pkg.privacy),
+    // server:end
   };
 }
 

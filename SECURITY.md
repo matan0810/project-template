@@ -47,7 +47,8 @@ For a site with a server (`worker/migrations/`); everything goes on time (`worke
 ## Hosts
 
 The site talks to no host but its own, and its own Worker when `api` in `package.json` names one.
-Signing in leaves the site for Google's page; no script of Google's runs here. The Content Security Policy (`vite.config.ts`)
+Signing in leaves the site for Google's page; no script of Google's runs here. The shared privacy page is on the site's own origin when
+GitHub Pages serves both; it is read into a document where nothing runs, and only its words and a few plain elements are drawn. The Content Security Policy (`vite.config.ts`)
 enforces it, and the browser test fails if any request leaves the site. A new host needs a
 reason, a change to the policy and a line here.
 

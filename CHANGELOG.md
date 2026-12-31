@@ -8,6 +8,8 @@ All changes a user or the owner would notice are recorded here. The format follo
 
 ### Added
 
+- The privacy page is the one the owner's sites share, and opens in a window over the screen; a large site shows its
+  own instead, by one word in `package.json`.
 - The person's circle in the bar, and behind it the settings, about, the admin's page and signing out.
 - A group's data can be downloaded, as a spreadsheet or as JSON, holding what that person sees.
 - A site can be served by Cloudflare, by its address in `package.json` alone, with an origin and security headers of
@@ -76,6 +78,7 @@ All changes a user or the owner would notice are recorded here. The format follo
 
 ### Fixed
 
+- On a computer, a window over the page is no longer as wide as the screen.
 - A sign-in in which Google does not answer leads back to the site, which says so, instead of an error on the
   server's own address.
 - A screen whose code did not load, because the network dropped, opens on the next try without a refresh.

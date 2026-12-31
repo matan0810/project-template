@@ -5,7 +5,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { build, runnerImport } from 'vite';
+import { build, preview, runnerImport } from 'vite';
 
 const load = async (path) => (await runnerImport(path)).module;
 
@@ -64,10 +64,16 @@ export async function startServer() {
   });
   await new Promise((resolve) => http.listen(0, 'localhost', resolve));
 
-  const outDir = await mkdtemp(join(tmpdir(), 'e2e-site-'));
-  process.env.API_URL = `http://localhost:${http.address().port}`;
-  await build({ build: { outDir, emptyOutDir: true }, logLevel: 'error' });
-  delete process.env.API_URL;
+  const siteAt = async (privacy) => {
+    const outDir = await mkdtemp(join(tmpdir(), 'e2e-site-'));
+    process.env.API_URL = `http://localhost:${http.address().port}`;
+    if (privacy) process.env.PRIVACY = privacy;
+    await build({ build: { outDir, emptyOutDir: true }, logLevel: 'error' });
+    delete process.env.API_URL;
+    delete process.env.PRIVACY;
+    return outDir;
+  };
+  const outDir = await siteAt();
 
   return {
     outDir,
@@ -75,6 +81,24 @@ export async function startServer() {
     serves(url) {
       env.SITE_URL = url;
       env.ALLOWED_ORIGINS = new URL(url).origin;
+    },
+    /** The site served once more, leading to the privacy page named: 'shared' or 'own'. */
+    async siteWith(privacy) {
+      const outDir = await siteAt(privacy);
+      const server = await preview({
+        preview: { port: 0 },
+        build: { outDir },
+        logLevel: 'silent',
+      });
+      const url = server.resolvedUrls.local[0];
+      env.ALLOWED_ORIGINS += `,${new URL(url).origin}`;
+      return {
+        url,
+        async close() {
+          await new Promise((resolve) => server.httpServer.close(resolve));
+          await rm(outDir, { recursive: true });
+        },
+      };
     },
     /** The id the server keeps for whoever Google names so. */
     userOf: (person) => hmac(env.ACCOUNT_PEPPER, `google:${person}`),

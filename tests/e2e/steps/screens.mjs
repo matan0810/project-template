@@ -4,7 +4,7 @@ import { accessible, noOverflow } from '../lib.mjs';
 // Every screen, by its address: add each new one here.
 const SCREENS = ['', '#/about', '#/settings'];
 // server:start
-SCREENS.push('#/privacy', '#/report', '#/signed-in?error=failed');
+SCREENS.push('#/report', '#/signed-in?error=failed');
 // groups:start
 SCREENS.push('#/groups', '#/group/none', '#/join/none');
 // groups:end

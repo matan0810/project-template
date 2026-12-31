@@ -71,6 +71,7 @@ const he = {
   cancel: 'ביטול',
   close: 'סגירה',
   privacy: 'מדיניות פרטיות',
+  privacyPage: 'לקריאה בעמוד נפרד',
   siteMessage: 'הודעה לכולם',
   report: {
     title: 'דיווח על תקלה',
@@ -224,6 +225,7 @@ const en: Strings = {
   cancel: 'Cancel',
   close: 'Close',
   privacy: 'Privacy policy',
+  privacyPage: 'Read it on its own page',
   siteMessage: 'A message to everyone',
   report: {
     title: 'Report a problem',

@@ -1,13 +1,13 @@
-import { useI18n } from '../i18n/context';
-import { PRIVACY } from '../i18n/privacy';
-import styles from './Privacy.module.css';
+import { useI18n } from '../../i18n/context';
+import { PRIVACY } from '../../i18n/privacy';
+import styles from './OwnPrivacy.module.css';
 import { RichText } from './RichText';
 
 /**
- * The privacy page, in the owner's words (src/i18n/privacy.ts). The table is a real table; on
+ * The privacy page of a large site (`"privacy": "own"` in package.json), in the owner's words (src/i18n/privacy.ts). The table is a real table; on
  * a phone each row stands as a card, every cell under its heading, so nothing scrolls sideways.
  */
-export default function Privacy() {
+export default function OwnPrivacy() {
   const { t, language } = useI18n();
   const { summary, sections } = PRIVACY[language];
   return (
