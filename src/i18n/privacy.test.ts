@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ERROR_KEEP_DAYS } from '../../shared/errorReport';
+// groups:start
+import { GROUP_LIMITS } from '../../shared/groups/limits';
+// groups:end
+import { REPORT_KEEP_DAYS, REPORT_MAX } from '../../shared/reports';
 import { USE_KEEP_DAYS } from '../../shared/usage';
 import { IDLE_ACCOUNT_MS } from '../../worker/src/cleanup';
 import { richText } from '../server/richText';
@@ -23,13 +27,22 @@ describe('the privacy page', () => {
 
   it('promises the times the server keeps', () => {
     expect(ERROR_KEEP_DAYS).toBe(90);
+    expect([REPORT_KEEP_DAYS, REPORT_MAX]).toEqual([90, 300]);
     expect(Math.round(USE_KEEP_DAYS / 30.4)).toBe(13);
     expect(IDLE_ACCOUNT_MS / 86_400_000 / 365.25).toBe(8);
     for (const page of Object.values(PRIVACY)) {
       const all = texts(page).join(' ');
-      for (const time of ['90', '13', ' 8 ']) expect(all).toContain(time);
+      for (const time of ['90', '13', ' 8 ', '300']) expect(all).toContain(time);
     }
   });
+
+  // groups:start
+  it('promises of groups what the server does', () => {
+    const { removedDays, logDays, logLines } = GROUP_LIMITS;
+    expect([removedDays, logDays, logLines]).toEqual([365, 365, 1000]);
+    for (const page of Object.values(PRIVACY)) expect(texts(page).join(' ')).toContain('1,000');
+  });
+  // groups:end
 
   it('leaves no mark in the text', () => {
     for (const text of Object.values(PRIVACY).flatMap(texts))

@@ -6,22 +6,6 @@ All changes a user or the owner would notice are recorded here. The format follo
 
 ## [Unreleased]
 
-### Removed
-
-- The settings' line about unused accounts. The privacy page says it.
-
-### Fixed
-
-- A sign-in in which Google does not answer leads back to the site, which says so, instead of an error on the
-  server's own address.
-
-### Security
-
-- The server takes a body only when it says that it is JSON. Any other gets `415`.
-- Build tools updated past known advisories (`cross-spawn`, `minimatch`). Neither is part of a site.
-- The Google secrets go to the Worker with no file of them left on the way.
-- Every job of the workflows has a time limit.
-
 ### Added
 
 - The person's circle in the bar, and behind it the settings, about, the admin's page and signing out.
@@ -60,6 +44,8 @@ All changes a user or the owner would notice are recorded here. The format follo
 
 ### Changed
 
+- The privacy page speaks of groups, their log, problem reports, downloading and both ways of hosting, in the
+  owner's words.
 - Deleting an account asks for a word to be typed, and says what is deleted, what stays, and then that it is gone.
 - Limits by address are Cloudflare's own rate limiters: they count in memory for a minute, and the database no
   longer keeps a hash of any address. A test holds the deployed limits to those in the code.
@@ -90,6 +76,8 @@ All changes a user or the owner would notice are recorded here. The format follo
 
 ### Fixed
 
+- A sign-in in which Google does not answer leads back to the site, which says so, instead of an error on the
+  server's own address.
 - A screen whose code did not load, because the network dropped, opens on the next try without a refresh.
 - The site can read how long a refusal for too many requests lasts.
 - The privacy page was wider than the screen on a phone 320 pixels wide.
@@ -97,8 +85,16 @@ All changes a user or the owner would notice are recorded here. The format follo
   `app:language`, which two sites made from the template would have shared.
 - The language button's name for screen readers matches what it shows.
 
+### Removed
+
+- The settings' line about unused accounts. The privacy page says it.
+
 ### Security
 
+- The server takes a body only when it says that it is JSON. Any other gets `415`.
+- Build tools updated past known advisories (`cross-spawn`, `minimatch`). Neither is part of a site.
+- The Google secrets go to the Worker with no file of them left on the way.
+- Every job of the workflows has a time limit.
 - An alert, and the weekly check that the site is up, tell fixed words and numbers only, with no address.
 - The server's failures are kept as the address in the code and the kind of error, with no id and no query.
 - Opening a session refuses a request with any field it does not know.

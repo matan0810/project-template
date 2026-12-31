@@ -68,8 +68,7 @@ time, errors from visitors' devices, daily counts of use, and a page for the adm
 4. The owner signs in, and the account code from the settings goes in the Actions variable
    `ADMIN_USERS`; after another run of Deploy Worker the settings show "Admin".
 5. The words of the privacy page (`src/i18n/privacy.ts`) are approved by the owner before the
-   release that shows it, and again whenever what is stored changes. They do not speak yet of what a site
-   may keep beyond an account: problems people report, and groups with their nicknames and log. `SECURITY.md` has the facts; the words are the owner's.
+   release that shows it, and again whenever what is stored changes. `SECURITY.md` has the facts; the words are the owner's.
 
 ## What is in it
 
