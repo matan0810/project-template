@@ -92,7 +92,7 @@ All changes a user or the owner would notice are recorded here. The format follo
 ### Security
 
 - The server takes a body only when it says that it is JSON. Any other gets `415`.
-- Build tools updated past known advisories (`cross-spawn`, `minimatch`). Neither is part of a site.
+- Build tools updated past known advisories (`cross-spawn`, `minimatch`, `ws`). Neither is part of a site.
 - The Google secrets go to the Worker with no file of them left on the way.
 - Every job of the workflows has a time limit.
 - An alert, and the weekly check that the site is up, tell fixed words and numbers only, with no address.

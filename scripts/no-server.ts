@@ -84,7 +84,10 @@ function main() {
   delete scripts['no-server'];
   delete scripts['no-groups'];
   // A site that Cloudflare serves is still deployed with it.
-  if (hostingOf(project().homepage) === 'pages') delete devDependencies.wrangler;
+  if (hostingOf(project().homepage) === 'pages') {
+    delete devDependencies.wrangler;
+    delete pkg.overrides;
+  }
   const next = { ...pkg, scripts, devDependencies };
   writeFileSync('package.json', `${JSON.stringify(next, null, 2)}\n`);
   for (const path of SERVER_ONLY) rmSync(path, { recursive: true });
