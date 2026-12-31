@@ -6,6 +6,10 @@ All changes a user or the owner would notice are recorded here. The format follo
 
 ## [Unreleased]
 
+### Removed
+
+- The settings' line about unused accounts. The privacy page says it.
+
 ### Fixed
 
 - A sign-in in which Google does not answer leads back to the site, which says so, instead of an error on the
@@ -20,6 +24,11 @@ All changes a user or the owner would notice are recorded here. The format follo
 
 ### Added
 
+- The person's circle in the bar, and behind it the settings, about, the admin's page and signing out.
+- A group's data can be downloaded, as a spreadsheet or as JSON, holding what that person sees.
+- A site can be served by Cloudflare, by its address in `package.json` alone, with an origin and security headers of
+  its own.
+- A deploy ends only once the address serves the page that was built, and only then is a release made.
 - The first screen, in Hebrew and English, with the version in the header.
 - The brand everywhere the address travels: the tab's title, the icons, the web manifest,
   and a link card (1200 × 630) that chats show for the site's address.

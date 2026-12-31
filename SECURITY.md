@@ -81,9 +81,10 @@ reason, a change to the policy and a line here.
 
 ## Known limits, accepted
 
-- GitHub Pages sends no headers, so the policy is a `<meta>` tag and cannot forbid framing.
+- GitHub Pages sends no headers, so the policy is a `<meta>` tag and cannot forbid framing. On Cloudflare the
+  site sends it as a header, which does (`hosting.test.ts`).
 - Every Pages project of an account shares one origin (`<account>.github.io`), and with it
-  `localStorage`. A custom domain gives the site an origin of its own.
+  `localStorage`. Cloudflare, or a custom domain, gives the site an origin of its own.
 - Limits by address are counted at each of Cloudflare's locations apart, and let a request through when the
   limiter itself fails: they slow a flood, and the daily limits stop it.
 - Errors and counts are what devices say of themselves: someone could send made-up ones, within

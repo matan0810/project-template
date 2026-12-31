@@ -118,11 +118,14 @@ time to go in `worker/src/cleanup.ts`, its line in `SECURITY.md` and its words o
 - **Secrets:** a Cloudflare account API token of the project's own (part 2, "What the owner sets
   up"), and the account id, are kept in the repository's secrets. Runtime secrets are set
   with `wrangler secret`. Nothing is in the repository.
-- **The site** is on GitHub Pages, or on Cloudflare too, as Workers static assets, still free: at
-  `https://<site>.mey-apps.workers.dev` it has an origin of its own, so no other site reads what it saves, and it
-  sends real security headers (`frame-ancestors` among them). The working example is `hosting/` in
-  `matan0810/fantazy-statistics`, with the page that sends people on from the old address. Which of the two is
-  asked of the owner. The CSP's `connect-src` gains the Worker's host, and only
+- **The site** is on GitHub Pages, or on Cloudflare too, as Workers static assets, still free. Which of the two is
+  asked of the owner, and is set in one place: `homepage` in `package.json`. An address of
+  `https://<site>.mey-apps.workers.dev` builds for the top of the address, adds the headers a page cannot set for
+  itself (`frame-ancestors` among them) and deploys with `hosting/wrangler.jsonc`, whose `name` is the address's first
+  word. There the site has an origin of its own, so no other site reads what it saves. It needs the two Cloudflare
+  secrets (part 2), and the first deploy a token with Workers → Admin. A site that moves there after it was released
+  leaves a page at its old address that sends people on: the working example is `hosting/moved/` in
+  `matan0810/fantazy-statistics`. The CSP's `connect-src` gains the Worker's host, and only
   that; `SECURITY.md` lists it with the reason.
 
 ### Watching usage: warnings before trouble
@@ -275,7 +278,7 @@ script of Google's ever runs on a site, so the Content Security Policy stays clo
 minutes) deletes what has had its time, so nothing waits for a request or a person: expired
 sessions, sign-ins under way after ten minutes, one-time codes after two, the daily limits' sums
 when their day ends, and an account unused for 8 years with all it has (the owner,
-2026-12-26). The account's settings say so in a line of their own; nobody is warned, since no email is kept. Only the
+2026-12-26). The privacy page alone says so (the owner, 2026-12-31): the settings have no line about it, and nobody is warned, since no email is kept. Only the
 accounts `ADMIN_USERS` names are never deleted that way. A site's `DESIGN.md` says what else goes with an
 account; what happens to its groups is under "Roles".
 
@@ -303,9 +306,12 @@ admin is an admin again: the window promises nothing else.
 **The privacy page carries no date** (the owner, 2026-12-27): nothing to keep up on every edit; what changed is in
 the git history.
 
-**The privacy page is a plain, direct link** (the owner, 2026-12-26): the page's full address in an `<a>`,
-never a window or a frame of the site over it. Google's review of the sign-in needs an address that opens the page
-itself, and a site that later gets a privacy page of its own changes the address and nothing else. The link is in
+**The shared privacy page opens in a window of the site** (the owner, 2026-12-31). The link keeps the page's full
+address in an `<a>`, so copying it, opening it in a new tab, and Google's review of the sign-in all get the page
+itself; a plain tap opens it in a window. The window reads the page from the site's own origin, so the text stays
+in one place, with no frame and no outside host, and where it cannot be read the window offers the link. The working
+example is `src/privacy/` in `matan0810/family-bingo`. A site with an origin of its own cannot read it so, and keeps
+the plain link. Not checked yet: whether Google's reviewer accepts a tap that opens a window. The link is in
 the footer, once on a page: on _About_, and in the settings where they have one, it is a row there, and the footer leaves it out. The Content Security
 Policy needs no `frame-src` for it.
 

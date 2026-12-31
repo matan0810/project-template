@@ -196,14 +196,14 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 - **What is personal is under the person's circle** (the owner, 2026-12-26), in one order in every site
   with sign-in: how to play or use, the settings, about, the admin's page for an admin, and
   signing out, last and apart. The language is not there but in the settings, each by its own name (the
-  owner, 2026-12-27). The working example is `src/layout/AccountMenu.tsx` in `matan0810/douze`.
+  owner, 2026-12-27). In the template it is `src/server/AccountMenu.tsx`.
 - **Taking the data home, in every project that keeps people's data** (the owner, 2026-12-25): a
   visible "Download the data" offers two files, a spreadsheet (`.xlsx`: a table on each sheet, headings
   that stay in sight, right to left in Hebrew) and JSON (the same data, for a backup or another
   program). Both are made on the device, from one checked shape, and hold only what that person may
   see at that moment, by names and never by ids. The file is named after its content and the day.
-  Text is written as text, so nothing typed becomes a formula. The working example is
-  `src/download/` in `matan0810/family-bingo`, which needs no library.
+  Text is written as text, so nothing typed becomes a formula. In the template it is `src/server/download/`, which needs no
+  library, and `src/server/groups/groupData.ts` says what a group's files hold.
 - **Brand and link card, in every project.** A name, a mark and a tagline go wherever the
   site's address travels: the tab's title, the favicon, the home-screen icons and the web
   manifest, and a link card of 1200 × 630 that chats (WhatsApp, Telegram) show, through Open
@@ -370,9 +370,9 @@ told. Tools pinned to the cloud sessions' versions (Playwright) are never upgrad
 
 - **Stack:** React, TypeScript (strict), Vite, CSS Modules, Vitest, Playwright for the
   browser test. Node 22 (`.nvmrc`). The site ships React and nothing else.
-- **Hosting:** GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push to
-  `{{PROD}}`; the repository's name in `package.json` is the site's path. The other way, for a site that needs an
-  origin of its own, is Cloudflare (`SERVER.md`, "How a server project is laid out").
+- **Hosting:** GitHub Pages or Cloudflare, by `homepage` in `package.json` alone (`SERVER.md`, "How a server
+  project is laid out"), deployed by `.github/workflows/deploy.yml` on every push to `{{PROD}}`. The run ends only
+  once the address serves the very page that was built (`scripts/check-live.ts`), and only then is a release made.
 - **Server:** a Cloudflare Worker with a D1 database (`worker/`, `SERVER.md`), deployed by
   `.github/workflows/deploy-worker.yml`; what the site and the Worker both check is in `shared/`,
   and the site's side in `src/server/`. Its address is `api` in `package.json`.

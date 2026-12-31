@@ -28,17 +28,23 @@ step and why it earned a place.
 
 ### The admin's page
 
-With a server, `#/admin`, in the order `SERVER.md` sets ("The admin's page"), linked from the settings of an
+With a server, `#/admin`, in the order `SERVER.md` sets ("The admin's page"), linked from the menu of an
 admin alone. What the project itself needs goes first, its totals join the numbers, and its acts the log
 (`shared/admin.ts`). A message is one line of up to 120 characters, for a day, 3, 7 or 30; the log is kept for a
 year, a thousand lines at most.
+
+### The person's circle
+
+Signed in, the bar shows a circle with the first letter of the person's name in place of the settings button. Behind
+it: the settings, about, the admin's page for an admin, and signing out, last and apart. It closes by Escape or a tap
+outside.
 
 ### Groups
 
 For a site that has them (`SERVER.md`, "Roles" and "Invites"; the numbers are in `shared/groups/limits.ts`). An
 admin adds and takes out members, frees a nickname, sends the invitation and changes the name; the owner alone
 names admins, renews the link and deletes the group. Whoever leaves or is taken out is hidden, can be brought
-back by an admin for a year, and is then deleted. {{WHAT_A_GROUP_IS_FOR}}
+back by an admin for a year, and is then deleted. Everyone in it can download what they see of it, as a spreadsheet or as JSON; the log is in the file only for whoever may read it. {{WHAT_A_GROUP_IS_FOR}}
 
 ### Light and dark
 
