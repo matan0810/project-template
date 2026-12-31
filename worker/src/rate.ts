@@ -1,11 +1,10 @@
+import { DAY_MS } from '../../shared/time';
 import { LIMITER_SECONDS, type Limiter } from '../../shared/limits';
 import { dayOfUse } from '../../shared/usage';
 import type { Env } from './env';
 import { HttpError, kindOf } from './http';
 import { hasPepper, keyed } from './pepper';
 import { first, int, type Sql } from './sql';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** One more refusal today, for the daily check (scripts/usage.ts): a sum, with nothing of who. */
 async function countRefusal(sql: Sql, now: number): Promise<void> {

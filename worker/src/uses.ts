@@ -1,3 +1,4 @@
+import { DAY_MS } from '../../shared/time';
 import {
   MONTH_DAYS,
   USE_BODY_MAX,
@@ -12,8 +13,6 @@ import type { Env } from './env';
 import { HttpError, json, readJson } from './http';
 import { address, capped, limited } from './rate';
 import { int, rows } from './sql';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * POST /uses: what a device did today for the first time, added to the day's sums. Anonymous

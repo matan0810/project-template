@@ -1,3 +1,4 @@
+import { DAY_MS } from '../../shared/time';
 import { IDLE_YEARS } from '../../shared/account';
 import {
   FAILURE_KEEP_DAYS,
@@ -16,8 +17,6 @@ import { cleanGroups } from './groups/forget';
 import { forgetUsers } from './me';
 import { CODE_MS } from './session';
 import type { Env } from './env';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** An account nobody used for this long is deleted, with all it holds; leap years are never cut short. */
 export const IDLE_ACCOUNT_MS = IDLE_YEARS * 365.25 * DAY_MS;

@@ -1,3 +1,4 @@
+import { DAY_MS } from '../../shared/time';
 import {
   parseMessage,
   parseNewMessage,
@@ -17,7 +18,6 @@ import { first, int, text } from './sql';
 // What an admin sets for the whole site (SERVER.md, "The admin's page"): a message to everyone,
 // and what is stopped.
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const BODY_MAX = 2048;
 type Key = 'message' | 'pause' | 'pause-groups';
 

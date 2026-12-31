@@ -1,3 +1,4 @@
+import { DAY_MS } from '../../../shared/time';
 import { GROUP_LIMITS } from '../../../shared/groups/limits';
 import { first, type Sql, type Statement, type Value } from '../sql';
 
@@ -62,8 +63,6 @@ export const ownsWithOthers = async (sql: Sql, user: string): Promise<boolean> =
       )
       .bind(user),
   )) !== undefined;
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** What the clean-up deletes of groups: whoever has been out for long enough, and old log lines. */
 export const cleanGroups = (sql: Sql, now: number): Statement[] => [
