@@ -2,13 +2,13 @@ import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { CARD, CARD_SIZE, readBrand } from './scripts/brandFacts.ts';
-import { project } from './scripts/project.ts';
+import { hostingOf, project } from './scripts/project.ts';
 // server:start
 import { serverOrigin } from './shared/origin.ts';
 // server:end
 
 const facts = project();
-const { name, version } = facts;
+const { name, version, homepage } = facts;
 
 /** The outside hosts the page may talk to: none, or the Worker alone. */
 const HOSTS: string[] = [];
@@ -23,7 +23,7 @@ if (API_ORIGIN) HOSTS.push(API_ORIGIN);
 
 /**
  * What the built page may load and run. GitHub Pages cannot send headers, so the policy is
- * a <meta> tag (which cannot carry frame-ancestors). Everything comes from the site itself;
+ * a <meta> tag (which cannot carry frame-ancestors); on Cloudflare it is a header too, below. Everything comes from the site itself;
  * no inline script, no plugin, no form. React sets styles through the CSSOM, which
  * `style-src 'self'` allows. Trusted Types make any write of HTML from script fail.
  * Only in the build: the dev server injects inline scripts of its own.
@@ -44,10 +44,31 @@ export const CONTENT_SECURITY_POLICY = [
   "trusted-types 'none'",
 ].join('; ');
 
+/**
+ * What Cloudflare sends with every file, for a site it serves (hosting/): the same policy with what
+ * a page cannot say of itself, that no other page may frame it. Files named by their content never
+ * change.
+ */
+export const securityHeadersFile = () => `/*
+  Content-Security-Policy: ${CONTENT_SECURITY_POLICY}; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Strict-Transport-Security: max-age=31536000
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+`;
+
 function securityMeta(): Plugin {
   return {
     name: 'security-meta',
     apply: 'build',
+    generateBundle() {
+      if (hostingOf(homepage) === 'cloudflare')
+        this.emitFile({ type: 'asset', fileName: '_headers', source: securityHeadersFile() });
+    },
     transformIndexHtml: () => [
       {
         tag: 'meta',
@@ -125,8 +146,9 @@ function brandMeta(): Plugin {
   };
 }
 
-// GitHub Pages serves a project site at /<repository>/; package.json's name is the repository.
-const BASE = `/${name}/`;
+// GitHub Pages serves a project site at /<repository>/, and Cloudflare at the top of its address.
+export const basePath = (address: string) => `${new URL(address).pathname.replace(/\/$/, '')}/`;
+const BASE = basePath(homepage);
 
 export default defineConfig({
   plugins: [react(), themeInit(), securityMeta(), brandMeta()],

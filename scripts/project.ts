@@ -21,6 +21,10 @@ export const readText = (path: string): string =>
 
 export const readJson = (path: string): Json => objectIn(JSON.parse(readText(path)), path);
 
+/** Where a site is served from, by its address: Cloudflare's own, or else GitHub Pages. */
+export const hostingOf = (homepage: string): 'cloudflare' | 'pages' =>
+  new URL(homepage).hostname.endsWith('.workers.dev') ? 'cloudflare' : 'pages';
+
 /** What `package.json` says of the project. `api` is empty until a server is first deployed. */
 export function project() {
   const where = 'package.json';

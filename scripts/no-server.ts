@@ -10,7 +10,7 @@
  */
 import { globSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { objectIn, readJson } from './project.ts';
+import { hostingOf, objectIn, project, readJson } from './project.ts';
 
 /** What only a server needs. */
 export const SERVER_ONLY = [
@@ -83,7 +83,8 @@ function main() {
   delete scripts['worker:test'];
   delete scripts['no-server'];
   delete scripts['no-groups'];
-  delete devDependencies.wrangler;
+  // A site that Cloudflare serves is still deployed with it.
+  if (hostingOf(project().homepage) === 'pages') delete devDependencies.wrangler;
   const next = { ...pkg, scripts, devDependencies };
   writeFileSync('package.json', `${JSON.stringify(next, null, 2)}\n`);
   for (const path of SERVER_ONLY) rmSync(path, { recursive: true });
