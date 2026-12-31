@@ -1,7 +1,7 @@
 # project-template
 
 The starting point for every new project: a working React and TypeScript site on GitHub
-Pages, with the whole working method already in place. `CLAUDE.md` (how work is done),
+Pages or Cloudflare, with the whole working method already in place. `CLAUDE.md` (how work is done),
 continuous integration, versioned releases, Dependabot, a security baseline, and the
 documents a project keeps. Everything works on the first push.
 
@@ -13,7 +13,7 @@ documents a project keeps. Everything works on the first push.
    **Create a new repository**. Name it (lowercase, with hyphens: it becomes the site's
    address), public, and create it.
 2. In the new repository, **Settings**:
-   - **Pages** → **Source**: **GitHub Actions**.
+   - **Pages** → **Source**: **GitHub Actions**. Not needed for a site on Cloudflare.
    - **Branches** is left as it is; the default branch is `master`.
    - **Advanced Security**: turn on Dependabot alerts, Dependabot security updates, Grouped
      security updates, Malware alerts, secret scanning with Push protection, and CodeQL
@@ -66,8 +66,10 @@ time, errors from visitors' devices, daily counts of use, and a page for the adm
 2. A release: **Deploy Worker** creates the database and deploys. Its summary shows the address.
 3. That address goes in `package.json`'s `api`, and in the next release the site has accounts.
 4. The owner signs in, and the account code from the settings goes in the Actions variable
-   `ADMIN_USERS`; after another run of Deploy Worker the settings show "Admin".
-5. The words of the privacy page (`src/i18n/privacy.ts`) are approved by the owner before the
+   `ADMIN_USERS`; after another run of Deploy Worker the menu under the person's circle
+   leads to the admin's page.
+5. The privacy page: most sites link to the shared one and take out the page that is here, which is for a large site
+   (`SERVER.md`, "A large site stands alone"). Its words (`src/i18n/privacy.ts`) are approved by the owner before the
    release that shows it, and again whenever what is stored changes. `SECURITY.md` has the facts; the words are the owner's.
 
 ## What is in it
